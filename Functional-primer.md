@@ -85,7 +85,7 @@ The problem then comes that C# methods don't just return a single value.  They c
 
 * The type you asked for (in the example above, it's `string`)
 * `null` - which, even though it's got the type `string`, it doesn't honour the contract of the `String` class.
-* `Exception` - yes, it's a return value.  You method can exit by not returning a `null` or a `string`
+* `Exception` - yes, it's a return value.  Your method can exit by not returning a `null` or a `string`
 
 That adds a massive amount of extra complexity.  The 'null problem' is huge, because it says it's actually a `string`; but when you try to use it as such, it will throw an exception.
 
@@ -94,7 +94,7 @@ That is one of the key reasons for this library to exist.  It's to stop methods 
 This is done using:
 
 * `Option<T>` - It won't allow `null` to be returned.  
-* `Either<T>` - Also won't allow `null` to be returned, but will allow second known type which represents a non-exceptional error
+* `Either<R,L>` - Also won't allow `null` to be returned, but will allow second known type which represents a non-exceptional error
 * `TryOption<T>` - This won't allow `null` to be returned, and will catch any thrown exception.  You must then deal with them before continuing.
 
 By using these types you are again working with a single output for an input, and you can start to reason about your code, and properly test your code knowing there aren't any gotchas...
