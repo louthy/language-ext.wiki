@@ -75,7 +75,7 @@ Programs must have side-effects, otherwise they would be mostly useless.  So wha
     Console.WriteLine("here");
 ```
 
-The key aspect of this is that an expression is a projection from an input value to an output value.  The output value is entirely dependent on the input and nothing else.  That makes the expression 'pure'.  So that means not using member values, global scope, loading files, etc.  They should all be gathered before the expression, and passed through as inputs.
+The key aspect of this is that an expression is a projection from an input value to an output value.  The output value is entirely dependent on the input and nothing else.  That makes the expression 'pure'.  So that means not using member values, global state, loading files, etc.  They should all be gathered before the expression, and passed through as inputs.
 
 That means your function: `DoMyExpression()` is testable, reliably, 100% of the time.  The messy stuff outside of it is what you need to worry about, not the core logic within.
 
