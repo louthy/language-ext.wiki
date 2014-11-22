@@ -20,7 +20,7 @@ So what is 'functional'?  Well, there's plenty of disagreement on what exactly m
 
 * __Everything is an expression__
 
-The problem with C# is that it's fundamentally statement based (imperative), not expression based (functional).  You can imagine that C# is a list of instructions for the computer, where's F# is a tree of instructions for the computer.  This is an oversimplification, but I hope you get my point.  There's a ton of interesting properties that come from the expression based approach that lead to more robust programs which are easier to refactor and build upon.  
+The problem with C# is that it's fundamentally statement based (imperative), not expression based (functional).  You can imagine that C# is a list of instructions for the computer, whereas F# is a tree of instructions for the computer.  This is an oversimplification, but I hope you get my point.  There's a ton of interesting properties that come from the expression based approach that lead to more robust programs which are easier to refactor and build upon.  
 
 I've been coding OO for probably 17 years (before that 12 years of procedural programming) and I can honestly say that, apart from generic libraries, code doesn't get re-used or composed.  That's because classes are too coarse a programming-unit to fully re-use or compose.  Functions are composable and re-usable and injectable, classes on the whole aren't without epic boilerplate.
 
