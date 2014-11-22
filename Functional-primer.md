@@ -62,6 +62,21 @@ That is now an expression.  Note there are important things to note about the te
             return 1;
           : 0;
 ```
-There are multiple statements on the true branch, so that won't compile.  
+There are multiple statements on the true branch, so that won't compile.  The reason it won't compile that there are multiple statements there, so we're back to imperative.  `Console.WriteLine(x)` is a problem, because it returns `void`.  Now `void` isn't a real type and it's not a real value.  So you can't `return` a `void`.  
 
-...Work in progress...
+`Void`
+So what does `void` really mean.  If you look at the bigger picture, a method that returns nothing must be doing _something_ right?  It has what's known as a side-effect.  In this case, writing something to the std-out buffer.  This is one of the areas where imperative programming can get us into a mess: uncontrollable side-effects.  It makes our code harder to test and harder to reason about.
+
+Programs must have side-effects, otherwise they would be mostly useless.  So what do we do about it?  Well there's an advanced functional construct called a monad.  I won't get into that now, because it's far too early to go down that path.  To start off with my advice is this:  move the side-effects to the edges, and keep the inside as an expression, i.e.:
+
+```C#
+    Console.WriteLine("here");
+    var output = DoMyExpression(input);
+    Console.WriteLine("here");
+```
+
+The key aspect of this is that an expression is a projection from an input value to an output value.  The output value is entirely dependent on the input and nothing else.  That makes the expression 'pure'.  So that means not using member values, global scope, loading files, etc.  They should all be gathered before the expression, and passed through as inputs.
+
+That means your function: `DoMyExpression()` is testable, reliably, 100% of the time.  The messy stuff outside of it is what you need to worry about, not the core logic within.
+
+__Work in progress__
