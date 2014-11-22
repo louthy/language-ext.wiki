@@ -93,9 +93,9 @@ That is one of the key reasons for this library to exist.  It's to stop methods 
 
 This is done using:
 
-`Option<T>` - It won't allow `null` to be returned.  
-`Either<T>` - Also won't allow `null` to be returned, but will allow second known type which represents a non-exceptional error
-`TryOption<T>` - This won't allow `null` to be returned, and will catch any thrown exception.  You must then deal with them before continuing.
+* `Option<T>` - It won't allow `null` to be returned.  
+* `Either<T>` - Also won't allow `null` to be returned, but will allow second known type which represents a non-exceptional error
+* `TryOption<T>` - This won't allow `null` to be returned, and will catch any thrown exception.  You must then deal with them before continuing.
 
 
 
