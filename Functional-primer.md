@@ -75,7 +75,7 @@ Programs must have side-effects, otherwise they would be mostly useless.  So wha
 
 The key aspect of this is that an expression is a projection from an input value to an output value.  The output value is entirely dependent on the input and nothing else: it's mathematical, it's [referentially transparent](http://en.wikipedia.org/wiki/Referential_transparency_%28computer_science%29).  That makes the expression [pure](http://en.wikipedia.org/wiki/Pure_function).  So that means not using member values, global state, loading files, etc.  They should all be gathered before the expression, and passed through as inputs.
 
-That means your function: `DoMyExpression()` is testable, reliably, 100% of the time.  The messy stuff outside of it is what you need to worry about, not the core logic within.
+That means your function: `DoMyExpression()` is testable, reliably, 100% of the time - it can also be cached reliably.  The messy stuff outside of it is what you need to worry about, not the core logic within.
 
 Sometimes, because of the limitations of C#, you will need to use statements within as well, but generally if your function's output is entirely dependent on its input then you're in a good place.
 
