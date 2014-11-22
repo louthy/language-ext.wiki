@@ -68,13 +68,35 @@ So what does `void` really mean.  If you look at the bigger picture, a method th
 Programs must have side-effects, otherwise they would be mostly useless.  So what do we do about it?  Well there's an advanced functional construct called a monad.  I won't get into that now, because it's far too early to go down that path.  To start off with my advice is this:  move the side-effects to the edges, and keep the inside as an expression, i.e.:
 
 ```C#
-    var input = File.ReadText(path);
-    var output = DoMyExpression(input);
+    string input = File.ReadText(path);
+    string output = DoMyExpression(input);
     File.WriteText(path,output);
 ```
 
 The key aspect of this is that an expression is a projection from an input value to an output value.  The output value is entirely dependent on the input and nothing else.  That makes the expression 'pure'.  So that means not using member values, global state, loading files, etc.  They should all be gathered before the expression, and passed through as inputs.
 
 That means your function: `DoMyExpression()` is testable, reliably, 100% of the time.  The messy stuff outside of it is what you need to worry about, not the core logic within.
+
+Sometimes, because of the limitations of C#, you will need to use statements within as well, but generally if your function's output is entirely dependent on its input then you're in a good place.
+
+## Output x 3
+
+The problem then comes that C# methods don't just return a single value.  They can return up to three distinct 'types'
+
+* The type you asked for (in the example above, it's `string`)
+* `null` - which, even though it's got the type `string`, it doesn't honour the contract of the `String` class.
+* `Exception` - yes, it's a return value.  You method can exit by not returning a `null` or a `string`
+
+That adds a massive amount of extra complexity.  The 'null problem' is huge, because it says it's actually a `string`; but when you try to use it as such, it will throw an exception.
+
+That is one of the key reasons for this library to exist.  It's to stop methods from returning three possible types, and instead return one.  Your code is then forced to acknowledge the three possible outcomes before it can continue using them.
+
+This is done using:
+
+`Option<T>` - It won't allow `null` to be returned.  
+`Either<T>` - Also won't allow `null` to be returned, but will allow second known type which represents a non-exceptional error
+`TryOption<T>` - This won't allow `null` to be returned, and will catch any thrown exception.  You must then deal with them before continuing.
+
+
 
 __Work in progress__
