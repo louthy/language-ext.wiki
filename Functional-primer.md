@@ -1,6 +1,6 @@
 ## Introduction
 
-If you've never done any functional programming before, or are new to it, then you may wonder what all the fuss is about.  Why would you want to bend C# in a way that goes against the idioms of the language?  'Why not just use F#?' is a common theme.  Well on the latter point, F# isn't always an option.  The project I work on is a 9 year of C# web-app which I can't just walk away from.  I have however had the chance to build F# satellite projects which (along with Haskell) have woken me up from an OO stupor.  I would like to take some of the functional concepts into C#, and that's why this library exists.  
+If you've never done any functional programming before, or are new to it, then you may wonder what all the fuss is about.  Why would you want to bend C# in a way that goes against the idioms of the language?  'Why not just use F#?' is a common theme.  Well on the latter point, F# isn't always an option.  The project I work on is a 9 year old C# web-app which I can't just walk away from.  I have however had the chance to build F# satellite projects which (along with Haskell) have woken me up from an OO stupor.  I would like to take some of the functional concepts into C#, and that's why this library exists.  
 
 The entire goal is to try and make more robust applications.  Applications that don't suffer from the same old problems.  The problems that happen so often that you've become accustomed to their existence and don't even realise the hell they're giving you any more.  A sort of Stockholm Syndrome for programmers.
 
