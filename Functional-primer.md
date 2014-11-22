@@ -27,7 +27,7 @@ I've been coding OO for probably 17 years (before that 12 years of procedural pr
 Pure, expression based programming allows one to reason about the output for a particular input.  If `assert(foo(5) == 6)` is `true` in an imperative app, then it might not be `true` the next time you call it.  If `assert(foo(5) == 6)` is true in a pure expression, then it will always be true.  Surely that should be the goal?  To make all of our logic into pure expressions.  Not just for the goal of allowing us to write tests, but for the goal of making it easier for programmers to reason about the code they're writing.
 
 ## C# 6.0
-With the release of C# 6.0 there are a number of features which dramatically enhance the experience of programming functionally.  For example.  A method is a pure expression when the first thing in it is `return`:
+With the release of C# 6.0 there are a number of features which dramatically enhance the experience of programming functionally.  For example.  A method is a pure expression when the first thing in its body is `return`:
 ```C#
     public int Add(int x, int y)
     {
