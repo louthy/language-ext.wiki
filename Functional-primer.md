@@ -68,9 +68,9 @@ So what does `void` really mean.  If you look at the bigger picture, a method th
 Programs must have side-effects, otherwise they would be mostly useless.  So what do we do about it?  Well there's an advanced functional construct called a monad.  I won't get into that now, because it's far too early to go down that path.  To start off with my advice is this:  move the side-effects to the edges, and keep the inside as an expression, i.e.:
 
 ```C#
-    Console.WriteLine("here");
+    var input = File.ReadText(path);
     var output = DoMyExpression(input);
-    Console.WriteLine("here");
+    File.WriteText(path,output);
 ```
 
 The key aspect of this is that an expression is a projection from an input value to an output value.  The output value is entirely dependent on the input and nothing else.  That makes the expression 'pure'.  So that means not using member values, global state, loading files, etc.  They should all be gathered before the expression, and passed through as inputs.
