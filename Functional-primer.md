@@ -1,0 +1,59 @@
+# Functional primer
+
+## Introduction
+
+If you've never done any functional programming before, or are new to it, then you may wonder what all the fuss is about.  Why would you want to bend C# in a way that goes against the idioms of the language?  'Why not just use F#?' is a common theme.  Well on the latter point, F# isn't always an option.  The project I work on is a 9 year of C# web-app which I can't just walk away from.  I have however had the chance to build F# satellite projects which (along with Haskell) have woken me up from an OO stupor.  I would like to take some of the functional concepts into C#, and that's why this library exists.  
+
+The entire goal is to try and make more robust applications.  Applications that don't suffer from the same old problems.  The problems that happen so often that you've become accustomed to their existence and don't even realise the hell they're giving you any more.  A sort of Stockholm Syndrome for programmers.
+
+[I saw a manifesto](http://simontcousins.azurewebsites.net/manifesto/) for improving the quality of code (for functional or imperative) which rings true from my experience:
+
+* Functions and Types over classes
+* Purity over mutability
+* Composition over inheritance
+* Higher-order functions over method dispatch
+* Options over nulls
+
+I would add one:
+
+* Expressions over statements
+
+So what is 'functional'?  Well, there's plenty of disagreement on what exactly makes something functional.  My guiding definition is this:
+
+* __Everything is an expression__
+
+The problem with C# is that it's fundamentally statement based (imperative), not expression based (functional).  You can imagine that C# is a list of instructions for the computer, where's F# is a tree of instructions for the computer.  This is an oversimplification, but I hope you get my point.  There's a ton of interesting properties that come from the expression based approach that lead to more robust programs which are easier to refactor and build upon.  
+
+I've been coding OO for probably 17 years (before that 12 years of procedural programming) and I can honestly say that, apart from generic libraries, code doesn't get re-used or composed.  That's because classes are too coarse a programming-unit to fully re-use or compose.  Functions are composable and re-usable and injectable, classes on the whole aren't without epic boilerplate.
+
+Pure, expression based programming allows one to reason about the output for a particular input.  If `assert(foo(5) == 6)` is `true` in an imperative app, then it might not be `true` the next time you call it.  If `assert(foo(5) == 6)` is true in a pure expression, then it will always be true.  Surely that should be the goal?  To make all of our logic into pure expressions.  Not just for the goal of allowing us to write tests, but for the goal of making it easier for programmers to reason about the code they're writing.
+
+## C# 6.0
+With the release of C# 6.0 there are a number of features which dramatically enhance the experience of programming functionally.  For example.  A functional method is a pure expression when the first thing in it is `return`:
+```C#
+    public int Add(int x, int y)
+    {
+        return x + y;
+    }
+```
+Methods that are expressions can now be written thus:
+```C#
+    public int Add(int x, int y) => 
+        x + y;
+```
+Removing a lot of the clutter, and making it easier to write expressions than classic statement based methods.
+
+What about this?
+
+```C#
+    public int OneOrZero(bool x) => if( x ) return 1; else return 0;
+```
+Won't compile!  Why not?  Well, that's an `if` statement, not an `if` expression.  To do branching you need to use the [ternary operator](http://msdn.microsoft.com/en-us/library/ty67wk28.aspx):
+
+```C#
+    public int OneOrZero(bool x) => x ? 1 : 0;
+```
+That is now an expression.
+
+
+...Work in progress...
