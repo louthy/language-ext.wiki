@@ -1,5 +1,3 @@
-# Functional primer
-
 ## Introduction
 
 If you've never done any functional programming before, or are new to it, then you may wonder what all the fuss is about.  Why would you want to bend C# in a way that goes against the idioms of the language?  'Why not just use F#?' is a common theme.  Well on the latter point, F# isn't always an option.  The project I work on is a 9 year of C# web-app which I can't just walk away from.  I have however had the chance to build F# satellite projects which (along with Haskell) have woken me up from an OO stupor.  I would like to take some of the functional concepts into C#, and that's why this library exists.  
