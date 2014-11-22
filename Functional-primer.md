@@ -97,6 +97,6 @@ This is done using:
 * `Either<T>` - Also won't allow `null` to be returned, but will allow second known type which represents a non-exceptional error
 * `TryOption<T>` - This won't allow `null` to be returned, and will catch any thrown exception.  You must then deal with them before continuing.
 
-
+By using these types you are again working with a single output for an input, and you can start to reason about your code, and properly test your code knowing there aren't any gotchas...
 
 __Work in progress__
