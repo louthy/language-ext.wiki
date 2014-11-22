@@ -29,7 +29,7 @@ I've been coding OO for probably 17 years (before that 12 years of procedural pr
 Pure, expression based programming allows one to reason about the output for a particular input.  If `assert(foo(5) == 6)` is `true` in an imperative app, then it might not be `true` the next time you call it.  If `assert(foo(5) == 6)` is true in a pure expression, then it will always be true.  Surely that should be the goal?  To make all of our logic into pure expressions.  Not just for the goal of allowing us to write tests, but for the goal of making it easier for programmers to reason about the code they're writing.
 
 ## C# 6.0
-With the release of C# 6.0 there are a number of features which dramatically enhance the experience of programming functionally.  For example.  A functional method is a pure expression when the first thing in it is `return`:
+With the release of C# 6.0 there are a number of features which dramatically enhance the experience of programming functionally.  For example.  A method is a pure expression when the first thing in it is `return`:
 ```C#
     public int Add(int x, int y)
     {
@@ -38,22 +38,30 @@ With the release of C# 6.0 there are a number of features which dramatically enh
 ```
 Methods that are expressions can now be written thus:
 ```C#
-    public int Add(int x, int y) => 
-        x + y;
+    public int Add(int x, int y) => x + y;
 ```
-Removing a lot of the clutter, and making it easier to write expressions than classic statement based methods.
+The return is implicit and the scope is not required, removing a lot of the clutter, and making it easier to write expressions than classic statement based methods.
 
 What about this?
 
 ```C#
     public int OneOrZero(bool x) => if( x ) return 1; else return 0;
 ```
-Won't compile!  Why not?  Well, that's an `if` statement, not an `if` expression.  To do branching you need to use the [ternary operator](http://msdn.microsoft.com/en-us/library/ty67wk28.aspx):
+Won't compile!  Why not?  Well, that's an `if` statement, not an `if` expression.  We've run into our first C# expression limitation: there will be more.  To do branching you need to use the [ternary operator](http://msdn.microsoft.com/en-us/library/ty67wk28.aspx):
 
 ```C#
     public int OneOrZero(bool x) => x ? 1 : 0;
 ```
-That is now an expression.
+That is now an expression.  Note there are important things to note about the ternary operator:
 
+* It must return a value.  Let's call it `T`
+* Both the true and false branch much return `T` and must be expressions.  So this is out:
+```C#
+    public int OneOrZero(bool x) => 
+        x ? Console.WriteLine(x);
+            return 1;
+          : 0;
+```
+There are multiple statements on the true branch, so that won't compile.  
 
 ...Work in progress...
