@@ -5,7 +5,7 @@ Using and abusing the features of C# 6 to provide lots of functions and types, w
 __NuGet: https://www.nuget.org/packages/LanguageExt__
 
 1. [Functional primer](https://github.com/louthy/language-ext/wiki/Functional-primer)
-2. `tuple`, `Unit` and 'out'
+2. `tuple`, `Unit` and `out`
 3. `Option<T>` and `OptionUnsafe<T>`
 4. `Either<R,L> and `EitherUnsafe<R,L>`
 5. `TryOption<T>`
