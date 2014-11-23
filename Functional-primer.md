@@ -60,7 +60,7 @@ That is now an expression.  Note there are important things to note about the te
             return 1;
           : 0;
 ```
-There are multiple statements on the true branch, so that won't compile.  The reason it won't compile that there are multiple statements there, so we're back to imperative.  `Console.WriteLine(x)` is a problem, because it returns `void`.  Now `void` isn't a real type and it's not a real value.  So you can't `return` a `void`.  
+There are multiple statements on the true branch, so that won't compile.  `Console.WriteLine(x)` is a problem, because it returns `void`.  `void` isn't a real type and it's not a real value.  So you can't `return` a `void`.  
 
 ## Void and side-effects
 So what does `void` really mean.  If you look at the bigger picture, a method that returns nothing must be doing _something_ right?  It has what's known as a side-effect.  In this case, writing something to the std-out buffer.  This is one of the areas where imperative programming can get us into a mess: uncontrollable side-effects.  It makes our code harder to test and harder to reason about.
