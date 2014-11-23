@@ -1,6 +1,32 @@
+## Overview
+
+A set of string parse functions that instead of using `out` return an `Option<T>`
+
+### Examples
+
+```C#
+    int value1 = parseInt("123").Failure(() => 0);
+
+    int value2 = failure(parseInt("123"), () => 0);
+
+    int value3 = parseInt("123").Failure(0);
+
+    int value4 = failure(parseInt("123"), 0);
+
+    parseInt("123").Match(
+        Some: UseTheInteger,
+        None: () => failwith<int>("Not an integer")
+        );
+
+    match( parseInt("123"),
+        Some: UseTheInteger,
+        None: () => failwith<int>("Not an integer")
+    );
+```
+
 ## convert
 
-`T convert<T>(string text)`
+`Option<T> convert<T>(string text)`
 
 #### Description
 Attempts to convert the `text` input to a type of `T`
