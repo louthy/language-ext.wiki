@@ -1,5 +1,3 @@
-## `tuple(..)`
-
 #### Description
 
 Creates a new Tuple instance
