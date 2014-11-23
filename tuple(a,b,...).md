@@ -22,3 +22,9 @@ Function | Description
 ```C#
     var name = tuple("Paul","Louth");
 ```
+
+#### Remarks
+
+> A tuple is an ordered list of elements. In mathematics, an n-tuple is a sequence (or ordered list) of n elements, where n is a non-negative integer. There is only one 0-tuple, an empty sequence. An n-tuple is defined inductively using the construction of an ordered pair. 
+
+http://en.wikipedia.org/wiki/Tuple
