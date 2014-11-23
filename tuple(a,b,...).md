@@ -1,6 +1,6 @@
 #### Description
 
-Creates a new Tuple instance
+Function to create a new Tuple instance
 
 #### Namespace
 
