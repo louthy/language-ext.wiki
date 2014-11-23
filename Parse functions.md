@@ -1,7 +1,5 @@
 A set of string parse functions that instead of using `out` return an `Option<T>`
 
-### Examples
-
 ```C#
     int value1 = parseInt("123").Failure(() => 0);
 
