@@ -1,5 +1,3 @@
-## Overview
-
 A set of string parse functions that instead of using `out` return an `Option<T>`
 
 ### Examples
