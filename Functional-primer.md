@@ -119,7 +119,9 @@ This is another aspect that this library is trying to solve.
 
 ## Conclusion
 
-This is only skimming the surface, check the detailed documentation on the other pages to see how this is all put into practice.  You might start to see a running theme here.  It's all about controlling the returned value from methods so that we can create logic that depends on one type, not multiple types, or as in the case of `void`, no type.  
+This is only skimming the surface, check the detailed documentation on the other pages to see how this is all put into practice.  
+
+You might start to see a running theme here.  It's all about controlling the returned value from methods so that we can create logic that depends on one type, not multiple types, or as in the case of `void`, no type.  
 
 Once you have control over the return values then you instantly have a lot more general control over the behaviour of your code.  This foundation then enables the rest of the functions in this library, which enables powerful expression based logic to be authored.
 
