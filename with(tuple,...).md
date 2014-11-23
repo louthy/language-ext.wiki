@@ -1,6 +1,6 @@
 #### Description
 
-Projects a tuple's `ItemX` members onto the arguments of the `Func<..>` provided.
+Function that projects a tuple's `ItemX` members onto the arguments of the `Func<..>` provided.
 
 #### Namespace
 
