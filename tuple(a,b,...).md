@@ -6,6 +6,8 @@ Creates a new Tuple instance
 
 `LanguageExt.Prelude`
 
+#### Definitions
+
 Function | Description
 ---------|------------
 `tuple(a,b)` | Create a tuple with two items
