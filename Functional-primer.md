@@ -87,7 +87,7 @@ The problem then comes that C# methods don't just return a single value.  They c
 
 * The type you asked for (in the example above, it's `string`)
 * `null` - which, even though it's got the type `string`, it doesn't honour the contract of the `String` class.
-* `Exception` - yes, it's a return value.  Your method can exit by not returning a `null` or a `string`
+* `Exception` - yes, it's a return value.  Your method can exit by _not_ returning a `null` or a `string` and instead throwing an exception.  It's almost as bad as `goto` in its behaviour. 
 
 That adds a massive amount of extra complexity.  The 'null problem' is huge, because it says it's actually a `string`; but when you try to use it as such, it will throw an exception.
 
