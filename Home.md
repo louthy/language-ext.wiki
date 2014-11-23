@@ -7,7 +7,7 @@ __NuGet: https://www.nuget.org/packages/LanguageExt__
 1. [Functional primer](https://github.com/louthy/language-ext/wiki/Functional-primer)
 2. [`tuple`, `Unit` and `out`](https://github.com/louthy/language-ext/wiki/Tuple,-unit-and-out)
 3. `Option<T>` and `OptionUnsafe<T>`
-4. `Either<R,L> and `EitherUnsafe<R,L>`
+4. `Either<R,L>` and `EitherUnsafe<R,L>`
 5. `TryOption<T>`
 6. `Some<T>`
 7. Lambda function and expression inference
