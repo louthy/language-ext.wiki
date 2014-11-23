@@ -65,7 +65,7 @@ There are multiple statements on the true branch, so that won't compile.  The re
 ## Void and side-effects
 So what does `void` really mean.  If you look at the bigger picture, a method that returns nothing must be doing _something_ right?  It has what's known as a side-effect.  In this case, writing something to the std-out buffer.  This is one of the areas where imperative programming can get us into a mess: uncontrollable side-effects.  It makes our code harder to test and harder to reason about.
 
-Programs must have side-effects, otherwise they would be mostly useless.  So what do we do about it?  Well there's an advanced functional construct called a monad.  I won't get into that now, because it's far too early to go down that path.  To start off with my advice is this:  move the side-effects to the edges, and keep the inside as an expression, i.e.:
+Programs must have side-effects, otherwise they would be mostly useless.  So what do we do about it?  Well there's an advanced functional construct called a [monad](https://github.com/louthy/csharp-monad).  I won't get into that now, because it's far too early to go down that path.  To start off with my advice is this:  move the side-effects to the edges, and keep the inside as an expression, i.e.:
 
 ```C#
     string input = File.ReadText(path);
@@ -79,7 +79,9 @@ That means your function: `DoMyExpression()` is testable, reliably, 100% of the 
 
 Sometimes, because of the limitations of C#, you will need to use statements within as well, but generally if your function's output is entirely dependent on its input then you're in a good place.
 
-## Output x 3
+One final thing to mention with `void` is that it can't be assigned to anything.  So you can't have an expression where the right-hand side doesn't have a value.  So this library introduces the `Unit` type, which should be used as an alternative to `void`.  `Unit` is a type that can only have a single value, itself.  It has the same meaning as `void`, i.e. 'there's nothing to see here', but it has a value, which means it can be used in expressions.  
+
+## Value|null|Exception
 
 The problem then comes that C# methods don't just return a single value.  They can return up to three distinct 'types'
 
@@ -97,6 +99,27 @@ This is done using:
 * `Either<R,L>` - Also won't allow `null` to be returned, but will allow second known type which represents a non-exceptional error
 * `TryOption<T>` - This won't allow `null` to be returned, and will catch any thrown exception.  You must then deal with them before continuing.
 
-By using these types you are again working with a single output for an input, and you can start to reason about your code, and properly test your code knowing there aren't any gotchas...
+By using these types you are again working with a single output for an input, and you can start to reason about your code, and properly test your code knowing there aren't any gotchas.
 
-__Work in progress__
+## Tuple
+That leads nicely onto tuples.  In C# you create a tuple like this:
+
+```C#
+    Tuple.Create(first,last);
+```
+And consume it thus:
+```C#
+   Tuple<string,string> tup = GetFullName();
+   var first = tup.Item1;
+   var last = tup.Item2;
+```
+That's cumbersome, to the point where C# has another method of getting multiple values out of a method.  It's the dreaded `out` parameters.  They are awkward to use, and break the expression balance of lhs = rhs.  
+
+This is another aspect that this library is trying to solve.  
+
+## Conclusion
+
+This is only skimming the surface, check the detailed documentation on the other pages to see how this is all put into practice.  You might start to see a running theme here.  It's all about controlling the returned value from methods so that we can create logic that depends on one type, not multiple types, or as in the case of `void`, no type.  
+
+Once you have control over the return values then you instantly have a lot more general control over the behaviour of your code.  This foundation then enables the rest of the functions in this library, which enables powerful expression based logic to be authored.
+
