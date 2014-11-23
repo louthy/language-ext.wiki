@@ -115,7 +115,14 @@ And consume it thus:
 ```
 That's cumbersome, to the point where C# has another method of getting multiple values out of a method.  It's the dreaded `out` parameters.  They are awkward to use, and break the expression balance of lhs = rhs.  
 
-This is another aspect that this library is trying to solve.  
+This is another aspect that this library is trying to solve; and does so by first providing an easier way to generate tuples:
+```C#
+    var fullName = tuple(first,last);
+```
+And secondly allows you to use them in an expression by projecting the ItemX properties onto parameters in a lambda:
+```C#
+   var res = fullName.With( (first,last) => "\{first} \{last}" );
+```
 
 ## Conclusion
 
@@ -123,5 +130,6 @@ This is only skimming the surface, check the detailed documentation on the other
 
 You might start to see a running theme here.  It's all about controlling the returned value from methods so that we can create logic that depends on one type, not multiple types, or as in the case of `void`, no type.  
 
-Once you have control over the return values then you instantly have a lot more general control over the behaviour of your code.  This foundation then enables the rest of the functions in this library, which enables powerful expression based logic to be authored.
+Once you have control over the return values then you instantly have a lot more general control over the behaviour of your code.  This foundation then empowers the rest of the functions in this library, which enables powerful expression based logic to be authored.
 
+Paul Louth
