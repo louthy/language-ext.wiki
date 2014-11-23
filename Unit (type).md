@@ -7,12 +7,20 @@ In English, it's `void`, except it's a real type and value.
 #### Namespace
 
 `LanguageExt`
+
 `LanguageExt.Prelude`
 
 #### Example
 
 ```C#
-    Unit val = unit;
+
+    Unit SaveFile(string path, byte[] data)
+    {
+        File.WriteAllBytes(path,data);
+        return unit;
+    }
+
+    var unitValue = SaveFile(path, data);
 ```
 #### Remarks
 
