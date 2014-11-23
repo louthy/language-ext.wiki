@@ -6,6 +6,8 @@ Projects a tuple's `ItemX` members onto the arguments of the `Func<..>` provided
 
 `LanguageExt.Prelude`
 
+#### Definitions
+
 Function | Description
 ---------|------------
 `with(tuple,Func<a,b,r> fn)` | Project tuple onto function with two arguments
