@@ -21,3 +21,12 @@ Function | Description
     var name = tuple("Paul","Louth");
     var res = with( name, (first, last) => "\{first} \{last}" );
 ```
+
+#### Remarks
+
+There is a fluent variant:
+
+```C#
+    var name = tuple("Paul","Louth");
+    var res = name.With( (first, last) => "\{first} \{last}" );
+```
