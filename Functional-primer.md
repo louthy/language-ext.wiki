@@ -71,7 +71,7 @@ Programs must have side-effects, otherwise they would be mostly useless.  So wha
     File.WriteText(path,output);
 ```
 
-The key aspect of this is that an expression is a projection from an input value to an output value.  The output value is entirely dependent on the input and nothing else: it's mathematical, it's [referentially transparent](http://en.wikipedia.org/wiki/Referential_transparency_%28computer_science%29).  That makes the expression [pure](http://en.wikipedia.org/wiki/Pure_function).  So that means not using member values, global state, loading files, etc.  They should all be gathered before the expression, and passed through as inputs.
+The key aspect of this is that a pure function is a projection from an input value to an output value.  The output value is entirely dependent on the input and nothing else: it's mathematical, it's [referentially transparent](http://en.wikipedia.org/wiki/Referential_transparency_%28computer_science%29).  So that means not using member values, global state, loading files, etc.  They should all be gathered before the function call, and passed through as inputs.  What's you're essentially doing is passing a 'snapshot of the world' - i.e. the state of the world at the start of the function is baked into the result.  This means if you reproduce that state again, pass it to the function, then the result will be the same... every time.  
 
 That means your function: `DoMyExpression()` is testable, reliably, 100% of the time - it can also be cached reliably.  Because an expression acts exactly like a value.  The messy stuff outside of it is what you need to worry about, not the core logic within.
 
