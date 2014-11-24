@@ -77,7 +77,7 @@ That means your function: `DoMyExpression()` is testable, reliably, 100% of the 
 
 Sometimes, because of the limitations of C#, you will need to use statements within a method body, but generally if your function's output is entirely dependent on its input then you're in a good place.
 
-One final thing to mention with `void` is that it can't be assigned to anything.  So you can't have an expression where the right-hand side doesn't have a value.  This library introduces the `Unit` type, which should be used as an alternative to `void`.  `Unit` is a type that can only have a single value, itself.  It has the same meaning as `void`, i.e. 'there's nothing to see here', but it has a value, which means it can be used in expressions.  
+One final thing to mention with `void` is that it can't be assigned to anything.  You can't have an equation where the right-hand side doesn't have a value.  So, this library introduces the `Unit` type, which should be used as an alternative to `void`.  `Unit` is a type that can only have a single value, itself.  It has the same meaning as `void`, i.e. 'there's nothing to see here', but it has a value, which means it can be used in expressions.  
 
 ## Value|null|Exception
 
@@ -111,7 +111,7 @@ And consume it thus:
    var first = tup.Item1;
    var last = tup.Item2;
 ```
-That's cumbersome, to the point where C# has another method of getting multiple values out of a method.  It's the dreaded `out` parameters.  They are awkward to use, and break the expression balance of lhs = rhs.  
+That's cumbersome, to the point where C# has another method of getting multiple values out of a method.  It's the dreaded `out` parameters.  They are awkward to use, and break the equational balance of lhs = rhs.  
 
 This is another aspect that this library is trying to solve; and does so by first providing an easier way to generate tuples:
 ```C#
