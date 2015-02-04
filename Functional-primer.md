@@ -119,7 +119,7 @@ This is another aspect that this library is trying to solve; and does so by firs
 ```
 And secondly allows you to use them in an expression by projecting the ItemX properties onto parameters in a lambda:
 ```C#
-   var res = fullName.With( (first,last) => "\{first} \{last}" );
+   var res = map(fullName, (first,last) => "\{first} \{last}");
 ```
 
 ## Conclusion
