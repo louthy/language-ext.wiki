@@ -1,7 +1,7 @@
 ## `tuple`
 
 * [tuple(a,b,...)](https://github.com/louthy/language-ext/wiki/tuple(a,b,...))
-* [with(tuple,...)](https://github.com/louthy/language-ext/wiki/with(tuple,...))
+* [map(tuple,...)](https://github.com/louthy/language-ext/wiki/map(tuple,...))
 
 ## `unit`
 * [Unit (type)](https://github.com/louthy/language-ext/wiki/Unit-(type))
