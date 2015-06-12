@@ -14,3 +14,4 @@ __NuGet: https://www.nuget.org/packages/LanguageExt__
 8. Lists
 9. Maps
 10. Pattern matching
+11. Reader, Writer, State monads
