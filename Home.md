@@ -1,6 +1,6 @@
 # Language-Ext reference
 
 
-[LanguageExt.Core reference](/wiki/louthy/language-ext/LangExtCoreRef)
+[LanguageExt.Core reference](/louthy/language-ext/wiki/LanguageExt.Core-reference)
 
 
