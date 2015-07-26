@@ -1,6 +1,6 @@
-# C# Functional Language Extensions and 'Erlang like' concurrency system reference
+# Language-Ext reference
 
 
-[LanguageExt.Core reference](/wiki/LangExtCoreRef)
+[LanguageExt.Core reference](/wiki/louthy/LangExtCoreRef)
 
 
