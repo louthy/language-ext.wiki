@@ -9,9 +9,9 @@ These functions represent behaviours on both `IEnumerable<T>` and `Lst<T>`.  `Ls
     var list2 = List.create<int>();
     var list3 = List.empty<int>();
 ```
-The functions listed below are all in the static `List` class.  So you can either include `using static LanguageExt.List` at the head of your `cs` file or prefix them with `List.`  i.e.
+The functions in the reference below are all in the static `List` class. i.e.
 ```C#
-   var list = List(1,2,3,4,5);
+   var list = List(1,2,3,4,5);  // Must be using static LanguageExt.Prelude
    list = List.add(list, 6);
 ```
 There are fluent variants of most of the functions listed below.  The fluent variants are PascalCase:
