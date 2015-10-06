@@ -5,7 +5,7 @@ These functions represent behaviours on both `IEnumerable<T>` and `Lst<T>`.  `Ls
     var list = List(1,2,3,4,5);
 
     // These all create an empty list of integers
-    var list1 = List<int>();
+    var list1 = Prelude.List<int>();
     var list2 = List.create<int>();
     var list3 = List.empty<int>();
 ```
