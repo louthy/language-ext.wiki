@@ -38,7 +38,7 @@ Function | Behaviour
 `filter` | Removes items from the list that do not match the given predicate (`Where` in LINQ)
 `find` | Returns `Some(x)` for the first item in the list that matches the predicate provided, `None` otherwise.
 `fold` | Applies a function `f` to each element of the collection, threading an accumulator argument through the computation. The `fold` function takes the `state` argument, and applies the function `f` to it and the first element of the list. Then, it feeds this result into the function `f` along with the second element, and so on. It returns the final result.  (`Aggregate` in LINQ)
-`foldBack` | `fold(s, reverse(list), f)` - Does a fold from the other end of the list.
+`foldBack` | `fold(s, rev(list), f)` - Does a fold from the other end of the list.
 `freeze` | Turns an `IEnumerable<T>` into an immutable list `Lst<T>`
 `head` | Returns the first item in the list, if one exists, throws otherwise  (`First` in LINQ)
 `headSafe` | Returns the `Some(x)` first item in the list, if one exists, `None` otherwise  (`FirstOrDefault` in LINQ except instead of returning `null` it returns `None`)
@@ -49,13 +49,13 @@ Function | Behaviour
 `map` | Projects the values in the list using a map function into a new list (`Select` in LINQ).
 `match` | Functional list pattern matching
 `reduce` | Applies a function to each element of the collection, threading an accumulator argument through the computation. This function first applies the function to the first two elements of the list. Then, it passes this result into the function along with the third element and so on. Finally, it returns the final result. 
-`reduceBack` | `reduce(reverse(list),f)`
+`reduceBack` | `reduce(rev(list),f)`
 `remove` | Removes from the list the first item that matches the predicate provided
 `removeAt` | Removes an item from the list at a specified offset
 `repeat` | Generates a sequence that contains one repeated value
 `rev` | Reverses the list (`Reverse` in LINQ)
 `scan` | Applies a function to each element of the collection, threading an accumulator argument through the computation. This function takes the `state` argument, and applies the function to it and the first element of the list. Then, it passes this result into the function along with the second element, and so on. Finally, it returns the list of intermediate results and the final result.
-`scanBack` | `scan(reverse(list))`
+`scanBack` | `scan(rev(list))`
 `sum` | Returns the sum of all the items in the list (`Sum` in LINQ)
 `tail` | Returns the list but drops the first element (`Skip(1)` in LINQ)
 `takeWhile` | Iterate the list, yielding items if they match the predicate provided, and stopping as soon as one doesn't
