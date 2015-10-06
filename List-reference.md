@@ -1,3 +1,24 @@
+These functions represent behaviours on both `IEnumerable<T>` and `Lst<T>`.  `Lst<T>` is an immutable list type, and can be created in a few different ways:
+
+```C#
+    // Create a list of 5 integers
+    var list = List(1,2,3,4,5);
+
+    // These all create an empty list of integers
+    var list1 = List<int>();
+    var list2 = List.create<int>();
+    var list3 = List.empty<int>();
+```
+The functions listed below are all in the static `List` class.  So you can either include `using static LanguageExt.List` at the head of your `cs` file or prefix them with `List.`  i.e.
+```C#
+   var list = List(1,2,3,4,5);
+   list = List.add(list, 6);
+```
+There are fluent variants of most of the functions listed below.  The fluent variants are PascalCase:
+```C#
+   var list = List(1,2,3,4,5);
+   list = list.Add(6);
+```
 Function | Behaviour
 ---------|----------
 `add` | Add an item to the list
