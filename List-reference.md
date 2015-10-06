@@ -13,7 +13,7 @@ Function | Behaviour
 `foldBack` | `fold(s, reverse(list), f)` - Does a fold from the other end of the list.
 `freeze` | Turns an `IEnumerable<T>` into an immutable list `Lst<T>`
 `head` | Returns the first item in the list, if one exists, throws otherwise  (`First` in LINQ)
-`headSafe` - returns `Option<T>` | Returns the `Some(x)` first item in the list, if one exists, `None` otherwise  (`FirstOrDefault` in LINQ except instead of returning `null` it returns `None`)
+`headSafe` | Returns the `Some(x)` first item in the list, if one exists, `None` otherwise  (`FirstOrDefault` in LINQ except instead of returning `null` it returns `None`)
 `iter` | Invokes an action for each item in the list
 `length` | Returns the number of items in the list
 `map` | Projects the values in the list using a map function into a new list (`Select` in LINQ).
