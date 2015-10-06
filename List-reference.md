@@ -16,18 +16,15 @@ Note all examples below expect you to include the following `using` statements. 
     var list2 = List.create<int>();
     var list3 = List.empty<int>();
 ```
-The functions in the reference below are all in the static `List` class. i.e.
+The functions in the reference below are all in the static `LanguageExt.List` class. i.e.
 ```C#
-   using static LanguageExt.Prelude
-   ...
-
    var list = List(1,2,3,4,5);
-   list = List.add(list, 6);
+   var total = List.fold(0, list, (s,x) => s + x);
 ```
 There are fluent variants of most of the functions listed below.  The fluent variants are PascalCase:
 ```C#
    var list = List(1,2,3,4,5);
-   list = list.Add(6);
+   var total = list.Fold(0, (s,x) => s + x);
 ```
 Function | Behaviour
 ---------|----------
