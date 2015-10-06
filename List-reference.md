@@ -1,17 +1,27 @@
-These functions represent behaviours on both `IEnumerable<T>` and `Lst<T>`.  `Lst<T>` is an immutable list type, and can be created in a few different ways:
+These functions represent behaviours on both `IEnumerable<T>` and `Lst<T>`. 
 
+Note all examples below expect you to include the following `using` statements.  If you're not using C# 6 then some functions will need a `Prelude.` prefix:
+
+```C#
+    using LanguageExt;
+    using static LanguageExt.Prelude;
+```
+ `Lst<T>` is an immutable list type, and can be created in a few different ways.
 ```C#
     // Create a list of 5 integers
     var list = List(1,2,3,4,5);
 
     // These all create an empty list of integers
-    var list1 = Prelude.List<int>();
+    var list1 = List<int>();
     var list2 = List.create<int>();
     var list3 = List.empty<int>();
 ```
 The functions in the reference below are all in the static `List` class. i.e.
 ```C#
-   var list = List(1,2,3,4,5);  // Must be using static LanguageExt.Prelude
+   using static LanguageExt.Prelude
+   ...
+
+   var list = List(1,2,3,4,5);
    list = List.add(list, 6);
 ```
 There are fluent variants of most of the functions listed below.  The fluent variants are PascalCase:
