@@ -1,5 +1,3 @@
-### List reference
-
 Function | Behaviour
 ---------|----------
 `add` | Add an item to the list
