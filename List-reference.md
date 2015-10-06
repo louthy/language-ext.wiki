@@ -38,6 +38,7 @@ Function | Behaviour
 `iter` | Invokes an action for each item in the list
 `length` | Returns the number of items in the list
 `map` | Projects the values in the list using a map function into a new list (`Select` in LINQ).
+`match` | Functional list pattern matching
 `reduce` | Applies a function to each element of the collection, threading an accumulator argument through the computation. This function first applies the function to the first two elements of the list. Then, it passes this result into the function along with the third element and so on. Finally, it returns the final result. 
 `reduceBack` | `reduce(reverse(list),f)`
 `remove` | Removes from the list the first item that matches the predicate provided
