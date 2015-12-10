@@ -33,6 +33,33 @@ This type of `ProcessId` is used by dispatchers to represent multiple Process en
 
 [ProcessId source](https://github.com/louthy/language-ext/blob/master/LanguageExt.Process/ProcessId.cs)
 
+## Routers
+Routers are proxy processes.  They have their own inbox, their own failure strategies, etc.  A router simply receives messages and then forwards them on based on what type of router it is.  There are two 'flavours' of routing.  One is where the router itself creates N child processes and distributes the messages it receives to those child processes.  The other is where you give it a set of ProcessIds and the router does the same.  The benefit of you giving it a set of ProcessIds is that they could be anywhere in the cluster, whereas the ones created by a router will always be in the same AppDomain.
+
+The standard set that are provided in LanguageExt are:
+| Name | Behaviour |
+| -- | -- |
+| Broadcast | Sends any received message to all routees |
+| Least-busy | Finds the routees with the smallest mailbox and forwards the message to it |
+| Round-robin | Sends any received message to the routees in turn |
+| Random | Sends any received message to a random routees |
+
+Here's a basic example of spawning a broadcast router that has 10 workers:
+```C#
+    var router = Router.broadcast("router", 10, (string msg) => Console.WriteLine(msg));
+    tell(router, "Hello");
+```
+All built-in routers have variants for accepting a like of routees instead, but also variants that perform mapping.  For example with `Router.broadcast(...)` there's also:
+```C#
+    Router.broadcastMap(...)
+    Router.broadcastMapMany(...)
+```
+The `Map` variant will project the input message into another type before passing it on to the routees.  The `MapMany` variant will project the input message into an enumerable, and it will route them items in the enumerable as though it had received the message through its inbox.
+
+Routers are powerful as gate-keepers to more complex systems, but they are also a bottle-neck in their own right, because there is one router inbox that is doing its best to allocate the messages to routees as quickly as possible.  
+
+Sometimes you want that decision making to be done by the sender, and not the receiver.  That's where dispatchers come in...
+
 ## Dispatchers
 
 Dispatchers put control of how to send a message to multiple endpoints on the _sender's side_.  Here's an example:
