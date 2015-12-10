@@ -55,9 +55,9 @@ All built-in routers have variants for accepting a collection of routees instead
     Router.broadcastMap(...)
     Router.broadcastMapMany(...)
 ```
-The `Map` variant will project the input message into another type before passing it on to the routees.  The `MapMany` variant will project the input message into an enumerable, and it will route them items in the enumerable as though it had received the message through its inbox.
+The `Map` variant will project the input message into another type before passing it on to the routees.  The `MapMany` variant will project the input message into an enumerable, and it will route those items in the enumerable as though it had received the items as messages through its inbox.
 
-Routers are powerful as gate-keepers to more complex systems, but they are also a bottle-neck in their own right, because there is one router inbox that is doing its best to allocate the messages to routees as quickly as possible.  
+Routers are powerful as gate-keepers to more complex systems - and are very much about the receiver taking control over the incoming messages, but they are also a bottle-neck in their own right, because there is one router inbox that is doing its best to allocate the messages to routees as quickly as possible.  
 
 Sometimes you want that decision making to be done by the sender, and not the receiver.  That's where dispatchers come in...
 
