@@ -1,5 +1,3 @@
-# Process message routing
-
 The power of any actor system, especially when it comes to a changing network topology is in its message routing and dispatching. The LanguageExt.Process system has a number of mechanisms for dealing with this:
 
 ### ProcessId
