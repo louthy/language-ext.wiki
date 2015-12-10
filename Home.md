@@ -1,3 +1,5 @@
+## LanguageExt.Core
+
 Feature | Description
 --------|------------
 `Lst<T>` | [Immutable list](https://github.com/louthy/language-ext/wiki/List-reference)
@@ -16,12 +18,18 @@ Feature | Description
 `State<S,T>` | State monad
 `Rws<E,O,S,T>` | Reader/Writer/State monad
 Monad transformers | A higher kinded type (ish)
-`Process` library | Actor system.  The same as Erlang processes for massive concurrency with state management.
-Redis persistence | Persistence of the `Process` system message-queues and state, for robustness and inter-app communication.
 Currying | https://en.wikipedia.org/wiki/Currying
 Partial application | https://en.wikipedia.org/wiki/Partial_application
 Memoization | https://en.wikipedia.org/wiki/Memoization
 Improved lambda type inference | `var add = fun( (int x, int y) => x + y)`
 `IObservable<T>` extensions  | 
 
-
+## LanguageExt.Process
+Feature | Description | Source
+--------|-------------| ---------
+Process system | [Overview](https://github.com/louthy/language-ext/wiki/Process-system) | [Prelude.cs](https://github.com/louthy/language-ext/edit/master/LanguageExt.Process/Prelude.cs)
+ProcessIds | [Documentation](https://github.com/louthy/language-ext/wiki/Process-system-message-dispatch) | [ProcessId.cs](https://github.com/louthy/language-ext/blob/master/LanguageExt.Process/ProcessId.cs)
+Registered processes | [Documentation](https://github.com/louthy/language-ext/wiki/Process-system-message-dispatch) | [Prelude_Register.cs](https://github.com/louthy/language-ext/blob/master/LanguageExt.Process/Prelude_Register.cs)
+Dispatchers | [Documentation](https://github.com/louthy/language-ext/wiki/Process-system-message-dispatch) | [Dispatch.cs](https://github.com/louthy/language-ext/blob/master/LanguageExt.Process/Dispatch.cs)
+Routers | [Documentation](https://github.com/louthy/language-ext/wiki/Process-system-message-dispatch) | [Router_Broadcast.cs](https://github.com/louthy/language-ext/blob/master/LanguageExt.Process/Router_Broadcast.cs) [Router_RoundRobin.cs](https://github.com/louthy/language-ext/blob/master/LanguageExt.Process/Router_RoundRobin.cs) [Router_LeastBusy.cs](https://github.com/louthy/language-ext/blob/master/LanguageExt.Process/Router_LeastBusy.cs) [Router_Random.cs](https://github.com/louthy/language-ext/blob/master/LanguageExt.Process/Router_Random.cs)
+Roles | [Documentation](https://github.com/louthy/language-ext/wiki/Process-system-message-dispatch) | [Role.cs](https://github.com/louthy/language-ext/blob/master/LanguageExt.Process/Role.cs)
