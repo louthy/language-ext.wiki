@@ -37,6 +37,7 @@ This type of `ProcessId` is used by dispatchers to represent multiple Process en
 Routers are proxy processes.  They have their own inbox, their own failure strategies, etc.  A router simply receives messages and then forwards them on based on what type of router it is.  There are two 'flavours' of routing.  One is where the router itself creates N child processes and distributes the messages it receives to those child processes.  The other is where you give it a set of ProcessIds and the router does the same.  The benefit of you giving it a set of ProcessIds is that they could be anywhere in the cluster, whereas the ones created by a router will always be in the same AppDomain.
 
 The standard set that are provided in LanguageExt are:
+
 | Name | Behaviour |
 | -- | -- |
 | Broadcast | Sends any received message to all routees |
