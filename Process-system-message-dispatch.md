@@ -50,7 +50,7 @@ Here's a basic example of spawning a broadcast router that has 10 workers:
     var router = Router.broadcast("router", 10, (string msg) => Console.WriteLine(msg));
     tell(router, "Hello");
 ```
-All built-in routers have variants for accepting a like of routees instead, but also variants that perform mapping.  For example with `Router.broadcast(...)` there's also:
+All built-in routers have variants for accepting a collection of routees instead, but also variants that perform mapping.  For example with `Router.broadcast(...)` there's also:
 ```C#
     Router.broadcastMap(...)
     Router.broadcastMapMany(...)
