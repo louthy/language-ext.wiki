@@ -13,7 +13,7 @@ It is the simplest way of referring to another Process and can be used with all 
 The `ProcessId` has lots of helpers to make it easy to construct valid IDs.
 
 | Property or Method | Behaviour | Example | Was | Becomes |
-|------|------|-------|-------|-------|
+| ------ | ------ | ------- | ------- | ------- |
 | `[name]` | Create a child `ProcessId` | `var child = parent["child"]` | `/parent` | `/parent/child` |
 | `Parent()` | Step up to the parent | `var parent = child.Parent()` | `/parent/child` | `/parent` |
 | `GetName()` | Get the leaf `ProcessName` | `var name = pid.GetName()` | `/parent/child` | `"child"` |
@@ -39,7 +39,7 @@ Routers are proxy processes.  They have their own inbox, their own failure strat
 The standard set that are provided in LanguageExt are:
 
 | Name | Behaviour |
-| -- | -- |
+| ---- | --------- |
 | Broadcast | Sends any received message to all routees |
 | Least-busy | Finds the routees with the smallest mailbox and forwards the message to it |
 | Round-robin | Sends any received message to the routees in turn |
