@@ -1,6 +1,6 @@
 The power of any actor system, especially when it comes to a changing network topology is in its message routing and dispatching. The LanguageExt.Process system has a number of mechanisms for dealing with this:
 
-### ProcessId
+## ProcessId
 A process ID is simply a wrapped string that looks like a file-path:
 ```
     /root/user/my-process
@@ -33,7 +33,7 @@ This type of `ProcessId` is used by dispatchers to represent multiple Process en
 
 [ProcessId source](https://github.com/louthy/language-ext/blob/master/LanguageExt.Process/ProcessId.cs)
 
-### Dispatchers
+## Dispatchers
 
 Dispatchers put control of how to send a message to multiple endpoints on the _sender's side_.  Here's an example:
 ```C#
@@ -54,7 +54,7 @@ The `disp` part tells the system to use a named dispatcher, the `broadcast` part
 
 [Dispatchers source](https://github.com/louthy/language-ext/blob/master/LanguageExt.Process/Dispatch.cs)
 
-### Registered processes
+## Registered processes
 
 When you `register` a Process it does one of two things:
 
@@ -104,7 +104,7 @@ So if a registered Process is offline then its inbox will keep filling up until 
 
 [Register source](https://github.com/louthy/language-ext/blob/master/LanguageExt.Process/Prelude_Register.cs)
 
-### Roles
+## Roles
 Eventually consistent isn't always the desired behaviour, often you want to just find a Process that does 'a thing' and you want it to do that thing now.  Roles facilitate that behaviour.  Each node in the cluster must have a role name.  Roles use the `Process.ClusterNodes` property to work out which member nodes are actually available (it's at most 3 seconds out of date, if a node has died, otherwise it's updated every second).  
 
 If you had 10 mail-servers, you could find the least-busy SMTP process by doing something like this:
@@ -128,7 +128,7 @@ Although this SMTP example isn't a great one, it should indicate how you can use
 
 [Roles source](https://github.com/louthy/language-ext/blob/master/LanguageExt.Process/Role.cs)
 
-### De-registering by name
+## De-registering by name
 You can also wipe all registrations for by name:
 ```C#
     deregisterByName(name);
