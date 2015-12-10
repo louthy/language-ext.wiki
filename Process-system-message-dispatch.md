@@ -59,8 +59,6 @@ The `Map` variant will project the input message into another type before passin
 
 Routers are powerful as gate-keepers to more complex systems - and are very much about the receiver taking control over the incoming messages, but they are also a bottle-neck in their own right, because there is one router inbox that is doing its best to allocate the messages to routees as quickly as possible.  
 
-Sometimes you want that decision making to be done by the sender, and not the receiver.  That's where dispatchers come in...
-
 * [Broadcast router source](https://github.com/louthy/language-ext/blob/master/LanguageExt.Process/Router_Broadcast.cs)
 * [Least-busy router source](https://github.com/louthy/language-ext/blob/master/LanguageExt.Process/Router_LeastBusy.cs)
 * [Random router source](https://github.com/louthy/language-ext/blob/master/LanguageExt.Process/Router_Random.cs)
@@ -68,6 +66,7 @@ Sometimes you want that decision making to be done by the sender, and not the re
 
 ## Dispatchers
 
+Sometimes you want that decision making to be done by the sender, and not the receiver.  That's where dispatchers come in. 
 Dispatchers put control of how to send a message to multiple endpoints on the _sender's side_.  Here's an example:
 ```C#
     var pid1 = spawn("proc1", ... );
