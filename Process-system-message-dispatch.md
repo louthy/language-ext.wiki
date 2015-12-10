@@ -43,7 +43,7 @@ The standard set that are provided in LanguageExt are:
 | Broadcast | Sends any received message to all routees |
 | Least-busy | Finds the routees with the smallest mailbox and forwards the message to it |
 | Round-robin | Sends any received message to the routees in turn |
-| Random | Sends any received message to a random routees |
+| Random | Sends any received message to a random routee |
 
 Here's a basic example of spawning a broadcast router that has 10 workers:
 ```C#
