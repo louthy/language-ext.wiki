@@ -104,9 +104,9 @@ When you `register` a Process it does one of two things:
 
 The result of calling `Process.register(name)` is also a `ProcessId` that looks like this: `/disp/reg/<name>`.  As you can probably see there is a dispatcher for registered Processes called `reg`.
 
-The default behaviour of this dispatcher is to get the full list of Processes that have been registered with a specific name, and dispatch to all of them (broadcast).  This behaviour is more consistent overall, because it doesn't pass any judgement on who registered what when.  It simply realises there are multiple processes registered with the same name, and you're trying to communicate with a Process by name, and therefore that's all of them.
+The default behaviour of this dispatcher is to get the full list of processes that have been registered with a specific name, and dispatch to all of them (broadcast).  This behaviour is more consistent overall, because it doesn't pass any judgement on who registered what when.  It simply realises there are multiple processes registered with the same name, and you're trying to communicate with a Process by name, and therefore that's all of them.
 
-When you call `Process.find(name)` the system merely returns `/disp/reg/<name>` - so as processes register or deregister the number of possible destinations for a message increases and decreases dynamically.
+If you call `Process.find(name)` the system merely returns `/disp/reg/<name>` - so as processes register or deregister the number of possible destinations for a message increases and decreases dynamically.
 
 The keen eyed amongst you may realise that if you can get N processes registering themselves as 'a named thing', then you could implement high-availability strategies.  And to that end, you can combine a registered `ProcessId` with other dispatcher behaviour.  i.e.
 ```C#
@@ -119,13 +119,22 @@ The `pid` variable above would look like this:
 ```
 This is actually a general feature of dispatchers that they can be combined.  You can imagine that the `reg` dispatcher returns a list of registered 'mail-server' ProcessIds and then the `least-busy` dispatcher finds out which of those mail-server processes has the smallest queue before dispatching the message.
 
-You can take this even further and register a dispatcher.  Remember when you call `register(name, pid)` the `pid` is a `ProcessId` and so are the special dispatcher `ProcessIds`.  So you could do this:
+One small side-note: In any reasonably sized system you'll want to `register` all reachable endpoints so that you don't litter your code with path construction or hard-coded `ProcessId` strings.  Therefore you'll be calling `find("name")` a lot.  Because of that you can use the short-cut: `"@name"`.  i.e.
+```C#
+    // This
+    tell(find("name"), msg);
+
+    // Becomes this
+    tell("@name", msg);
+```
+
+You can take registered processes even further and instead of just registering a `ProcessId` that refers to a single Process, you can register a 'dispatcher' `ProcessId`.  Remember, when you call `register(name, pid)` the `pid` is a `ProcessId` and so are the special dispatcher `ProcessIds`.  So you could do this:
 ```C#
     var pid1 = spawn("proc1", ... );
     var pid2 = spawn("proc2", ... );
     var pid3 = spawn("proc3", ... );
 
-    ProcessId parcelPassing = Dispatch.roundRobin(pid1,pid2,pid3);
+    ProcessId parcelPassing = Dispatch.roundRobin(pid1,pid2,pid3);   //  /disp/round-robin/[pid1,pid2,pid3]
 
     var reg = register("pass-parcel", parcelPassing);
 ```
