@@ -33,6 +33,8 @@ __NOTE__: A `ProcessId` is made up of a series of `ProcessName` values.  A `Proc
 ```
 This type of `ProcessId` is used by dispatchers to represent multiple Process endpoints in a single `ProcessId` and to allow for any functionality that uses a `ProcessId` to work with 0-n processes with the same API.
 
+[ProcessId source](https://github.com/louthy/language-ext/blob/master/LanguageExt.Process/ProcessId.cs)
+
 ### Dispatchers
 
 Dispatchers put control of how to send a message to multiple endpoints on the _sender's side_.  Here's an example:
@@ -51,6 +53,8 @@ In the above example `dispatchPID` looks like this:
     /disp/broadcast/[/node-name/user/pid1,/node-name/user/pid2,/node-name/user/pid3]
 ```
 The `disp` part tells the system to use a named dispatcher, the `broadcast` part is the name of the dispatcher (you can register your own dispatchers via `Dispatch.register(...)`).  There are several built in dispatchers:  `broadcast`, `random`, `round-robin`, `random`, `first`.  The name of the dispatcher decides the bespoke behaviour to run on: `[/node-name/user/pid1,/node-name/user/pid2,/node-name/user/pid3]`
+
+[Dispatchers source](https://github.com/louthy/language-ext/blob/master/LanguageExt.Process/Dispatch.cs)
 
 ### Registered processes
 
@@ -100,6 +104,8 @@ Things to note are that this isn't an aliveness system (see the roles section la
 Killing a process wipes its state, inbox and registrations.  If you want to kill a process but maintain its cluster state then call: `shutdown(pid)`.
 So if a registered Process is offline then its inbox will keep filling up until it comes back online - that facilitates eventually consistent behaviour.
 
+[Register source](https://github.com/louthy/language-ext/blob/master/LanguageExt.Process/Prelude_Register.cs)
+
 ### Roles
 Eventually consistent isn't always the desired behaviour, often you want to just find a Process that does 'a thing' and you want it to do that thing now.  Roles facilitate that behaviour.  Each node in the cluster must have a role name.  Roles use the `Process.ClusterNodes` property to work out which member nodes are actually available (it's at most 3 seconds out of date, if a node has died, otherwise it's updated every second).  
 
@@ -121,6 +127,8 @@ Then any other node that wanted to send a message to the least-busy smtp Process
 You'll notice also that the mail-server nodes themselves have the control over how to route messages, whether it's least-busy, round-robin, etc.  They can change their strategy without it affecting the sender applications.
 
 Although this SMTP example isn't a great one, it should indicate how you can use registered names to represent a dynamically changing set of nodes and processes in the cluster.
+
+[Roles source](https://github.com/louthy/language-ext/blob/master/LanguageExt.Process/Role.cs)
 
 ### De-registering by name
 You can also wipe all registrations for by name:
