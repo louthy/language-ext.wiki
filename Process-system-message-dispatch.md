@@ -60,6 +60,11 @@ Routers are powerful as gate-keepers to more complex systems, but they are also 
 
 Sometimes you want that decision making to be done by the sender, and not the receiver.  That's where dispatchers come in...
 
+* [Broadcast router source](https://github.com/louthy/language-ext/blob/master/LanguageExt.Process/Router_Broadcast.cs)
+* [Least-busy router source](https://github.com/louthy/language-ext/blob/master/LanguageExt.Process/Router_LeastBusy.cs)
+* [Random router source](https://github.com/louthy/language-ext/blob/master/LanguageExt.Process/Router_Random.cs)
+* [Round-robin router source](https://github.com/louthy/language-ext/blob/master/LanguageExt.Process/Router_RoundRobin.cs)
+
 ## Dispatchers
 
 Dispatchers put control of how to send a message to multiple endpoints on the _sender's side_.  Here's an example:
@@ -77,7 +82,17 @@ In the above example `dispatchPID` looks like this:
 ```C#
     /disp/broadcast/[/node-name/user/pid1,/node-name/user/pid2,/node-name/user/pid3]
 ```
-The `disp` part tells the system to use a named dispatcher, the `broadcast` part is the name of the dispatcher (you can register your own dispatchers via `Dispatch.register(...)`).  There are several built in dispatchers:  `broadcast`, `random`, `round-robin`, `random`, `first`.  The name of the dispatcher decides the bespoke behaviour to run on: `[/node-name/user/pid1,/node-name/user/pid2,/node-name/user/pid3]`
+The `disp` part tells the system to use a named dispatcher, the `broadcast` part is the name of the dispatcher (you can register your own dispatchers via `Dispatch.register(...)`).  There are several built in dispatchers:  
+* `Dispatch.broadcast(...)`
+* `Dispatch.random(...)`
+* `Dispatch.roundRobin(...)`
+* `Dispatch.random(...)`
+* `Dispatch.first(...)`
+* `Dispatch.second(...)`
+* `Dispatch.third(...)`
+* `Dispatch.last(...)`
+
+The name of the dispatcher decides the bespoke behaviour to run on the rest of the ProcessId: `[/node-name/user/pid1,/node-name/user/pid2,/node-name/user/pid3]`
 
 [Dispatchers source](https://github.com/louthy/language-ext/blob/master/LanguageExt.Process/Dispatch.cs)
 
