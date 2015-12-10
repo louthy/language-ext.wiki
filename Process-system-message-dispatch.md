@@ -66,8 +66,7 @@ Routers are powerful as gate-keepers to more complex systems - and are very much
 
 ## Dispatchers
 
-Sometimes you want that decision making to be done by the sender, and not the receiver.  That's where dispatchers come in. 
-Dispatchers put control of how to send a message to multiple endpoints on the _sender's side_.  Here's an example:
+Sometimes you want that decision making to be done by the _sender_, and not the receiver.  That's where dispatchers come in.  Here's an example:
 ```C#
     var pid1 = spawn("proc1", ... );
     var pid2 = spawn("proc2", ... );
