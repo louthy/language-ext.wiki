@@ -159,18 +159,21 @@ Eventually consistent isn't always the desired behaviour, often you want to just
 
 If you had 10 mail-servers, you could find the least-busy SMTP process by doing something like this:
 ```C#
-    ProcessId pid = Role.LeastBusy["mail-server"]["user"]["outbound"]["smtp"]
+    ProcessId pid = Role.LeastBusy["mail-server"]["user"]["outbound"]["smtp"];
+
     tell(pid, email);
 ```
 The first child `mail-server` is the role name (which you specify when you call `Cluster.register(...)` at the start of your app), the rest of it is a relative leaf `/user/outboud/smtp` that will refer to N processes in the `mail-server` role.  
 
-The problem with that `ProcessId` is that you need to know about the inner workings of the mail-server node to know that the `smtp` Process is on the leaf `/user/outbound/smtp`, and that means that the Process hierarchy for the mail-server can't ever change.  However because `pid` is just a ProcessId the mail-server node itself could register it instead:
+The problem with that `ProcessId` is that you need to know about the inner workings of the mail-server node to know that the `smtp` Process is on the leaf `/user/outbound/smtp`, and that means that the Process hierarchy for the mail-server can't ever change.  However because `pid` is just a ProcessId the mail-server nodes themselves could register it instead:
 ```C#
     register("smtp", Role.LeastBusy["mail-server"]["user"]["outbound"]["smtp"]);
 ```
+Note, even if you have 10 nodes in the `mail-server` role, and they all call `register` with the same role `ProcessId`, there will only be one value stored in the process registry.  
+
 Then any other node that wanted to send a message to the least-busy smtp Process could call:
 ```C#
-    tell(find("smtp"), msg);
+    tell("@smtp", msg);
 ```
 You'll notice also that the mail-server nodes themselves have the control over how to route messages, whether it's least-busy, round-robin, etc.  They can change their strategy without it affecting the sender applications.
 
