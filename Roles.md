@@ -8,7 +8,7 @@ If you had 10 mail-servers, you could find the least-busy SMTP process by doing 
 ```
 The first child `mail-server` is the role name (which you specify when you call `Cluster.register(...)` at the start of your app), the rest of it is a relative leaf `/user/outboud/smtp` that will refer to N processes in the `mail-server` role.  
 
-The problem with that `ProcessId` is that you need to know about the inner workings of the mail-server node to know that the `smtp` Process is on the leaf `/user/outbound/smtp`, and that means that the Process hierarchy for the mail-server can't ever change.  However because `pid` is just a ProcessId the mail-server nodes themselves could register it instead:
+The problem with that `ProcessId` is that you need to know about the inner workings of the mail-server node to know that the `smtp` Process is on the leaf `/user/outbound/smtp`, and that means that the Process hierarchy for the mail-server can't ever change.  However because `pid` is just a ProcessId the mail-server nodes themselves could [register](https://github.com/louthy/language-ext/wiki/Registered-processes) it instead:
 ```C#
     register("smtp", Role.LeastBusy["mail-server"]["user"]["outbound"]["smtp"]);
 ```
@@ -23,3 +23,4 @@ You'll notice also that the mail-server nodes themselves have the control over h
 Although this SMTP example isn't a great one, it should indicate how you can use registered names to represent a dynamically changing set of nodes and processes in the cluster.
 
 [Roles source](https://github.com/louthy/language-ext/blob/master/LanguageExt.Process/Role.cs)
+[Registered processes](https://github.com/louthy/language-ext/wiki/Registered-processes)
