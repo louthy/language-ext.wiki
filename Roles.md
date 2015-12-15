@@ -23,4 +23,5 @@ You'll notice also that the mail-server nodes themselves have the control over h
 Although this SMTP example isn't a great one, it should indicate how you can use registered names to represent a dynamically changing set of nodes and processes in the cluster.
 
 [Roles source](https://github.com/louthy/language-ext/blob/master/LanguageExt.Process/Role.cs)
+
 [Registered processes](https://github.com/louthy/language-ext/wiki/Registered-processes)
