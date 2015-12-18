@@ -98,7 +98,7 @@ Hopefully you can see that by calling `Take(1)` on `Role.Nodes(...)` it will imp
 It is also trivial to implement most of the other built-in role types.  Here's `Role.Broadcast` and `Role.LeastBusy`
 ```C#
     // Broadcast
-    Role.Broadcast = Dispatch.register("broadcast", Role.NodeIds);
+    Role.Broadcast = Dispatch.register("role-broadcast", Role.NodeIds);
 
     // Least busy
     Role.LeastBusy = Dispatch.register("role-least-busy", leaf =>
