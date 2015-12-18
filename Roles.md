@@ -24,6 +24,8 @@ You'll notice also that the mail-server nodes themselves have the control over h
 
 Although this SMTP example isn't a great one, it should indicate how you can use registered names to represent a dynamically changing set of nodes and processes in the cluster.
 
+[Registered processes](https://github.com/louthy/language-ext/wiki/Registered-processes)
+
 ### Built in roles
 
 Name | Description
@@ -38,5 +40,3 @@ Name | Description
 `Role.Last` | Dispatches to the last node in the role.  This is done by sorting the nodes by their node name and reversing the list.
 `Role.Next` | Dispatches to the next node in the role.  Unlike other Roles, you do not specify the role-name as the first child - your node's cluster membership and node-name is used to work out which role and what the next node is.
 `Role.Prev` | Dispatches to the previous node in the role.  Unlike other Roles, you do not specify the role-name as the first child - your node's cluster membership and node-name is used to work out which role and what the next node is.  Note, this is much less efficient than `Role.Next` for large role memberships.
-
-[Registered processes](https://github.com/louthy/language-ext/wiki/Registered-processes)
