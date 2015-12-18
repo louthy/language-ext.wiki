@@ -1,3 +1,5 @@
+[__Source__](https://github.com/louthy/language-ext/blob/master/LanguageExt.Process/Role.cs)
+
 Eventually consistent isn't always the desired behaviour, often you want to just find a Process that does 'a thing' and you want it to do that thing now.  Roles facilitate that behaviour.  Each node in the cluster must have a role name.  Roles use the `Process.ClusterNodes` property to work out which member nodes are actually available (it's at most 3 seconds out of date, if a node has died, otherwise it's updated every second).  
 
 If you had 10 mail-servers, you could find the least-busy SMTP process by doing something like this:
@@ -22,6 +24,19 @@ You'll notice also that the mail-server nodes themselves have the control over h
 
 Although this SMTP example isn't a great one, it should indicate how you can use registered names to represent a dynamically changing set of nodes and processes in the cluster.
 
-[Roles source](https://github.com/louthy/language-ext/blob/master/LanguageExt.Process/Role.cs)
+### Built in roles
+
+Name | Description
+-----|------------
+`Role.Broadcast` | Dispatches to all nodes in the role
+`Role.LeastBusy` | Dispatches to the least busy node in the role - This is done by interrogating the queues of each `Process` that matches.  Therefore you should use this with caution if you have a large number of cluster-nodes.  This is most useful when you have a few Processes that do long running jobs.
+`Role.Random` | Dispatches to a random node in the role
+`Role.RoundRobin` | Dispatches to each node in the role in a round-robin fashion
+`Role.First` | Dispatches to the first node in the role.  This is done by sorting the nodes by their node name.
+`Role.Second` | Dispatches to the second node in the role.  This is done by sorting the nodes by their node name.
+`Role.Third` | Dispatches to the third node in the role.  This is done by sorting the nodes by their node name.
+`Role.Last` | Dispatches to the last node in the role.  This is done by sorting the nodes by their node name and reversing the list.
+`Role.Next` | Dispatches to the next node in the role.  Unlike other Roles, you do not specify the role-name as the first child - your node's cluster membership and node-name is used to work out which role and what the next node is.
+`Role.Prev` | Dispatches to the previous node in the role.  Unlike other Roles, you do not specify the role-name as the first child - your node's cluster membership and node-name is used to work out which role and what the next node is.  Note, this is much less efficient than `Role.Next` for large role memberships.
 
 [Registered processes](https://github.com/louthy/language-ext/wiki/Registered-processes)
