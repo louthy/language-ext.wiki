@@ -40,3 +40,68 @@ Name | Description
 `Role.Last` | Dispatches to the last node in the role.  This is done by sorting the nodes by their node name and reversing the list.
 `Role.Next` | Dispatches to the next node in the role.  Unlike other Roles, you do not specify the role-name as the first child - your node's cluster membership and node-name is used to work out which role and what the next node is.
 `Role.Prev` | Dispatches to the previous node in the role.  Unlike other Roles, you do not specify the role-name as the first child - your node's cluster membership and node-name is used to work out which role and what the next node is.  Note, this is much less efficient than `Role.Next` for large role memberships.
+
+### User defined roles
+
+Roles are just [dispatchers](https://github.com/louthy/language-ext/wiki/Dispatchers) and work in exactly the same way.  They just have bespoke behaviour for working with cluster nodes.  You can register any dispatcher like so:
+```C#
+    // A dispatcher called 'dead' that dispatches everything to dead-letters
+    var deadLetterDisp = Dispatch.register("dead", (ProcessId leaf) => new [] { DeadLetters });
+```
+A dispatcher merely turns a `leaf` ProcessId into an enumerable of ProcessIds.  Once you have the result of `Dispatch.register` you  can then create relative ProcessIds:
+```C#
+    ProcessId pid = deadLetterDisp["user"]["proc"];
+```
+The resulting ProcessId will look like this:
+```C#
+    /disp/dead/user/proc
+```
+What gets passed to the dispatcher function is:
+```C#
+    /user/proc
+```
+Knowing this and the context of the dispatcher (that it's a dead-letter dispatcher) means you can use this information to build the resulting ProcessIds.
+
+Roles use this exact mechanism.  Here's the real definition for `Role.First` that dispatches to the first node in a role.
+```C#
+    Role.First = Dispatch.register("role-first", leaf => Role.NodeIds(leaf).Take(1));
+```
+The result is that `Role.First` is a ProcessId that looks like this:
+```C#
+    /disp/role-first
+```
+When used with a `tell` (for example) the first child is by convention the role name, followed by a relative path into the member-node Process hierarchy. 
+```C#
+    var pid = Role.First["some-role"]["user"]["some-process"];
+    tell(pid, "Hello");
+```
+The `pid` value would look like this:
+```C#
+    /disp/role-first/some-role/user/some-process
+```
+Going back to the definition of `Role.First`, the `leaf` value will be:
+```C#
+    /some-role/user/some-process
+```
+The `Role.NodeIds(...)` helper function will take that, extract the role name `some-role`, use `Process.ClusterNodes` to find all nodes in the role `some-role` and will build a sorted enumerable of ProcessIds using the remaining path `/user/some-process`. 
+```C#
+    /some-node/user/some-process
+    /some-other-node/user/some-process
+    /yet-another-node/user/some-process
+    ...
+```
+Hopefully you can see that by calling `Take(1)` on `Role.Nodes(...)` it will implement the 'first' behaviour needed for `Role.First`.  
+
+It is also trivial to implement most of the other built-in role types.  Here's `Role.Broadcast` and `Role.LeastBusy`
+```C#
+    // Broadcast
+    Role.Broadcast = Dispatch.register(broadcast, Role.NodeIds);
+
+    // Least busy
+    Role.LeastBusy = Dispatch.register(leastBusy, leaf =>
+                         Role.NodeIds(leaf)
+                            .Map(pid => Tuple(inboxCount(pid), pid))
+                            .OrderBy(tup => tup.Item1)
+                            .Map(tup => tup.Item2)
+                            .Take(1));
+```
