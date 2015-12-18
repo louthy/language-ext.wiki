@@ -46,7 +46,10 @@ Name | Description
 Roles are just [dispatchers](https://github.com/louthy/language-ext/wiki/Dispatchers) and work in exactly the same way.  They just have bespoke behaviour for working with cluster nodes.  You can register any dispatcher like so:
 ```C#
     // A dispatcher called 'dead' that dispatches everything to dead-letters
-    var deadLetterDisp = Dispatch.register("dead", (ProcessId leaf) => new [] { DeadLetters });
+    var deadLetterDisp = Dispatch.register(
+        "dead", 
+        (ProcessId leaf) => new [] { DeadLetters }
+    );
 ```
 A dispatcher merely turns a `leaf` ProcessId into an enumerable of ProcessIds.  Once you have the result of `Dispatch.register` you  can then create relative ProcessIds:
 ```C#
