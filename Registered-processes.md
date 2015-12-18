@@ -55,7 +55,13 @@ So if a registered Process is offline then its inbox will keep filling up until 
 
 [Register source](https://github.com/louthy/language-ext/blob/master/LanguageExt.Process/Prelude_Register.cs)
 
-## De-registering by name
+## De-registering
+To de-register a process you should call:
+```C#
+    deregisterById(pid);
+```
+You must provide the exact same ProcessId as you did when you registered, otherwise nothing will happen.  This is especially true if you register a dispatcher or role.
+
 You can also wipe all registrations for by name:
 ```C#
     deregisterByName(name);
