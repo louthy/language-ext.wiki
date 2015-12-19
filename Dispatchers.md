@@ -25,4 +25,14 @@ The `disp` part tells the system to use a named dispatcher, the `broadcast` part
 
 The name of the dispatcher decides the bespoke behaviour to run on the rest of the ProcessId: `[/node-name/user/pid1,/node-name/user/pid2,/node-name/user/pid3]`
 
+You can also register dispatchers as [registered processes](https://github.com/louthy/language-ext/wiki/Registered-processes).  This can give router like behaviour even though the dispatcher is doing the routing work.
+```C#
+    ProcessId disptachPID = Dispatch.random(pid1, pid2, pid3);
+    Process.register("load-balance", disptachPID);
+
+    // Will send a "Hello" to a random Process in the dispatcher list
+    tell("@load-balance", "Hello");  
+```
+The name `"@load-balance"` can be used from anywhere in the cluster.
+
 [Dispatchers source](https://github.com/louthy/language-ext/blob/master/LanguageExt.Process/Dispatch.cs)
