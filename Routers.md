@@ -5,7 +5,7 @@ The standard set that are provided in LanguageExt are:
 | Name | Behaviour |
 | ---- | --------- |
 | Broadcast | Sends any received message to all routees |
-| Least-busy | Finds the routees with the smallest mailbox and forwards the message to it |
+| Least-busy | Finds the routee with the smallest mailbox and forwards the message to it |
 | Round-robin | Sends any received message to the routees in turn |
 | Random | Sends any received message to a random routee |
 
@@ -21,7 +21,7 @@ All built-in routers have variants for accepting a collection of routees instead
 ```
 The `Map` variant will project the input message into another type before passing it on to the routees.  The `MapMany` variant will project the input message into an enumerable, and it will route those items in the enumerable as though it had received the items as messages through its inbox.
 
-Routers are powerful as gate-keepers to more complex systems - and are very much about the receiver taking control over the incoming messages, but they are also a bottle-neck in their own right, because there is one router inbox that is doing its best to allocate the messages to routees as quickly as possible.  
+Routers are powerful as gate-keepers to more complex systems - and are very much about the receiver taking control over the incoming messages, but they can also be bottle-neck in their own right, because there is one router inbox that is doing its best to allocate the messages to routees as quickly as possible; if you have a particularly high rate of incoming messages then it may not be the best approach, see [dispatchers](https://github.com/louthy/language-ext/wiki/Dispatchers) for how this routing responsibility can be moved to the sender.
 
 * [Broadcast router source](https://github.com/louthy/language-ext/blob/master/LanguageExt.Process/Router_Broadcast.cs)
 * [Least-busy router source](https://github.com/louthy/language-ext/blob/master/LanguageExt.Process/Router_LeastBusy.cs)
