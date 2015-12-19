@@ -1,4 +1,4 @@
-Sometimes you want that decision making to be done by the _sender_, and not the receiver.  That's where dispatchers come in.  Here's an example:
+Sometimes you want route decision making to be done by the _sender_, and not the receiver.  That's where dispatchers come in.  Here's an example:
 ```C#
     var pid1 = spawn("proc1", ... );
     var pid2 = spawn("proc2", ... );
