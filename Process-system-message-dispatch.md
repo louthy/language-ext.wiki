@@ -3,7 +3,7 @@ The power of any actor system, especially when it comes to a changing network to
 Mechanism | Description
 ----------|------------
 [ProcessId](https://github.com/louthy/language-ext/wiki/ProcessId) | Holds a Process location address
-[Routers](https://github.com/louthy/language-ext/wiki/Routers) | Spawn a Process that manages a set of 'worker' processes by routing the received messages via a set of standard behaviours, for example: Round-robin
-[Dispatchers](https://github.com/louthy/language-ext/wiki/Dispatchers) | Similar to routers but without the need for a router Process, all routing is done by the sender
+[Routers](https://github.com/louthy/language-ext/wiki/Routers) | Processes that manage sets of 'worker' processes by routing their received messages by following pre-defined behaviours, for example: Round-robin
+[Dispatchers](https://github.com/louthy/language-ext/wiki/Dispatchers) | Similar to routers but without the need for a router process, all routing is done by the sender
 [Registered processes](https://github.com/louthy/language-ext/wiki/Registered-processes) | A sort of DNS for Processes, can also register dispatchers
 [Roles](https://github.com/louthy/language-ext/wiki/Roles) | A special type of dispatcher that's aware of the aliveness of cluster nodes and what their roles are
