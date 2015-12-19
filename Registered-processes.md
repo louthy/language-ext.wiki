@@ -1,3 +1,5 @@
+[__Source__](https://github.com/louthy/language-ext/blob/master/LanguageExt.Process/Prelude_Register.cs)
+
 When you `register` a Process it does one of two things:
 
 * If the Process is local-only, then it gets registered in an in-memory map of names to `ProcessIds`
@@ -47,13 +49,13 @@ If you then did a series of `tell` calls against `reg` then the messages would b
 
 If you think the implications of that through further, let's say you had two data-centres and you wanted an 'eventually consistent' system by sending the same message to both data-centres, but you wanted the least-busy of 3 nodes in each centre to receive the message.  A node in each centre could register a least-busy dispatcher `ProcessId` under the same registered name, and because the default behaviour of the registered dispatcher is to broadcast, you'd get the exact behaviour you wanted.  
 
-Things to note are that this isn't an aliveness system (see the roles section later for that).  A registered Process is registered until:
+Things to note are that this isn't an aliveness system (see the [roles section](https://github.com/louthy/language-ext/wiki/Roles) for that).  A registered Process is registered until:
 * You call `deregisterById(pid)`
 * You call `kill(pid)`
 Killing a process wipes its state, inbox and registrations.  If you want to kill a process but maintain its cluster state then call: `shutdown(pid)`.
 So if a registered Process is offline then its inbox will keep filling up until it comes back online - that facilitates eventually consistent behaviour.
 
-[Register source](https://github.com/louthy/language-ext/blob/master/LanguageExt.Process/Prelude_Register.cs)
+So its behaviour is more like a DNS system for processes.
 
 ## De-registering
 To de-register a process you should call:
@@ -67,3 +69,6 @@ You can also wipe all registrations for by name:
     deregisterByName(name);
 ```
 That will clear all registrations for the name specified.  This is pretty brutal behaviour, because you don't know who else in the cluster has registered a Process and you're basically wiping their decision.  You could use it as a type of leader election system (by deregistering everyone else and registering yourself); but one thing to note is the process wouldn't be atomic, and is therefore not particularly bulletproof.
+
+[__Source__](https://github.com/louthy/language-ext/blob/master/LanguageExt.Process/Prelude_Register.cs)
+
