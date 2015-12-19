@@ -60,7 +60,7 @@ To de-register a process you should call:
 ```C#
     deregisterById(pid);
 ```
-You must provide the exact same ProcessId as you did when you registered, otherwise nothing will happen.  This is especially true if you register a dispatcher or role.
+You must provide the exact same ProcessId as you did when you registered, otherwise nothing will happen.  This is especially true if you de-register a dispatcher or role.
 
 You can also wipe all registrations for by name:
 ```C#
