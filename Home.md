@@ -28,9 +28,4 @@ Improved lambda type inference | `var add = fun( (int x, int y) => x + y)`
 Documention | Source
 --------|-------------| ---------
 [Process system overview](https://github.com/louthy/language-ext/wiki/Process-system) | [Prelude.cs](https://github.com/louthy/language-ext/edit/master/LanguageExt.Process/Prelude.cs)
-[Message dispatch overview](https://github.com/louthy/language-ext/wiki/Process-system-message-dispatch) | _See the 5 rows below_
-[ProcessIds](https://github.com/louthy/language-ext/wiki/ProcessId) | [ProcessId.cs](https://github.com/louthy/language-ext/blob/master/LanguageExt.Process/ProcessId.cs)
-[Registered processes](https://github.com/louthy/language-ext/wiki/Registered-processes) | [Prelude_Register.cs](https://github.com/louthy/language-ext/blob/master/LanguageExt.Process/Prelude_Register.cs)
-[Dispatchers](https://github.com/louthy/language-ext/wiki/Dispatchers) | [Dispatch.cs](https://github.com/louthy/language-ext/blob/master/LanguageExt.Process/Dispatch.cs)
-[Routers](https://github.com/louthy/language-ext/wiki/Routers) | [Router_Broadcast.cs](https://github.com/louthy/language-ext/blob/master/LanguageExt.Process/Router_Broadcast.cs), [Router_RoundRobin.cs](https://github.com/louthy/language-ext/blob/master/LanguageExt.Process/Router_RoundRobin.cs), [Router_LeastBusy.cs](https://github.com/louthy/language-ext/blob/master/LanguageExt.Process/Router_LeastBusy.cs), [Router_Random.cs](https://github.com/louthy/language-ext/blob/master/LanguageExt.Process/Router_Random.cs)
-[Roles](https://github.com/louthy/language-ext/wiki/Roles) | [Role.cs](https://github.com/louthy/language-ext/blob/master/LanguageExt.Process/Role.cs)
+[Message dispatch](https://github.com/louthy/language-ext/wiki/Process-system-message-dispatch) | 
