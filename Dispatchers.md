@@ -33,6 +33,6 @@ You can also register dispatchers as [registered processes](https://github.com/l
     // Will send a "Hello" to a random Process in the dispatcher list
     tell("@load-balance", "Hello");  
 ```
-The name `"@load-balance"` can be used from anywhere in the cluster, it only needs to be registered once.
+The name `"@load-balance"` can be used from anywhere in the cluster, it only needs to be registered once.  So as you can see, dispatchers combined with [registered processes] are a very powerful feature for routing messages without the need for gatekeeper routers.
 
 [Dispatchers source](https://github.com/louthy/language-ext/blob/master/LanguageExt.Process/Dispatch.cs)
