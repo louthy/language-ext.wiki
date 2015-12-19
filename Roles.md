@@ -108,3 +108,5 @@ It is also trivial to implement most of the other built-in role types.  Here's `
                             .Map(tup => tup.Item2)
                             .Take(1));
 ```
+
+[__Source__](https://github.com/louthy/language-ext/blob/master/LanguageExt.Process/Role.cs)
