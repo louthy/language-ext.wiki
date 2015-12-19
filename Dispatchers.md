@@ -1,3 +1,5 @@
+[__Source__](https://github.com/louthy/language-ext/blob/master/LanguageExt.Process/Dispatch.cs)
+
 Sometimes you want route decision making to be done by the _sender_, and not the receiver.  That's where dispatchers come in.  Here's an example:
 ```C#
     var pid1 = spawn("proc1", ... );
@@ -35,4 +37,4 @@ You can also register dispatchers as [registered processes](https://github.com/l
 ```
 The name `"@load-balance"` can be used from anywhere in the cluster, it only needs to be registered once.  So as you can see, dispatchers combined with [registered processes](https://github.com/louthy/language-ext/wiki/Registered-processes) are a very powerful feature for routing messages without the need for gatekeeper routers.
 
-[Dispatchers source](https://github.com/louthy/language-ext/blob/master/LanguageExt.Process/Dispatch.cs)
+[__Source__](https://github.com/louthy/language-ext/blob/master/LanguageExt.Process/Dispatch.cs)
