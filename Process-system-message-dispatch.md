@@ -2,6 +2,7 @@ The power of any actor system, especially when it comes to a changing network to
 
 Mechanism | Description
 ----------|------------
+[Tell](https://github.com/louthy/language-ext/wiki/Tell) | Send a message to a `Process` - This should be your prefered mechanism for communicating with processes
 [ProcessId](https://github.com/louthy/language-ext/wiki/ProcessId) | Holds a Process location address
 [Routers](https://github.com/louthy/language-ext/wiki/Routers) | Processes that manage sets of 'worker' processes by routing their received messages by following pre-defined behaviours, for example: Round-robin
 [Dispatchers](https://github.com/louthy/language-ext/wiki/Dispatchers) | Similar to routers but without the need for a router process, all routing is done by the sender
