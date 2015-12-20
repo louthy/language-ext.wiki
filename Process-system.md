@@ -2,17 +2,6 @@ Concurrent programming in C# isn't a huge amount of fun.  Yes the TPL gets you l
 
 This does.
 
-__Getting started__
-
-Make sure you have the `LanguageExt.Process` DLL included in your project.  If you're using F# then you will also need to include `LanguageExt.Process.FSharp`.
-
-In C# you should be `using static LanguageExt.Process`, if you're not using C# 6, just prefix all functions in the examples below with `Process.`
-
-In F# you should:
-```
-open LanguageExt.ProcessFs
-```
-
 __What's the Actor model?__
 
 * An actor is a single threaded process
