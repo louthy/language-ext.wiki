@@ -1,8 +1,8 @@
-Concurrent programming in C# isn't a huge amount of fun.  Yes the TPL gets you lots of stuff for free, but it doesn't magically protect you from race conditions or accessing shared state.  
 
-This does.
 
-__What's the Actor model?__
+### What's the Actor model?
+
+The LanguageExt Process system uses an theory of computation called the Actor Model.
 
 * An actor is a single threaded process
 * It has its own blob of state that only it can see and update
@@ -17,7 +17,7 @@ __What's the Actor model?__
 
 So you have a little bundle of self contained computation, attached to a blob of private state, that can get messages telling it to do stuff with its private state.  Sounds like OO right?  Well, it is, but as Alan Kay envisioned it.  The slight difference with this is that it enforces execution order, and therefore there's no shared state access, and no race conditions (within the actor).  
 
-__Distributed__
+### Distributed
 
 The messages being sent to actors can also travel between machines, so now we have distributed processes too.  This is how to send a message from one process to another _on the same machine_ using `LanguageExt.Process`:
 ```C#
@@ -29,7 +29,7 @@ Now this is how to send a message from one process to another _on a different ma
 ```
 It's the same. Decoupled, thread-safe, without race conditions.  What's not to like?
 
-__How?__
+### How?
 
 Sometimes this stuff is just easier by example, so here's a quick example, it spawns three processes, one logging process, one that sends a 'ping' message and one that sends a 'pong' message. They schedule the delivery of messages every 100 ms. The logger is simply: `Console.WriteLine`:
 
