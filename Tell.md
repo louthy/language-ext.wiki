@@ -6,6 +6,12 @@ The messages are sent to the process asynchronously and join the process' inbox.
 
 ### Example 1
 ```C#
+    using LanguageExt;
+    using LanguageExt.UnitsOfMeasure;
+    using static LanguageExt.Prelude;
+    using static LanguageExt.Process;
+    ...
+
     var pid = spawn<string>("hw", msg => Console.WriteLine(msg));
 
     // Sends the 'hello, world' message to the 'hw' Process
@@ -17,6 +23,12 @@ The messages are sent to the process asynchronously and join the process' inbox.
 
 ### Example 2
 ```C#
+    using LanguageExt;
+    using LanguageExt.UnitsOfMeasure;
+    using static LanguageExt.Prelude;
+    using static LanguageExt.Process;
+    ...
+
     // Log process
     var logger = spawn<string>("logger", Console.WriteLine);
 
@@ -24,14 +36,14 @@ The messages are sent to the process asynchronously and join the process' inbox.
     ping = spawn<string>("ping", msg =>
     {
         tell(logger, msg);
-        tell(pong, "ping", TimeSpan.FromMilliseconds(100));
+        tell(pong, "ping", 100*ms);
     });
 
     // Pong process
     pong = spawn<string>("pong", msg =>
     {
         tell(logger, msg);
-        tell(ping, "pong", TimeSpan.FromMilliseconds(100));
+        tell(ping, "pong", 100*ms);
     });
 
     // Trigger
