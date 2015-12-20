@@ -6,9 +6,13 @@ The messages are sent to the process asynchronously and join the process' inbox.
 
 ```C#
     // Example
-    var pid = spawn<string>("test", msg => Console.WriteLine(msg));
+    var pid = spawn<string>("hw", msg => Console.WriteLine(msg));
 
+    // Sends the 'hello, world' message to the 'hw' Process
     tell(pid, "hello, world");
+
+    // Sends the 'goodbye, world' message to the 'hw' Process in 5 seconds time
+    tell(pid, "goodbye, world", 5*sec);
 ```
 
 [__Source__](https://github.com/louthy/language-ext/blob/master/LanguageExt.Process/Prelude_Tell.cs)
