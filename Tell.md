@@ -4,8 +4,8 @@
 
 The messages are sent to the process asynchronously and join the process' inbox.  The process will deal with one message from its inbox at a time.  It cannot start the next message until it's finished with a previous message.
 
+### Example 1
 ```C#
-    // Example
     var pid = spawn<string>("hw", msg => Console.WriteLine(msg));
 
     // Sends the 'hello, world' message to the 'hw' Process
@@ -13,6 +13,29 @@ The messages are sent to the process asynchronously and join the process' inbox.
 
     // Sends the 'goodbye, world' message to the 'hw' Process in 5 seconds time
     tell(pid, "goodbye, world", 5*sec);
+```
+
+### Example 2
+```C#
+    // Log process
+    var logger = spawn<string>("logger", Console.WriteLine);
+
+    // Ping process
+    ping = spawn<string>("ping", msg =>
+    {
+        tell(logger, msg);
+        tell(pong, "ping", TimeSpan.FromMilliseconds(100));
+    });
+
+    // Pong process
+    pong = spawn<string>("pong", msg =>
+    {
+        tell(logger, msg);
+        tell(ping, "pong", TimeSpan.FromMilliseconds(100));
+    });
+
+    // Trigger
+    tell(pong, "start");
 ```
 
 [__Source__](https://github.com/louthy/language-ext/blob/master/LanguageExt.Process/Prelude_Tell.cs)
