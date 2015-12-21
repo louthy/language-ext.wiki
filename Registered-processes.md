@@ -33,7 +33,7 @@ In any reasonably sized system you'll want to `register` all reachable endpoints
     tell("@name", msg);
 ```
 ### Finding processes in other roles
-Note that `find("name")` and `"@name"` will only find registered processes __in your current role__.  To find registered processes in other roles, use: `find("role","name")` or `@role:name`.  This name-spacing of registered processes should remove the inevitable clash of common names like 'service' or 'app' as well as enable cross-role communication.  It also removes the need to manually namespace registered processes to protect against name clashes.  So within your role you can use "@name" rather than "@someprefix-name".  
+Note that `find("name")` and `"@name"` will only find registered processes __in your current role__.  To find registered processes in other roles, use: `find("role","name")` or `"@role:name"`.  This name-spacing of registered processes should remove the inevitable clash of common names like 'service' or 'app' whilst still allowing cross-role communication.  
 
 ### Registering dispatchers
 You can take registered processes even further and instead of just registering a `ProcessId` that refers to a single Process, you can register a 'dispatcher' `ProcessId`.  Remember, when you call `register(name, pid)` the `pid` is a `ProcessId` and so are the special dispatcher `ProcessIds`.  So you could do this:
