@@ -5,13 +5,13 @@ When you `register` a Process it does one of two things:
 * If the Process is local-only, then it gets registered in an in-memory map of names to `ProcessIds`
 * If the Process is visible to the cluster, then it gets registered in a Redis map of names to `ProcessIds`
 
-The result of calling `Process.register(name)` is also a `ProcessId` that looks like this: `/disp/reg/<name>`.  As you can probably see there is a dispatcher for registered Processes called `reg`.
+Registered names are name-spaced with the role that the node doing the registering is in.  The result of calling `Process.register(name)` is also a `ProcessId` that looks like this: `/disp/reg/<role>-<name>`.  So there is a [dispatcher](https://github.com/louthy/language-ext/wiki/Dispatchers) for registered Processes called `reg`.
 
-The default behaviour of this dispatcher is to get the full list of processes that have been registered with a specific name, and dispatch to all of them (broadcast).  This behaviour is more consistent overall, because it doesn't pass any judgement on who registered what when.  It simply realises there are multiple processes registered with the same name, and you're trying to communicate with a Process by name, and therefore that's all of them.
+The default behaviour of this dispatcher is to get the full list of processes that have been registered with a specific name, and dispatch to all of them (broadcast).  This behaviour is the most expected, because it doesn't pass any judgement on who registered what when.  It simply realises there are multiple processes registered with the same name, and you're trying to communicate with a Process by name, and therefore that's all of them.
 
-If you call `Process.find(name)` the system merely returns `/disp/reg/<name>` - so as processes register or deregister the number of possible destinations for a message increases and decreases dynamically.
+If you call `Process.find(name)` the system merely returns `/disp/reg/<current_role>-<name>` - so as processes register or deregister the number of possible destinations for a message increases and decreases dynamically.  
 
-The keen eyed amongst you may realise that if you can get N processes registering themselves as 'a named thing', then you could implement high-availability strategies.  And to that end, you can combine a registered `ProcessId` with other dispatcher behaviour.  i.e.
+The keen eyed amongst you may realise that if you can get `n` processes registering themselves as 'a named thing', then you could implement high-availability strategies.  And to that end, you can combine a registered `ProcessId` with other dispatcher behaviour.  i.e.
 ```C#
     ProcessId pid = Disptach.leastBusy(find("mail-server"));
     tell(pid, msg);
@@ -20,9 +20,9 @@ The `pid` variable above would look like this:
 ```C#
     /disp/least-busy/disp/reg/mail-server
 ```
-This is actually a general feature of dispatchers that they can be combined.  You can imagine that the `reg` dispatcher returns a list of registered 'mail-server' ProcessIds and then the `least-busy` dispatcher finds out which of those mail-server processes has the smallest queue before dispatching the message.
+This is actually a general feature of dispatchers that they can be combined.  You can imagine that the `reg` dispatcher returns a list of registered `mail-server` ProcessIds and then the `least-busy` dispatcher finds out which of those mail-server processes has the smallest queue before dispatching the message.
 
-One small side-note: In any reasonably sized system you'll want to `register` all reachable endpoints so that you don't litter your code with path construction or hard-coded `ProcessId` strings.  Therefore you'll be calling `find("name")` a lot.  Because of that you can use the short-cut: `"@name"`.  i.e.
+In any reasonably sized system you'll want to `register` all reachable endpoints so that you don't litter your code with path construction or hard-coded `ProcessId` strings.  Therefore you'll be calling `find("name")` a lot.  Because of that you can use the short-cut: `"@name"`.  i.e.
 ```C#
     // This
     tell(find("name"), msg);
@@ -30,6 +30,7 @@ One small side-note: In any reasonably sized system you'll want to `register` al
     // Becomes this
     tell("@name", msg);
 ```
+Note that `find("name")` and `"@name"` will only find registered processes __in your current role__.  To find registered processes in other roles, use: `find("role","name")` or `@role:name`.  This name-spacing of registered processes should remove the inevitable clash of common names like 'service' or 'app' as well as enable cross-role communication.  It also removes the need to manually namespace registered processes to protect against name clashes.  So within your role you can use "@name" rather than "@someprefix-name".  
 
 You can take registered processes even further and instead of just registering a `ProcessId` that refers to a single Process, you can register a 'dispatcher' `ProcessId`.  Remember, when you call `register(name, pid)` the `pid` is a `ProcessId` and so are the special dispatcher `ProcessIds`.  So you could do this:
 ```C#
