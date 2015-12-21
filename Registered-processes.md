@@ -9,7 +9,8 @@ Registered names are name-spaced with the role that the node doing the registeri
 
 The default behaviour of this dispatcher is to get the full list of processes that have been registered with a specific name, and dispatch to all of them (broadcast).  This behaviour is the most expected, because it doesn't pass any judgement on who registered what when.  It simply realises there are multiple processes registered with the same name, and you're trying to communicate with a Process by name, and therefore that's all of them.
 
-If you call `Process.find(name)` the system merely returns `/disp/reg/<current_role>-<name>` - so as processes register or deregister the number of possible destinations for a message increases and decreases dynamically.  
+### find
+If you call `Process.find(name)` the system merely returns `/disp/reg/<current_role>-<name>` - so as processes register or de-register the number of possible destinations for a message increases and decreases dynamically.  
 
 The keen eyed amongst you may realise that if you can get `n` processes registering themselves as 'a named thing', then you could implement high-availability strategies.  And to that end, you can combine a registered `ProcessId` with other dispatcher behaviour.  i.e.
 ```C#
@@ -22,6 +23,7 @@ The `pid` variable above would look like this:
 ```
 This is actually a general feature of dispatchers that they can be combined.  You can imagine that the `reg` dispatcher returns a list of registered `mail-server` ProcessIds and then the `least-busy` dispatcher finds out which of those mail-server processes has the smallest queue before dispatching the message.
 
+### Use @name instead of find("name")
 In any reasonably sized system you'll want to `register` all reachable endpoints so that you don't litter your code with path construction or hard-coded `ProcessId` strings.  Therefore you'll be calling `find("name")` a lot.  Because of that you can use the short-cut: `"@name"`.  i.e.
 ```C#
     // This
@@ -30,8 +32,10 @@ In any reasonably sized system you'll want to `register` all reachable endpoints
     // Becomes this
     tell("@name", msg);
 ```
+### Finding processes in other roles
 Note that `find("name")` and `"@name"` will only find registered processes __in your current role__.  To find registered processes in other roles, use: `find("role","name")` or `@role:name`.  This name-spacing of registered processes should remove the inevitable clash of common names like 'service' or 'app' as well as enable cross-role communication.  It also removes the need to manually namespace registered processes to protect against name clashes.  So within your role you can use "@name" rather than "@someprefix-name".  
 
+### Registering dispatchers
 You can take registered processes even further and instead of just registering a `ProcessId` that refers to a single Process, you can register a 'dispatcher' `ProcessId`.  Remember, when you call `register(name, pid)` the `pid` is a `ProcessId` and so are the special dispatcher `ProcessIds`.  So you could do this:
 ```C#
     var pid1 = spawn("proc1", ... );
