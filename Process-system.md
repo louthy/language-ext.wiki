@@ -2,7 +2,7 @@
 
 ### What's the Actor model?
 
-The LanguageExt Process system uses an theory of computation called the Actor Model.
+The LanguageExt Process system uses a theory of computation called the Actor Model.
 
 * An actor is a single threaded process
 * It has its own blob of state that only it can see and update
