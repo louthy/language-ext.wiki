@@ -192,7 +192,7 @@ For those that actually prefer the class based approach - or would at least pref
             state = state.Remove(key);
         }
         
-        public void Get(string key)
+        public string Get(string key)
         {
             return state[key];
         }
