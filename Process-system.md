@@ -215,7 +215,7 @@ Create it like so:
     var thing = cacheProxy.Get("test");
 
     // Remove an item from the cache
-    cacheProxy.Remove(pid, "test");
+    cacheProxy.Remove("test");
 ```
 You could continue to use a stand-alone flush process, but it would need to use the proxy to communicate:
 ```C#
