@@ -48,7 +48,7 @@ You can take registered processes even further and instead of just registering a
 ```
 The value of `reg` would be:
 ```C#
-    /disp/reg/parcel
+    /disp/reg/pass-parcel
 ```
 If you then did a series of `tell` calls against `reg` then the messages would be sent round-robin to `pid1`, `pid2` and `pid3`.  This has very similar functionality to routers without the need for a router Process.  
 
