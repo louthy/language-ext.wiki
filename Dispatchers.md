@@ -6,14 +6,14 @@ Sometimes you want route decision making to be done by the _sender_, and not the
     var pid2 = spawn("proc2", ... );
     var pid3 = spawn("proc3", ... );
 
-    ProcessId disptachPID = Dispatch.broadcast(pid1, pid2, pid3);
-    tell(disptachPID, msg);
+    ProcessId pid = Dispatch.broadcast(pid1, pid2, pid3);
+    tell(pid, msg);
 ```
 In that example 3 processes are grouped into one `ProcessId`.  You can then `tell`, `ask`, `subscribe`, etc. because it's just a regular `ProcessId`.  The Process system itself can spot that there are multiple processes referenced and it deals with it _at the time of dispatch_, without a router or proxy Process.  So 3 messages will be sent to 3 processes, and its the sender that is doing it.
 
-In the above example `dispatchPID` looks like this:
+In the above example `pid` looks like this:
 ```C#
-    /disp/broadcast/[/node-name/user/pid1,/node-name/user/pid2,/node-name/user/pid3]
+    /disp/broadcast/[/node-name/user/proc1,/node-name/user/proc2,/node-name/user/proc3]
 ```
 The `disp` part tells the system to use a named dispatcher, the `broadcast` part is the name of the dispatcher (you can register your own dispatchers via `Dispatch.register(...)`).  There are several built in dispatchers:  
 * `Dispatch.broadcast(...)`
@@ -29,8 +29,8 @@ The name of the dispatcher decides the bespoke behaviour to run on the rest of t
 
 You can also register dispatchers as [registered processes](https://github.com/louthy/language-ext/wiki/Registered-processes).  This can give router like behaviour even though the dispatcher is doing the routing work.
 ```C#
-    ProcessId disptachPID = Dispatch.random(pid1, pid2, pid3);
-    Process.register("load-balance", disptachPID);
+    ProcessId pid = Dispatch.random(pid1, pid2, pid3);
+    Process.register("load-balance", pid);
 
     // Will send a "Hello" to a random Process in the dispatcher list
     tell("@load-balance", "Hello");  
