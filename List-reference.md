@@ -19,7 +19,7 @@ Note all examples below expect you to include the following `using` statements. 
 The functions in the reference below are all in the static `LanguageExt.List` class. i.e.
 ```C#
    var list = List(1,2,3,4,5);
-   var total = List.fold(0, list, (s,x) => s + x);
+   var total = List.fold(list, 0, (s,x) => s + x);
 ```
 There are fluent variants of most of the functions listed below.  The fluent variants are PascalCase:
 ```C#
