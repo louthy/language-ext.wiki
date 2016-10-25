@@ -8,7 +8,7 @@ I felt from spending time using Haskell and F# that I'd seen the future of softw
 
 The goal of this project is to:
 * Improve the safety of programming in C# (protecting against null reference bugs, immutable collections, etc.)
-* Direct the inertia toward using functional technique by making it cognitively easier to do that OO technique
+* Direct the inertia toward using functional technique by making it cognitively easier to do that over OO technique
 * Improve and make safer the concurrent and parallel programming story in C# (beyond TPL)
 * Smooth out the interop between C# and F# projects, which is pretty dire by default `FSharpOption` isn't the safe type it should be in C# (for example)
 
