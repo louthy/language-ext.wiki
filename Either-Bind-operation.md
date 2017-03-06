@@ -16,3 +16,8 @@ I have created an `Either<Exception, IHttpResult>` type that I would like to do 
 In Visual Studio the `i` in the lambda passed to `Bind` shows up as an int (which it should).  However, compilation fails with the `i % 2` as the compiler complains that the `i` is a `string` instead of an `int` which is what I would expect.
 
 Any ideas how to make this work?
+
+Edit:
+
+Never mind.  I forgot the `return` keyword in the statement lambda.  I was thinking Haskell and writing C#.  I'm not sure why this would cause the compiler to mistake an `int` for a `string`, though.
+
