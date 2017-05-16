@@ -27,7 +27,7 @@ static Func<Func<A, B>, B> T<A, B>(A x) => (Func<A, B> y) =>
     y(x);
 
 /// The Queer bird
-public static Func<Func<B, C>, Func<A, C>> Q<A, B, C>(Func<A, B> x) => (Func<B, C> y) => (A z) =>
+static Func<Func<B, C>, Func<A, C>> Q<A, B, C>(Func<A, B> x) => (Func<B, C> y) => (A z) =>
         y(x(z));
 
 /// The Starling
