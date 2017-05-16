@@ -27,7 +27,7 @@ language-ext is an MIT-licensed open source project. Its ongoing development is 
   <b>Special thanks to the generous sponsorship by:</b>
   <br><br>
   <a href="https://www.meddbase.com">
-    <img width="240px" src="/backers-images/meddbase.png">
+    <img width="240px" src="https://github.com/louthy/language-ext//backers-images/meddbase.png">
   </a>
   <br><br>
 </p>
