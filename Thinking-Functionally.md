@@ -7,7 +7,7 @@ This series of posts will introduce you to the fundamentals of functional progra
 5. [Currying](/louthy/language-ext/wiki/Thinking-Functionally:-Currying) - Breaking multi-parameter functions into smaller one-parameter functions
 6. [Partial application](/louthy/language-ext/wiki/Thinking-Functionally:-Partial-application) - Baking-in some of the parameters of a function
 7. [Function composition](/louthy/language-ext/wiki/Thinking-Functionally:-Function-composition) - Building new functions from existing ones
-8. [Combinators and Recursive Functions](/louthy/language-ext/wiki/Thinking-Functionally:-Combinators-and-Recursive-Functions) - Lambdas and more
+8. [Combinators](/louthy/language-ext/wiki/Thinking-Functionally:-Combinators) - Lambdas and more
 9. [Function signatures](/louthy/language-ext/wiki/thinking-functionally-function-signatures/) - A function signature can give you some idea of what it does
 10. [Organizing functions](/louthy/language-ext/wiki/thinking-functionally-organising-functions/) - Nested functions and modules
 11. [Attaching functions to types](/louthy/language-ext/wiki/thinking-functionally-attaching-functions-to-types/) - Creating methods the language-ext way
