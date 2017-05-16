@@ -1,118 +1,124 @@
-Let’s look at the simple function again
+Let’s look at the simple function again:
 
-let add1 x = x + 1
-What does the “x” mean here? It means:
+    int Add1(int x) => x + 1;
 
-Accept some value from the input domain.
-Use the name ”x” to represent that value so that we can refer to it later.
-This process of using a name to represent a value is called “binding“. The name “x” is "bound" to the input value.
+What does the `x` mean here? It means:
 
-So if we evaluate the function with the input 5 say, what is happening is that everywhere we see “x” in the original definition, we replace it with “5”, sort of like search and replace in a word processor.
+* Accept some value from the input domain.
+* Use the name `x` to represent that value so that we can refer to it later.
 
-let add1 x = x + 1
-add1 5
-// replace "x" with "5"
-// add1 5 = 5 + 1 = 6
-// result is 6
-It is important to understand that this is not assignment. “x” is not a “slot” or variable that is assigned to the value and can be assigned to another value later on. It is a onetime association of the name “x” with the value. The value is one of the predefined integers, and cannot change. And so, once bound, x cannot change either; once associated with a value, always associated with a value.
+This process of using a name to represent a value is called "binding". The name `x` is "bound" to the input value.
+
+So if we evaluate the function with the input `5` say, what is happening is that everywhere we see `x` in the original definition, we replace it with `5`, sort of like search and replace in a word processor.
+```c#
+    Add1(5)
+
+    // replace "x" with "5"
+    // Add1(5) == 5 + 1 == 6
+    // result is 6
+```
+It is important to understand that this is not assignment. `x` is not a “slot” or variable that is assigned to the value and can be assigned to another value later on. It is a onetime association of the name `x` with the value. The value is one of the predefined integers, and cannot change. And so, once bound, x cannot change either; once associated with a value, always associated with a value.
 
 This concept is a critical part of thinking functionally: there are no “variables”, only values.
 
-Function values
-If you think about this a bit more, you will see that the name “add1” itself is just a binding to “the function that adds one to its input”. The function itself is independent of the name it is bound to.
+## Function values
 
-When you type let add1 x = x + 1 you are telling the F# compiler “every time you see the name “add1”, replace it with the function that adds 1 to its input”. "add1" is called a function value.
+If you think about this a bit more, you will see that the name `Add1` itself is just a binding to “the function that adds one to its input”. The function itself is independent of the name it is bound to.
+
+When you type `int Add1(int x) => x + 1;` you are telling the C# compiler “every time you see the name `Add1`, replace it with the function that adds 1 to its input”. `Add1` is called a function value.
 
 To see that the function is independent of its name, try:
+```c#
+    Func<int, int> plus1 = Add1;
+    int r1 = Add1(5);
+    int r2 = plus1(5);
+```
 
-let add1 x = x + 1
-let plus1 = add1
-add1 5
-plus1 5
-You can see that "add1" and "plus1" are two names that refer ("bound to") to the same function.
+You can see that `Add1` and `plus1` are two names that refer ("bound to") to the same function.
 
-You can always identify a function value because its signature has the standard form domain -> range. Here is a generic function value signature:
+You can always identify a function value because its signature has the standard form `Func<domain, range>`. 
 
-val functionName : domain -> range
-Simple values
-Imagine an operation that always returned the integer 5 and didn’t have any input.
+## Simple values
 
+Imagine an operation that always returned the integer `5` and didn’t have any input.
 
+![Functions const](https://fsharpforfunandprofit.com/assets/img/Functions_Const.png)
 
 This would be a “constant” operation.
 
-How would we write this in F#? We want to tell the F# compiler “every time you see the name c, replace it with 5”. Here’s how:
+How would we write this in C#? We want to tell the C# compiler “every time you see the name `C`, replace it with `5`”. Here’s how:
+```c#
+    const int C = 5;
+```
 
-let c = 5
-which when evaluated, returns:
+There is no mapping this time, just a single int. What’s new is an equals sign with the actual value printed after it. The C# compiler knows that this binding has a known value which it will always return, namely the value `5`.
 
-val c : int = 5
-There is no mapping arrow this time, just a single int. What’s new is an equals sign with the actual value printed after it. The F# compiler knows that this binding has a known value which it will always return, namely the value 5.
+In other words, we’ve just defined a constant, or in C# terms, a simple value.  To bring this into parity with the function definition above it could be represented thus:
+```c#
+    static int C => 5;
+```
+That has the same behaviour as the `const int` when used, but has the signature `Func<int>`.  There is no mapping from domain to range as before: `Func<domain, range>`.
 
-In other words, we’ve just defined a constant, or in F# terms, a simple value.
+## Simple values vs. function values
 
-You can always tell a simple value from a function value because all simple values have a signature that looks like:
+It is important to understand that in functional programming, unlike idiomatic C#, there is very little difference between simple values and function values. They are both values (of `Func`) which can be bound to names and then passed around. And in fact, one of the key aspects of thinking functionally is exactly that: functions are values that can be passed around as inputs to other functions, as we will soon see.
 
-val aName: type = constant     // Note that there is no arrow
-Simple values vs. function values
-It is important to understand that in F#, unlike languages such as C#, there is very little difference between simple values and function values. They are both values which can be bound to names (using the same keyword let) and then passed around. And in fact, one of the key aspects of thinking functionally is exactly that: functions are values that can be passed around as inputs to other functions, as we will soon see.
+Note that there is a subtle difference between a simple value and a function value. A function always has a domain and range and must be “applied” to an argument to get a result. A simple value does not need to be evaluated after being bound. Using the example above, if we wanted to define a “constant function” that returns five we would have to use:
+```c#
+    Func<Unit, int> C = _ => 5;
 
-Note that there is a subtle difference between a simple value and a function value. A function always has a domain and range and must be “applied” to an argument to get a result. A simple value does not need to be evaluated after being bound. Using the example above, if we wanted to define a “constant function” that returns five we would have to use
+    // or
+    static int C(Unit _) => 5;
+```
 
-let c = fun()->5    
-// or
-let c() = 5
 The signature for these functions is:
+```c#
+    Func<Unit, int>
+```
 
-val c : unit -> int
-instead of:
+More on `unit`, function syntax and anonymous functions later.
 
-val c : int = 5
-More on unit, function syntax and anonymous functions later.
+## "Values" vs. "Objects"
 
-"Values" vs. "Objects"
 In a functional programming language like F#, most things are called "values". In an object-oriented language like C#, most things are called "objects". So what is the difference between a "value" and an "object"?
 
-A value, as we have seen above, is just a member of a domain. The domain of ints, the domain of strings, the domain of functions that map ints to strings, and so on. In principle, values are immutable. And values do not have any behavior attached them.
+A value, as we have seen above, is just a member of a domain. The domain of ints, the domain of strings, the domain of functions that map ints to strings, and so on. In principle, values are immutable. And values do not have any behaviour attached them.
 
-An object, in a standard definition, is an encapsulation of a data structure with its associated behavior (methods). In general, objects are expected to have state (that is, be mutable), and all operations that change the internal state must be provided by the object itself (via "dot" notation).
+An object, in a standard definition, is an encapsulation of a data structure with its associated behaviour (methods). In general, objects are expected to have state (that is, be mutable), and all operations that change the internal state must be provided by the object itself (via "dot" notation).
 
 In F#, even the primitive values have some object-like behavior. For example, you can dot into a string to get its length:
+```f#
+    "abc".Length
+```
+But, in general, we want to avoid using "object" for standard values when discussing the functional approach in C#, reserving it to refer to instances of true classes, or other values that expose member methods.
 
-"abc".Length
-But, in general, we will avoid using "object" for standard values in F#, reserving it to refer to instances of true classes, or other values that expose member methods.
+## Naming Values
 
-Naming Values
-Standard naming rules are used for value and function names, basically, any alphanumeric string, including underscores. There are a couple of extras:
+One of the areas that's likely to get seasoned C# heads worked up is my choice of naming style.  The intent is to try and make 
+something that 'feels' like a functional language rather than follows the 'rule book' on naming conventions (mostly set out by 
+the BCL).  
 
-You can put an apostrophe anywhere in a name, except the first character. So:
+There is however a naming guide that will stand you in good stead whilst reading through this documentation:
 
-A'b'c     begin'  // valid names
-The final tick is often used to signal some sort of "variant" version of a value:
+* Type names are `PascalCase` in the normal way
+* The types all have constructor functions rather than public constructors that you instantiate with `new`.  They will always 
+be `PascalCase`:
+```C#
+    Option<int> x = Some(123);
+    Option<int> y = None;
+    List<int> items = List(1,2,3,4,5);
+    Map<int, string> dict = Map((1, "Hello"), (2, "World"));
+```
+* Any (non-type constructor) static function that can be used on its own by `using static LanguageExt.Prelude` are `camelCase`.
+```C#
+    var x = map(opt, v => v * 2);
+```
+* Any extension methods, or anything 'fluent' are `PascalCase` in the normal way
+```C#
+    var x = opt.Map(v => v * 2);
+```
+Even if you don't agree with this non-idiomatic approach, all of the `camelCase` static functions have fluent variants, so actually 
+you never have to see the 'non-standard' stuff. 
 
-let f = x
-let f' = derivative f
-let f'' = derivative f'
-or define variants of existing keywords
-
-let if' b t f = if b then t else f
-You can also put double backticks around any string to make a valid identifier.
-
-``this is a name``  ``123``    //valid names
-You might want to use the double backtick trick sometimes:
-
-When you want to use an identifier that is the same as a keyword
-let ``begin`` = "begin"
-When trying to use natural language for business rules, unit tests, or BDD style executable specifications a la Cucumber.
-let ``is first time customer?`` = true
-let ``add gift to order`` = ()
-if ``is first time customer?`` then ``add gift to order``
-
-// Unit test 
-let [<Test>] ``When input is 2 then expect square is 4``=  
-   // code here
-
-// BDD clause
-let [<Given>] ``I have (.*) N products in my cart`` (n:int) =  
-   // code here
-Unlike C#, the naming convention for F# is that functions and values start with lowercase letters rather than uppercase (camelCase rather than PascalCase) unless designed for exposure to other .NET languages. Types and modules use uppercase however.
+_If you're not using C# 6 yet, then you can still use this library.  Anywhere in the docs below where you see a camelCase function 
+it can be accessed by prefixing with `Prelude.`_
