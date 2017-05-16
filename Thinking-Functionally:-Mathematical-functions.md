@@ -12,6 +12,7 @@ The set of values that can be used as input to the function is called the domain
 The set of possible output values from the function is called the range (technically, the image on the codomain). In this case, it is also the set of integers.
 The function is said to map the domain to the range.
 
+[image](https://fsharpforfunandprofit.com/assets/img/Functions_Add1.png)
 
 Here’s how the definition would look in F#
 
