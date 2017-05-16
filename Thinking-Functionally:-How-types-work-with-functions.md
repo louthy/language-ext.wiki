@@ -1,55 +1,16 @@
-Now that we have some understanding of functions, we'll look at how types work with functions, both as domains and ranges. This is just an overview; the series "understanding F# types" will cover types in detail.
+Now that we have some understanding of functions, we'll look at how types work with functions, both as domains and ranges. This is just an overview.
 
-First, we need to understand the type notation a bit more. We’ve seen that the arrow notation "->" is used to show the domain and range. So that a function signature always looks like:
+First, we need to understand the type notation a bit more. We’ve seen that the arrow notation "->" is used to show the domain and range (`Func<domain, range>`)
 
-val functionName : domain -> range
-Here are some example functions:
+## Function types as parameters
 
-let intToString x = sprintf "x is %i" x  // format int to string
-let stringToInt x = System.Int32.Parse(x)
-If you evaluate that in the F# interactive window, you will see the signatures:
+A function that takes other functions as parameters, or returns a function, is called a higher-order function (sometimes abbreviated as HoF). They are used as a way of abstracting out common behaviour. These kinds of functions are extremely common in language-ext; most of the types use them.  You may have already experienced them from using LINQ functions like `Select` and `Where`.
 
-val intToString : int -> string
-val stringToInt : string -> int
-This means:
+Consider a function `EvalWith5ThenAdd2`, which takes a function as a parameter, then evaluates the function with the value `5`, and adds `2` to the result:
+```c#
+    int EvalWith5ThenAdd2(Func<int, int> fn) => fn(5) + 2;     // same as fn(5) + 2
+```
 
-intToString has a domain of int which it maps onto the range string.
-stringToInt has a domain of string which it maps onto the range int.
-Primitive types
-The possible primitive types are what you would expect: string, int, float, bool, char, byte, etc., plus many more derived from the .NET type system.
-
-Here are some more examples of functions using primitive types:
-
-let intToFloat x = float x // "float" fn. converts ints to floats
-let intToBool x = (x = 2)  // true if x equals 2
-let stringToString x = x + " world"
-and their signatures are:
-
-val intToFloat : int -> float
-val intToBool : int -> bool
-val stringToString : string -> string
-Type annotations
-In the previous examples, the F# compiler correctly determined the types of the parameters and results. But this is not always the case. If you try the following code, you will get a compiler error:
-
-let stringLength x = x.Length         
-   => error FS0072: Lookup on object of indeterminate type
-The compiler does not know what type "x" is, and therefore does not know if "Length" is a valid method. In most cases, this can be fixed by giving the F# compiler a "type annotation" so that it knows which type to use. In the corrected version below, we indicate that the type of "x" is a string.
-
-let stringLength (x:string) = x.Length         
-The parens around the x:string param are important. If they are missing, the compiler thinks that the return value is a string! That is, an "open" colon is used to indicate the type of the return value, as you can see in the example below.
-
-let stringLengthAsInt (x:string) :int = x.Length         
-We're indicating that the x param is a string and the return value is an int.
-
-Function types as parameters
-A function that takes other functions as parameters, or returns a function, is called a higher-order function (sometimes abbreviated as HOF). They are used as a way of abstracting out common behavior. These kinds of functions are extremely common in F#; most of the standard libraries use them.
-
-Consider a function evalWith5ThenAdd2, which takes a function as a parameter, then evaluates the function with the value 5, and adds 2 to the result:
-
-let evalWith5ThenAdd2 fn = fn 5 + 2     // same as fn(5) + 2
-The signature of this function looks like this:
-
-val evalWith5ThenAdd2 : (int -> int) -> int
 You can see that the domain is (int->int) and the range is int. What does that mean? It means that the input parameter is not a simple value, but a function, and what's more is restricted only to functions that map ints to ints. The output is not a function, just an int.
 
 Let’s try it:
