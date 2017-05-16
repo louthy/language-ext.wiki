@@ -90,116 +90,13 @@ addStringsWithPopupLogger("Hello, ", "World");
 addStringsWithPopupLogger("Really ", "Generic");
 ```
 These functions with the logger baked in can in turn be used like any other function. For example, we can create a partial application to add 42, and then pass that into a list function, just like we did for the simple "add42" function.
-
+```c#
 // create a another adder with 42 baked in
-let add42WithConsoleLogger = addWithConsoleLogger 42 
-[1;2;3] |> List.map add42WithConsoleLogger  
-[1;2;3] |> List.map add42               //compare without logger 
-
+var add42WithConsoleLogger = par(addIntsWithConsoleLogger, 42);
+var res1 = map(List(1, 2, 3), add42WithConsoleLogger);
+var res2 = map(List(1, 2, 3), add42);
+```
 These partially applied functions are a very useful tool. We can create library functions which are flexible (but complicated), yet make it easy to create reusable defaults so that callers don't have to be exposed to the complexity all the time.
 
-Designing functions for partial application
-You can see that the order of the parameters can make a big difference in the ease of use for partial application. For example, most of the functions in the List library such as List.map and List.filter have a similar form, namely:
+> NOTE: There appears to be a bug in the C#7 compiler that means you need to supply the generic arguments to `curry`, `par`, and `lpar`.  [I have raised it as an issue on the Roslyn repo](https://github.com/dotnet/roslyn/issues/19557), hopefully it be fixed in a future release of the compiler.
 
-List-function [function parameter(s)] [list]
-The list is always the last parameter. Here are some examples of the full form:
-
-List.map    (fun i -> i+1) [0;1;2;3]
-List.filter (fun i -> i>1) [0;1;2;3]
-List.sortBy (fun i -> -i ) [0;1;2;3]
-And the same examples using partial application:
-
-let eachAdd1 = List.map (fun i -> i+1) 
-eachAdd1 [0;1;2;3]
-
-let excludeOneOrLess = List.filter (fun i -> i>1) 
-excludeOneOrLess [0;1;2;3]
-
-let sortDesc = List.sortBy (fun i -> -i) 
-sortDesc [0;1;2;3]
-If the library functions were written with the parameters in a different order, it would be much more inconvenient to use them with partial application.
-
-As you write your own multi-parameter functions, you might wonder what the best parameter order is. As with all design questions, there is no “right” answer to this question, but here are some commonly accepted guidelines:
-
-Put earlier: parameters more likely to be static
-Put last: the data structure or collection (or most varying argument)
-For well-known operations such as “subtract”, put in the expected order
-Guideline 1 is straightforward. The parameters that are most likely to be “fixed” with partial application should be first. We saw this with the logger example earlier.
-
-Guideline 2 makes it easier to pipe a structure or collection from function to function. We have seen this many times already with list functions.
-
-// piping using list functions
-let result = 
-   [1..10]
-   |> List.map (fun i -> i+1)
-   |> List.filter (fun i -> i>5)
-Similarly, partially applied list functions are easy to compose, because the list parameter itself can be easily elided:
-
-let compositeOp = List.map (fun i -> i+1) 
-                  >> List.filter (fun i -> i>5)
-let result = compositeOp [1..10]
-Wrapping BCL functions for partial application
-The .NET base class library functions are easy to access in F#, but are not really designed for use with a functional language like F#. For example, most functions have the data parameter first, while with F#, as we have seen, the data parameter should normally come last.
-
-However, it is easy enough to create wrappers for them that are more idiomatic. For example, in the snippet below, the .NET string functions are rewritten to have the string target be the last parameter rather than the first:
-
-// create wrappers for .NET string functions
-let replace oldStr newStr (s:string) = 
-  s.Replace(oldValue=oldStr, newValue=newStr)
-
-let startsWith lookFor (s:string) = 
-  s.StartsWith(lookFor)
-Once the string becomes the last parameter, we can then use them with pipes in the expected way:
-
-let result = 
-     "hello" 
-     |> replace "h" "j" 
-     |> startsWith "j"
-
-["the"; "quick"; "brown"; "fox"] 
-     |> List.filter (startsWith "f")
-or with function composition:
-
-let compositeOp = replace "h" "j" >> startsWith "j"
-let result = compositeOp "hello"
-Understanding the "pipe" function
-Now that you have seen how partial application works, you should be able to understand how the "pipe" function works.
-
-The pipe function is defined as:
-
-let (|>) x f = f x
-All it does is allow you to put the function argument in front of the function rather than after. That's all.
-
-let doSomething x y z = x+y+z
-doSomething 1 2 3       // all parameters after function
-If the function has multiple parameters, then it appears that the input is the final parameter. Actually what is happening is that the function is partially applied, returning a function that has a single parameter: the input
-
-Here's the same example rewritten to use partial application
-
-let doSomething x y  = 
-   let intermediateFn z = x+y+z
-   intermediateFn        // return intermediateFn
-
-let doSomethingPartial = doSomething 1 2
-doSomethingPartial 3     // only one parameter after function now
-3 |> doSomethingPartial  // same as above - last parameter piped in
-As you have already seen, the pipe operator is extremely common in F#, and used all the time to preserve a natural flow. Here are some more usages that you might see:
-
-"12" |> int               // parses string "12" to an int
-1 |> (+) 2 |> (*) 3       // chain of arithmetic
-The reverse pipe function
-You might occasionally see the reverse pipe function "<|" being used.
-
-let (<|) f x = f x
-It seems that this function doesn't really do anything different from normal, so why does it exist?
-
-The reason is that, when used in the infix style as a binary operator, it reduces the need for parentheses and can make the code cleaner.
-
-printf "%i" 1+2          // error
-printf "%i" (1+2)        // using parens
-printf "%i" <| 1+2       // using reverse pipe
-You can also use piping in both directions at once to get a pseudo infix notation.
-
-let add x y = x + y
-(1+2) add (3+4)          // error
-1+2 |> add <| 3+4        // pseudo infix
