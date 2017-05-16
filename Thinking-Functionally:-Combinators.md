@@ -12,32 +12,31 @@ Combinators are the basis of a whole branch of logic (naturally called "combinat
 
 To read more about combinators and combinatory logic, I recommend the book "To Mock a Mockingbird" by Raymond Smullyan. In it, he describes many other combinators and whimsically gives them names of birds. Here are some examples of some standard combinators and their bird names:
 ```c#
-// identity function, or the Idiot bird
-public static A I<A>(A x) => x;
+/// Identity function, or the Idiot bird
+static A I<A>(A x) => x;
 
-// the Kestrel
-public static A K<A, B>(A x, B y) => x;
+/// The Kestrel
+static Func<B, A> K<A, B>(A x) => (B y) => x;
 
-// the Mockingbird
-public static Func<A, A> M<A>(Func<A, A> x) => 
+/// The Mockingbird
+static Func<A, A> M<A>(Func<A, A> x) =>
     a => x(x(a));
 
-// the Thrush (this looks familiar!)
-public static B T<A, B>(A x, Func<A, B> y) =>
+/// The Thrush
+static Func<Func<A, B>, B> T<A, B>(A x) => (Func<A, B> y) =>
     y(x);
 
-// the Queer bird (also familiar!)
-public static C Q<A, B, C>(Func<A, B> x, Func<B, C> y, A z) =>
-    y(x(z));
+/// The Queer bird
+public static Func<Func<B, C>, Func<A, C>> Q<A, B, C>(Func<A, B> x) => (Func<B, C> y) => (A z) =>
+        y(x(z));
 
-// The Starling
-public static C S<A, B, C>(Func<A, B, C> x, Func<A, B> y, A z) =>
+/// The Starling
+static Func<Func<A, B>, Func<A, C>> S<A, B, C>(Func<A, B, C> x) => (Func<A, B> y) => (A z) =>
     x(z, y(z));
 
-// and the infamous...
-// Y-combinator, or Sage bird
-public static B Y<A, B, C>(Func<Func<A, B>, A, B> f, A x) =>
-    f(par<Func<Func<A, B>, A, B>, A, B>(Y<A, B, C>, f), x);
+/// The infamous Y-combinator, or Sage bird
+static Func<A, B> Y<A, B, C>(Func<Func<A, B>, A, B> f) => (A x) =>
+    f(Y<A, B, C>(f), x);
 ```
 The letter names are quite standard, so if you refer to "the K combinator", everyone will be familiar with that terminology.
 
