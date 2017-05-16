@@ -20,10 +20,11 @@ Here’s how the definition would look in C#
 ```
 Let’s look at that output in detail:
 
-The overall meaning is “the function `Add1` maps integers (the domain) onto integers (the range)”.
-“Add1” is defined as a “val”, short for "value". Hmmm… what does that mean? We’ll discuss values shortly.
+* The overall meaning is “the function `Add1` maps integers (the domain) onto integers (the range)”.
+* `Add1` is defined as a “val”, short for "value". Hmmm… what does that mean? We’ll discuss values shortly.
+* We talk about functions using arrow notation: `int -> int`.  The arrow notation `->` is used to show the domain and range. In this case, the domain is the `int` on the left hand side of the arrow, and the range is the `int` to the right hand side of the arrow.  This can be seen in the `Func` type representation: `Func<int, int>`.  
 
-The `(int x)` is the domain, and the `int` to the left hand side of `Add1` is the range. In this case, the domain is the int type, and the range is also the int type.  Although you could argue that `(int x)` represents a single-item tuple of `int`.  
+The `(int x)` is the domain, and the `int` to the left hand side of `Add1` is the range. In this case, the domain is the `int` type, and the range is also the `int` type.  Although you could argue that `(int x)` represents a single-item tuple of `int`.  
 
 Also note that the type (`int`) was specified;  can this be generalised?  Yes.  We'll revisit that later.
 
