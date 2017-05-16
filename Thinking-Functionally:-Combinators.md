@@ -11,7 +11,7 @@ We have already seen some combinators already: the `compose` function. On the ot
 Combinators are the basis of a whole branch of logic (naturally called "combinatory logic") that was invented many years before computers and programming languages. Combinatory logic has had a very large influence on functional programming.
 
 To read more about combinators and combinatory logic, I recommend the book "To Mock a Mockingbird" by Raymond Smullyan. In it, he describes many other combinators and whimsically gives them names of birds. Here are some examples of some standard combinators and their bird names:
-
+```c#
 // identity function, or the Idiot bird
 public static A I<A>(A x) => x;
 
@@ -38,7 +38,7 @@ public static C S<A, B, C>(Func<A, B, C> x, Func<A, B> y, A z) =>
 // Y-combinator, or Sage bird
 public static B Y<A, B, C>(Func<Func<A, B>, A, B> f, A x) =>
     f(par<Func<Func<A, B>, A, B>, A, B>(Y<A, B, C>, f), x);
-
+```
 The letter names are quite standard, so if you refer to "the K combinator", everyone will be familiar with that terminology.
 
 It turns out that many common programming patterns can be represented using these standard combinators. For example, the Kestrel is a common pattern in fluent interfaces where you do something but then return the original object. The Thrush is the pipe operation, the Queer bird is forward composition, and the Y-combinator is famously used to make functions recursive.
