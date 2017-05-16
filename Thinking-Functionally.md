@@ -13,4 +13,4 @@ This series of posts will introduce you to the fundamentals of functional progra
 11. [Attaching functions to types](/louthy/language-ext/wiki/thinking-functionally-attaching-functions-to-types/) - Creating methods the language-ext way
 13. [Worked example: A stack based calculator](/louthy/language-ext/wiki/thinking-functionally-worked-example/) - Using combinators to build functionality
 
-These series have been adapted from the excellent [fsharpforfunandprofit](https://fsharpforfunandprofit.com/series/thinking-functionally.html) site.
+These series have been adapted from the excellent [fsharpforfunandprofit](https://fsharpforfunandprofit.com/series/thinking-functionally.html) site and is provided under the terms of [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/).
