@@ -1,5 +1,3 @@
-# The "Thinking functionally" series
-
 This series of posts will introduce you to the fundamentals of functional programming – what does it really mean to "program functionally", and how this approach differs from object oriented or imperative programming.
 
 1. [Thinking Functionally: Introduction](/wiki/thinking-functionally-intro/) - A look at the basics of functional programming
