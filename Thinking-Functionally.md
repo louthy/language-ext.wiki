@@ -5,7 +5,7 @@ This series of posts will introduce you to the fundamentals of functional progra
 3. [Function Values and Simple Values](/louthy/language-ext/wiki/Thinking-Functionally:-Function-values) - Binding not assignment
 4. [How types work with functions](/louthy/language-ext/wiki/Thinking-Functionally:-How-types-work-with-functions) - Understanding the type notation
 5. [Currying](/louthy/language-ext/wiki/Thinking-Functionally:-Currying) - Breaking multi-parameter functions into smaller one-parameter functions
-6. [Partial application](/louthy/language-ext/wiki/thinking-functionally-partial-application/) - Baking-in some of the parameters of a function
+6. [Partial application](/louthy/language-ext/wiki/Thinking-Functionally:-Partial-application) - Baking-in some of the parameters of a function
 7. [Function associativity and composition](/wiki/thinking-functionally-function-associativity-and-composition/) - Building new functions from existing ones
 8. [Defining functions](/louthy/language-ext/wiki/thinking-functionally-defining-functions/) - Lambdas and more
 9. [Function signatures](/louthy/language-ext/wiki/thinking-functionally-function-signatures/) - A function signature can give you some idea of what it does
