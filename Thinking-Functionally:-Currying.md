@@ -1,132 +1,84 @@
-After that little digression on basic types, we can turn back to functions again, and in particular the puzzle we mentioned earlier: if a mathematical function can only have one parameter, then how is it possible that an F# function can have more than one?
+After that little digression on basic types, we can turn back to functions again, and in particular the puzzle we mentioned earlier: if a mathematical function can only have one parameter, then how is it possible that an C# function can have more than one?
 
-The answer is quite simple: a function with multiple parameters is rewritten as a series of new functions, each with only one parameter. And this is done automatically by the compiler for you. It is called "currying", after Haskell Curry, a mathematician who was an important influence on the development of functional programming.
+This is done one of two ways:
 
-To see how this works in practice, let’s use a very basic example that prints two numbers:
+1. By passing a tuple of arguments as a single parameter
+2. A function with multiple parameters is rewritten as a series of new functions, each with only one parameter.  This is called "currying", after Haskell Curry, a mathematician who was an important influence on the development of functional programming.
 
-//normal version
-let printTwoParameters x y = 
-   printfn "x=%i y=%i" x y
-Internally, the compiler rewrites it as something more like:
-
-//explicitly curried version
-let printTwoParameters x  =    // only one parameter!
-   let subFunction y = 
-      printfn "x=%i y=%i" x y  // new function with one param
-   subFunction                 // return the subfunction
+To see how this works in practice, let’s use a very basic curried example that prints two numbers:
+```c#
+    static Func<int, Func<int, Unit>> printTwoParameters = x => y =>
+    {
+        Console.WriteLine($"x={x} y={y}");
+        return unit;
+    };
+```
 Let’s examine this in more detail:
 
-Construct the function called "printTwoParameters" but with only one parameter: "x"
-Inside that, construct a subfunction that has only one parameter: "y". Note that this inner function uses the "x" parameter but x is not passed to it explicitly as a parameter. The "x" parameter is in scope, so the inner function can see it and use it without needing it to be passed in.
-Finally, return the newly created subfunction.
-This returned function is then later used against "y". The "x" parameter is baked into it, so the returned function only needs the y param to finish off the function logic.
-By rewriting it this way, the compiler has ensured that every function has only one parameter, as required. So when you use "printTwoParameters", you might think that you are using a two parameter function, but it is actually only a one parameter function! You can see for yourself by passing only one argument instead of two:
+1. Construct the _field_ called "printTwoParameters" which is a `Func` but with only one parameter: `int x` and that returns a `Func<int, Unit>`.
+2. Inside that, construct a _sub-function_ that has only one parameter: `int y`. Note that this inner function uses the `x` parameter but `x` is not passed to it explicitly as a parameter. The `x` parameter is in scope, so the inner function can see it and use it without needing it to be passed in.
+3. Finally, return the newly created subfunction.
+4. This returned function is then later used against `y`. The `x` parameter is baked into it, so the returned function only needs the `y` param to finish off the function logic.
 
-// eval with one argument
-printTwoParameters 1 
-
-// get back a function!
-val it : (int -> unit) = <fun:printTwoParameters@286-3>
+By rewriting it this way, the compiler has ensured that every function has only one parameter, as required. So when you use `printTwoParameters`, you might think that you are using a two parameter function, but it is actually only a one parameter function! You can see for yourself by passing only one argument instead of two:
+```c#
+    // eval with one argument
+    Func<int, Unit> f = printTwoParameters(1);
+```
 If you evaluate it with one argument, you don't get an error, you get back a function.
 
-So what you are really doing when you call printTwoParameters with two arguments is:
+So what you are really doing when you call `printTwoParameters` with two arguments is:
 
-You call printTwoParameters with the first argument (x)
-printTwoParameters returns a new function that has "x" baked into it.
-You then call the new function with the second argument (y)
+* You call `printTwoParameters` with the first argument `(x)`
+* `printTwoParameters` returns a new function that has `x` baked into it.
+* You then call the new function with the second argument (y)
+
 Here is an example of the step by step version, and then the normal version again.
 
-// step by step version
-let x = 6
-let y = 99
-let intermediateFn = printTwoParameters x  // return fn with 
-                                           // x "baked in"
-let result  = intermediateFn y 
+```c#
+    // step by step version
+    var x = 6;
+    var y = 99;
+    var intermediateFn = printTwoParameters(x); // return fn with 
+                                                // x "baked in"
 
-// inline version of above
-let result  = (printTwoParameters x) y
+    var result  = intermediateFn(y); 
 
-// normal version
-let result  = printTwoParameters x y
-Here is another example:
+    // inline version of above
+    var result  = printTwoParameters(x)(y);
+```
+As you can see from the inline version, the nasty side-effect of currying is that we end up writing our arguments list like so: `(x)(y)`, which is ugly in anybody's book.  And declaring it as:
+```c#
+   Func<int, Func<int, Unit>> f = x => y =>
+```
+is also burdensome as well as imparts a run-time cost.  
 
-//normal version
-let addTwoParameters x y = 
-   x + y
+So we can declare `printTwoParameters` the 'classic way':
 
-//explicitly curried version
-let addTwoParameters x  =      // only one parameter!
-   let subFunction y = 
-      x + y                    // new function with one param
-   subFunction                 // return the subfunction
+```c#
+    static Unit PrintTwoParameters(int x, int y)
+    {
+        Console.WriteLine($"x={x} y={y}");
+        return unit;
+    }
+```
+And then call `curry` from `Prelude`:
+```c#
+    var printTwoParameters = curry(PrintTwoParameters);
 
-// now use it step by step 
-let x = 6
-let y = 99
-let intermediateFn = addTwoParameters x  // return fn with 
-                                         // x "baked in"
-let result  = intermediateFn y 
+    var x = 6;
+    var y = 99;
+    var intermediateFn = printTwoParameters(x); // return fn with 
+                                                // x "baked in"
 
-// normal version
-let result  = addTwoParameters x y
-Again, the "two parameter function" is actually a one parameter function that returns an intermediate function.
+    var result  = intermediateFn(y); 
 
-But wait a minute – what about the "+" operation itself? It’s a binary operation that must take two parameters, surely? No, it is curried like every other function. There is a function called "+" that takes one parameter and returns a new intermediate function, exactly like addTwoParameters above.
+    // inline version of above
+    var result  = printTwoParameters(x)(y);
+```
 
-When we write the statement x+y, the compiler reorders the code to remove the infix and turns it into (+) x y, which is the function named + called with two parameters. Note that the function named "+" needs to have parentheses around it to indicate that it is being used as a normal function name rather than as an infix operator.
+## Functions with more than two parameters
 
-Finally, the two parameter function named + is treated as any other two parameter function would be.
-
-// using plus as a single value function 
-let x = 6
-let y = 99
-let intermediateFn = (+) x     // return add with x baked in
-let result  = intermediateFn y 
-
-// using plus as a function with two parameters
-let result  = (+) x y          
-
-// normal version of plus as infix operator
-let result  = x + y
-And yes, this works for all other operators and built in functions like printf.
-
-// normal version of multiply
-let result  = 3 * 5
-
-// multiply as a one parameter function
-let intermediateFn = (*) 3   // return multiply with "3" baked in
-let result  = intermediateFn 5
-
-// normal version of printfn
-let result  = printfn "x=%i y=%i" 3 5  
-
-// printfn as a one parameter function
-let intermediateFn = printfn "x=%i y=%i" 3  // "3" is baked in
-let result  = intermediateFn 5
-Signatures of curried functions
-Now that we know how curried functions work, what should we expect their signatures to look like?
-
-Going back to the first example, "printTwoParameters", we saw that it took one argument and returned an intermediate function. The intermediate function also took one argument and returned nothing (that is, unit). So the intermediate function has type int->unit. In other words, the domain of printTwoParameters is int and the range is int->unit. Putting this together we see that the final signature is:
-
-val printTwoParameters : int -> (int -> unit)
-If you evaluate the explicitly curried implementation, you will see the parentheses in the signature, as written above, but if you evaluate the normal implementation, which is implicitly curried, the parentheses are left off, like so:
-
-val printTwoParameters : int -> int -> unit
-The parentheses are optional. If you are trying to make sense of function signatures it might be helpful to add them back in mentally.
-
-At this point you might be wondering, what is the difference between a function that returns an intermediate function and a regular two parameter function?
-
-Here's a one parameter function that returns a function:
-
-let add1Param x = (+) x    
-// signature is = int -> (int -> int)
-Here's a two parameter function that returns a simple value:
-
-let add2Params x y = (+) x y    
-// signature is = int -> int -> int
-The signatures are slightly different, but in practical terms, there is no difference*, only that the second function is automatically curried for you.
-
-Functions with more than two parameters
 How does currying work for functions with more than two parameters? Exactly the same way: for each parameter except the last one, the function returns an intermediate function with the previous parameters baked in.
 
 Consider this contrived example. I have explicitly specified the types of the parameters, but the function itself does nothing.
