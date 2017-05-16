@@ -1,7 +1,7 @@
 This series of posts will introduce you to the fundamentals of functional programming – what does it really mean to "program functionally", and how this approach differs from object oriented or imperative programming.
 
 1. [Thinking Functionally: Introduction](/louthy/language-ext/wiki/Thinking-Functionally:-Introduction) - A look at the basics of functional programming
-2. [Mathematical functions](/louthy/language-ext/wiki/thinking-functionally-mathematical-functions/) - The impetus behind functional programming
+2. [Mathematical functions](/louthy/language-ext/wiki/Thinking-Functionally:-Mathematical-functions) - The impetus behind functional programming
 3. [Function Values and Simple Values](/louthy/language-ext/wiki/thinking-functionally-function-values/) - Binding not assignment
 4. [How types work with functions](/louthy/language-ext/wiki/thinking-functionally-how-types-work-with-functions/) - Understanding the type notation
 5. [Currying](/louthy/language-ext/wiki/thinking-functionally-currying/) - Breaking multi-parameter functions into smaller one-parameter functions
