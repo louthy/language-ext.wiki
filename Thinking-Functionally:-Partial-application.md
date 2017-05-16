@@ -60,10 +60,7 @@ static Unit ConsoleLogger<A>(string argName, A argValue)
 // create an adder with the console logger partially applied
 static Func<A, A, A> AddWithConsoleLogger<MonoidA, A>() 
     where MonoidA : struct, Monoid<A> =>
-        par<Func<string, A, Unit>, A, A, A>(
-            AdderWithPluggableLogger<MonoidA, A>, 
-            ConsoleLogger
-        );
+        par(AdderWithPluggableLogger<MonoidA, A>, ConsoleLogger);
 
 // create an adder that works with ints
 var addIntsWithConsoleLogger = AddWithConsoleLogger<TInt, int>();
@@ -83,10 +80,7 @@ static Unit PopupLogger<A>(string argName, A argValue)
 // create an adder with the popup logger partially applied
 static Func<A, A, A> AddWithPopupLogger<MonoidA, A>()
     where MonoidA : struct, Monoid<A> =>
-        par<Func<string, A, Unit>, A, A, A>(
-            AdderWithPluggableLogger<MonoidA, A>, 
-            PopupLogger
-        );
+        par(AdderWithPluggableLogger<MonoidA, A>, PopupLogger);
 
 // create an adder that works with strings
 var addStringsWithPopupLogger = AddWithPopupLogger<TString, string>();
