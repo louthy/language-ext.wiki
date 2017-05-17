@@ -40,6 +40,16 @@ Func<int, bool> h = compose(f, g);
 var x = h(1);   // x == false
 var y = h(2);   // y == true
 ```
+You can also call the `Compose` extension method on `Func<A, B>` if you prefer the more fluent style.
+```c#
+Func<int, bool> h = f.Compose(g);
+
+//test
+var x = h(1);   // x == false
+var y = h(2);   // y == true
+```
+> The `backCompose` Prelude function and the `BackCompose` extension methods can be used to flip the composition of the functions.
+
 Because of a limitation in how C# treats 'method groups', you will have to provide the generic arguments if you're working with static methods:
 ```c#
 var h = compose<int, float, bool>(f, g);
