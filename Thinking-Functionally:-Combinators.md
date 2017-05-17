@@ -164,7 +164,7 @@ So now we need to be able to parse _either_ a `word` or and `number`.  Combinato
 ```
 `either` is a parser that will try the first parser, and if it can't parse then it will try the second.  The problem is that `word` and `digit` are `Parser<string>` and `Parser<int>` respectively.  So we need a common type to represent them:
 ```c#
-    class Term { }
+    abstract class Term { }
 
     class Word : Term
     {
