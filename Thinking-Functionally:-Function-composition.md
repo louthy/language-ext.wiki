@@ -40,14 +40,22 @@ Func<int, bool> h = compose(f, g);
 var x = h(1);   // x == false
 var y = h(2);   // y == true
 ```
-
 Because of a limitation in how C# treats 'method groups', you will have to provide the generic arguments if you're working with static methods:
 ```c#
-Func<int, bool> h = compose<int, float, bool>(f, g);
+var h = compose<int, float, bool>(f, g);
 ```
 One way around that is to declare your static methods as readonly static fields:
 ```c#
 static readonly Func<int, float>  f = x => x * 3.0f;  // f is int->float
 static readonly Func<float, bool> g = x => x > 4.0f;  // g is float->bool
 ```
-This is a really frustrating limitation of C# and [has been raised as an issue](https://github.com/dotnet/csharplang/issues/129)
+This is a really frustrating limitation of C# and [has been raised as an issue](https://github.com/dotnet/csharplang/issues/129).  The readonly static field approach isn't too bad, although there may be performance considerations in regular use.  It does however make all uses of the first-class functions very easy to parse:
+
+This
+```c#
+var h = compose(f, g);
+```
+Is clearer than this:
+```c#
+var h = compose<int, float, bool>(f, g);
+```
