@@ -8,7 +8,7 @@ This series of posts will introduce you to the fundamentals of functional progra
 6. [Partial application](/louthy/language-ext/wiki/Thinking-Functionally:-Partial-application) - Baking-in some of the parameters of a function
 7. [Function composition](/louthy/language-ext/wiki/Thinking-Functionally:-Function-composition) - Building new functions from existing ones
 8. [Combinators](/louthy/language-ext/wiki/Thinking-Functionally:-Combinators) - Lambdas and more
-9. [Organizing functions](/louthy/language-ext/wiki/thinking-functionally-organising-functions/) - Nested functions and modules
+9. [Organizing functions](/louthy/language-ext/wiki/Thinking-Functionally:-Organising-Functions) - Nested functions and modules
 10. [Attaching functions to types](/louthy/language-ext/wiki/thinking-functionally-attaching-functions-to-types/) - Creating methods the language-ext way
 11. [Worked example: A stack based calculator](/louthy/language-ext/wiki/thinking-functionally-worked-example/) - Using combinators to build functionality
 
