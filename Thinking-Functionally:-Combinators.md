@@ -127,4 +127,25 @@ Now let's create a `word` parser that parses the letters of a word and consumes 
 ```
 This is where the monad part of the parser-combinator comes in, we can use them in LINQ expressions and they'll deal with all failure cases automatically.  Notice how `s` contains the additional spaces after the word, but it ignores that and only returns the `w` (which is a `Seq<char>`).  That means each time we parse a word we drop the spaces at the end of the word, which should then mean the next character to consume is a non-space character.
 
+Now we combine `word` parser with the `many1` parser to parse 'many words'
+```c#
+    var parser = many1(word);          // Create a Parser<Seq<Seq<char>>>
+    var result = parse(parser, "two words");
+```
+Remember these are just combinations of smaller parsers into bigger parsers, but the signature is always: `Parser<_>`.
 
+So the last parser `Parser<Seq<Seq<char>>>` is a little unwieldy, so lets change the inner `Seq<char>` to a string.  We need to update the `word` parser to do that:
+```c#
+     var word = from w in asString(many1(letter))
+                from s in spaces
+                select w;
+```
+That gives us a result of `Seq<string>` which is what we want.
+
+What about leading spaces?
+```c#
+     var parser = from sp in spaces
+                  from ws in many1(word)
+                  select ws;
+```
+Notice how we're reusing out `spaces` parser, and everything just glues together perfectly.  This is the power of combinators, everything 'just works' because it's parser-in, parser-out.  
