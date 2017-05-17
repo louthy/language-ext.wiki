@@ -30,7 +30,16 @@ So far, so straightforward. What is interesting is that we can define a new func
 static Func<A, C> compose<A, B, C>(Func<A, B> a, Func<B, C> b) =>
     v => b(a(v));
 ```
-`compose` is part of `LanguageExt.Prelude` and can be used to compose up to 7 functions
+`compose` is part of `LanguageExt.Prelude` and can be used to compose up to 7 functions.  
+
+Now we compose `f` and `g` from before into a combined function of `h`:
+```c#
+Func<int, bool> h = compose(f, g);
+
+//test
+var x = h(1);   // x == false
+var y = h(2);   // y == true
+```
 
 > (Note also that this generic composition operation is only possible because every function has one input and one output. This approach would not be possible in a non-functional language.)
 
