@@ -188,3 +188,84 @@ Now let's update the `word` and `number` parsers:
                  from s in spaces
                  select new Number(Int32.Parse(d)) as Term;
 ```
+Now the `either` will work:
+```c#
+    var term = either(word, digit);
+```
+And we can update our parser to use the `term` parser:
+```c#
+     var parser = from sp in spaces
+                  from ws in many1(term)
+                  select ws;
+```
+That gives us a parser that can parse a string of text and categorise the values.  We've come a long way from the `ch('a')` parser that only parses a single character, but are still working with the `Parser` type.  In this case: `Parser<Seq<Term>>`
+
+Let's continue.  The `from s in spaces` is repeated for `word` and `number`.  If we added more terms then we're in a non-DRY place.  So let's make it dry by declaring a local function:
+```c#
+    Parser<A> token<A>(Parser<A> parserA) =>
+        from res in parserA
+        from spc in spaces
+        select res;
+```
+This may start to give you an insight into what `Parser<A>` is.  Yes, that's right, it's just a function.  This is its definition:
+```c#
+    public delegate ParserResult<T> Parser<T>(PString input);
+```
+We're just composing functions as in the previous articles.
+
+So with the `token` parser we can now rewrite the `word` and `number` parsers:
+```c#
+    var word = from w in token(asString(many1(letter)))
+               select new Word(w) as Term;
+
+    var number = from d in token(asString(many1(digit)))
+                 select new Number(Int32.Parse(d)) as Term;
+```
+Let's test it:
+```c#
+    var result = parse(parser, "   4 words are here");
+
+    // result.Reply.Result = [Number, Word, Word, Word]
+```
+Perfect, that's what we want.  What about if we remove the space after the `4`:
+```c#
+    var result = parse(parser, "   4words are here");
+
+    // result.Reply.Result = [Number, Word, Word, Word]
+```
+Gah!  What's happening here is our `spaces` parser which can parse `0` or more spaces is succeeding.  But really we want to have at least one space.  We _could_ change `spaces` to:
+```c#
+    var spaces = many(satisfy(System.Char.IsWhiteSpace));
+```
+But that would mean the `token` parser would fail on the last word `"here"` because there isn't a space after it.  So what can we do?
+```c#
+    var spaces = either(
+        eof,
+        many1(satisfy(System.Char.IsWhiteSpace)).Map(_ => unit)
+    );
+```
+Lots of things going on here.  We've changed the `spaces` parser to parse either:
+* An end of file
+* Or, many but _at least one_ space.  We then map the `Seq<char>` which are the spaces to a `Unit` to match the `eof` parser signature of `Parser<Unit>`.  
+
+You may remember that `Unit` is a type that can have exactly one value: `unit`.  This is a perfect example where it comes in useful: we care that we've parsed spaces, but we don't need to see them.  So `Parser<Unit>` is a little bit like a `void` parser.  It does some work, but you don't get to see the results.
+
+Anyway, the `spaces` parser now will accept a series of white-space characters or the end-of-file token.
+
+If we run it with our bad text from before we get:
+```c#
+    var result = parse(parser, "   4words are here");
+
+    // result.IsFaulted = true
+    // result.Reply.Error = "error at (line 1, column 5): unexpected w, expecting digit or end of input"
+```
+Wow! Right?! We're getting not only the error, but what was expected and where it occurred.  This is powerful stuff!
+
+If we restore our text then we get:
+```c#
+    var result = parse(parser, "   4 words are here");
+
+    // result.IsFaulted = false
+    // result.Reply.Result = [Number, Word, Word, Word]
+```
+Everything is good in the world!
