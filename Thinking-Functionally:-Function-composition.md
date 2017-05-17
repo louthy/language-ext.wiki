@@ -50,6 +50,8 @@ var y = h(2);   // y == true
 ```
 > The `backCompose` Prelude function and the `BackCompose` extension methods can be used to flip the composition of the functions.
 
+### Limitations
+
 Because of a limitation in how C# treats 'method groups', you will have to provide the generic arguments if you're working with static methods:
 ```c#
 var h = compose<int, float, bool>(f, g);
