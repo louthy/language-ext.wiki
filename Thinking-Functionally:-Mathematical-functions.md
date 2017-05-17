@@ -83,8 +83,9 @@ So you can see that if we can create pure functions in a programming language, w
 
 Mathematical functions also have some properties that seem not to be very helpful when used in programming.
 
-The input and output values are immutable
-A function always has exactly one input and one output
+* The input and output values are immutable
+* A function always has exactly one input and one output
+
 These properties are mirrored in the design of functional programming languages too. Let's look at each of these in turn.
 
 ### The input and output values are immutable
