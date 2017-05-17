@@ -16,7 +16,7 @@ public static class MathStuff
         x - y;
 }
 ```
-If you're a seasoned OO-head then you might be screaming "That's the [anaemic domain module](https://martinfowler.com/bliki/AnemicDomainModel.html)!".  All I can say to that is: Forget everything the Gang of Four have told you.  They are wrong.  Martin Fowler isn't some kind of god.  Well, he might be god of OO land, but he's responsible for many, many lost hours.  
+If you're a seasoned OO-head then you might be screaming "That's the [anaemic domain model](https://martinfowler.com/bliki/AnemicDomainModel.html)!".  All I can say to that is: Forget everything the Gang of Four have told you.  They are wrong.  Martin Fowler isn't some kind of god.  Well, he might be god of OO land, but he's responsible for many, many lost hours.  
 
 The 'anaemic domain module' is a good thing, if:
 
