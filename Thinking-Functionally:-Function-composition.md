@@ -41,6 +41,13 @@ var x = h(1);   // x == false
 var y = h(2);   // y == true
 ```
 
-> (Note also that this generic composition operation is only possible because every function has one input and one output. This approach would not be possible in a non-functional language.)
-
-
+Because of a limitation in how C# treats 'method groups', you will have to provide the generic arguments if you're working with static methods:
+```c#
+Func<int, bool> h = compose<int, float, bool>(f, g);
+```
+One way around that is to declare your static methods as readonly static fields:
+```c#
+static readonly Func<int, float>  f = x => x * 3.0f;  // f is int->float
+static readonly Func<float, bool> g = x => x > 4.0f;  // g is float->bool
+```
+This is a really frustrating limitation of C# and [has been raised as an issue](https://github.com/dotnet/csharplang/issues/129)
