@@ -149,3 +149,42 @@ What about leading spaces?
                   select ws;
 ```
 Notice how we're reusing out `spaces` parser, and everything just glues together perfectly.  This is the power of combinators, everything 'just works' because it's parser-in, parser-out.  
+
+Hmm, can we go further.  What about parsing words and numbers? (but not words with numbers in, or numbers followed by a letter).  Let's build the parser for a number first:
+```c#
+     var number = from d in asString(many1(digit))
+                  from s in spaces
+                  select Int32.Parse(d);
+```
+Here we're using the built-in `digit` parser (which is simply: `satisfy(Char.IsDigit)`), converting to a string and then calling `Int32.Parse(d)` if we successfully parse a series of digits.
+
+So now we need to be able to parse _either_ a `word` or and `number`.  Combinators to the rescue again!
+```c#
+    var term = either(word, digit);
+```
+`either` is a parser that will try the first parser, and if it can't parse then it will try the second.  The problem is that `word` and `digit` are `Parser<string>` and `Parser<int>` respectively.  So we need a common type to represent them:
+```c#
+    class Term { }
+
+    class Word : Term
+    {
+        public readonly string Value;
+        public Word(string value) => Value = value;
+    }
+
+    class Number : Term
+    {
+        public readonly int Value;
+        public Number(int value) => Value = value;
+    }
+```
+Now let's update the `word` and `number` parsers:
+```c#
+    var word = from w in asString(many1(letter))
+               from s in spaces
+               select new Word(w) as Term;
+
+    var number = from d in asString(many1(digit))
+                 from s in spaces
+                 select new Number(Int32.Parse(d)) as Term;
+```
