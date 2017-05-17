@@ -1,8 +1,10 @@
-Now that you know how to define functions, how can you organize them?
+Now that you know how to define functions, how can you organise them?  Classically in C# we use _methods_; and methods are attached to objects with state.  This is a pattern of behaviour that you'll want to start distancing yourself from as you start to think functionally.
 
-In F#, there are three options:
+## Modules
 
-functions can be nested inside other functions.
-at an application level, the top level functions are grouped into "modules".
-alternatively, you can also use the object-oriented approach and attach functions to types as methods.
-We'll look at the first two options in this post, and the third in the next post.
+Modules is a term taken from F# (and OCaml, ...) which are basically organisational units for groups of functions.  In C# you can do this by using static classes with static methods and without any static state.
+
+Why do you want to do this?  Your functions (static methods) if not working with instance state or static state are much more likely to be _pure_.  
+
+TBC
+
