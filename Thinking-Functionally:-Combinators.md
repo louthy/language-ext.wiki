@@ -52,4 +52,79 @@ A well designed combinator library allows you to focus on the high level operati
 
 Another advantage of combinators is that they are the safest type of function. As they have no dependency on the outside world they cannot change if the global environment changes. A function that reads a global value or uses a library function can break or alter between calls if the context is different. This can never happen with combinators.
 
-In language-ext there is a massive combinator library are available for parsing (the LanguageExt.Parsec library). We'll discuss and use combinators later in the series.
+In language-ext there is a massive combinator library are available for parsing: the LanguageExt.Parsec library.  The Parsec library is almost an exact replica of the Haskell Parsec library, it can be used to parse very simple blocks of text up to entire language parsers.  The type of the combinator is `Parser<A>` and it is also a monad, which we'll discuss later, just accept for now that it means we can use it with LINQ.  
+
+The key thing to note from this is that the difference between a parser than parses a single character, and one that parses an entire source-file and creates an abstract-syntax-tree (AST) for a programming language is its generic argument:  `Parser<char>` and `Parser<SourceFile>`.  To get to the stage of parsing a `SourceFile` you must _combine_ smaller parsers until you have one big parser that does a ton of stuff.
+
+Parsec has a lot of functionality spread throughout a number of namespaces and static classes.  So upfront just include these:
+```c#
+using LanguageExt;
+using LanguageExt.Parsec;
+using static LanguageExt.Prelude;
+using static LanguageExt.Parsec.Prim;
+using static LanguageExt.Parsec.Char;
+using static LanguageExt.Parsec.Expr;
+using static LanguageExt.Parsec.Token;
+```
+You won't need all of that, but it's useful to know they're there:
+```c#
+    var parser = ch('a');   // Create a Parser<char>
+    var result = parse(parser, "abcde");
+
+    // result.IsFaulted == false
+    // result.Reply.Result == "a"
+    // result.Reply.State.ToString() == "bcde"
+```
+This parses the first letter `'a'` from the string.  Simple enough.  But what if we wanted to parse any letter?
+```c#
+    var parser = satisfy(Char.IsLetter);   // Create a Parser<char>
+    var result1 = parse(parser, "abcde");
+    var result2 = parse(parser, "fghij");
+    var result3 = parse(parser, "klmno");
+
+    // result1.Reply.Result == "a"
+    // result2.Reply.Result == "f"
+    // result3.Reply.Result == "k"
+```
+So far so good.  `satisfy(Char.IsLetter)` already has a primitive parser in the `LanguageExt.Parsec.Char` class called `letter`.
+```c#
+    var parser = letter; 
+    var result = parse(parser, "abcde");
+```
+How do we keep parsing all of the letters?
+```c#
+    var parser = many1(letter);          // Create a Parser<Seq<char>>
+    var result = parse(parser, "abcde");
+
+    // result.IsFaulted == false
+    // result.Reply.Result == ['a', 'b', 'c', 'd', 'e' ]
+    // result.Reply.State.ToString() == ""
+```
+This is our first composed combinator.  The `many1` parser takes an argument of `Parser<A>` and combines it to make a `Parser<Seq<char>>`.  It encapsulates the rules of `many1` (which is to read as many `A` as possible, but at least 1).
+
+What about if we have a non-letter in the string?
+```c#
+    var parser = many1(letter);          // Create a Parser<Seq<char>>
+    var result = parse(parser, "two words");
+
+    // result.IsFaulted == false
+    // result.Reply.Result == ['t', 'w', 'o']
+    // result.Reply.State.ToString() == " words"
+```
+It still works, which is good.  But we'd now like to parse the words, which means we need to deal with the spaces.
+
+First lets create a parser for white-spaces:
+```c#
+    var spaces = many(satisfy(System.Char.IsWhiteSpace));
+```
+We use `many` rather than `many1`.  The idea is that this parser always succeeds, even if we can't parse anything.
+
+Now let's create a `word` parser that parses the letters of a word and consumes any additional white-space:
+```c#
+     var word = from w in many1(letter)
+                from s in spaces
+                select w;
+```
+This is where the monad part of the parser-combinator comes in, we can use them in LINQ expressions and they'll deal with all failure cases automatically.  Notice how `s` contains the additional spaces after the word, but it ignores that and only returns the `w` (which is a `Seq<char>`).  That means each time we parse a word we drop the spaces at the end of the word, which should then mean the next character to consume is a non-space character.
+
+
