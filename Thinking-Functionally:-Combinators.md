@@ -235,7 +235,7 @@ Perfect, that's what we want.  What about if we remove the space after the `4`:
 ```
 Gah!  What's happening here is our `spaces` parser which can parse `0` or more spaces is succeeding.  But really we want to have at least one space.  We _could_ change `spaces` to:
 ```c#
-    var spaces = many(satisfy(System.Char.IsWhiteSpace));
+    var spaces = many1(satisfy(System.Char.IsWhiteSpace));
 ```
 But that would mean the `token` parser would fail on the last word `"here"` because there isn't a space after it.  So what can we do?
 ```c#
