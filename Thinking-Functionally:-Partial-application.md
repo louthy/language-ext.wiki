@@ -98,5 +98,5 @@ var res2 = map(List(1, 2, 3), add42);
 ```
 These partially applied functions are a very useful tool. We can create library functions which are flexible (but complicated), yet make it easy to create reusable defaults so that callers don't have to be exposed to the complexity all the time.
 
-> NOTE: There appears to be a bug in the C#7 compiler that means you need to supply the generic arguments to `curry`, `par`, and `lpar`.  [I have raised it as an issue on the Roslyn repo](https://github.com/dotnet/roslyn/issues/19557), hopefully it be fixed in a future release of the compiler.
+> NOTE: When using methods as arguments to `par` and `curry` you will need to provide the generic arguments that represent the arguments in the method being partially applied or curried.  I have omitted them from the examples above for clarity.  No such limitation exists when using `Func` however.
 
