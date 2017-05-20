@@ -155,7 +155,7 @@ This is a function that appears to create a formatted date string based on the p
 
 The only way to know is from documentation or source code.  We don't want to have to read the source code for every function we work with, so we need the signature to talk to us.  
 
-In general in functional programming it's better to avoid throwing exceptions, and instead pass back a result that indicates failure.  In language-ext there are a number of types that do this:
+In general in functional programming it's better to avoid throwing exceptions (because exceptions break the whole idea of mathematical expressions and send us back to `goto` land), and instead pass back a result that indicates failure.  In language-ext there are a number of types that do this:
 
 * `Option<A>`
 * `OptionUnsafe<A>`
@@ -172,7 +172,7 @@ So how do these work?  Let's start with the `CreateDateString` example:
     Try<string> CreateDateString(Year year, Month month, Day day) => () =>
         new DateTime(year.Value, month.Value, day.Value).ToShortDateString();
 ```
-What we're doing here is no validation ourselves, but relying on the validation of `DateTime`.  `DateTime` however throws exceptions, which we don't want.  So instead we return a `Try<string>`.  `Try<A>` is a delegate type, and so we wrap this: `(new DateTime(year.Value, month.Value, day.Value)).ToShortDateString()` in a lambda (notice the ` => () =>` at the end of the first line.
+What we're doing here is no validation ourselves, but relying on the validation of `DateTime`.  `DateTime` however throws exceptions, which we don't want.  So instead we return a `Try<string>`.  `Try<A>` is a delegate type, and so we wrap this: `new DateTime(year.Value, month.Value, day.Value).ToShortDateString()` in a lambda (notice the ` => () =>` at the end of the first line.
 
 Next we make use of the extension methods for `Try<string>` to work with the value:
 ```c#
@@ -189,11 +189,11 @@ This is great, we can now handle the failure gracefully, and at the point where 
         Fail: ex => $"Invalid date ({ex.Message})"
         );
 ```
-This is using named arguments to specify the handlers for the patterns.  We can now post-process the value when it succeeds, and craft a useful default when it fails.
+This is using named arguments to specify the handlers for the patterns.  We can now post-process the value when it succeeds and craft a useful default when it fails.
 
-> The most important thing about these types is that you can't physically get at the `string` value until you've confirmed that it exists.  So there's no `null` reference exceptions, and no doubt in the programmers mind whether there are bugs in the code they're writing.
+> The most important thing about these types is that you can't physically get at the `string` value until you've confirmed that it exists.  So there's no `null` reference exceptions and no doubt in the programmers mind whether there are bugs in the code they're writing.
 
-What about working with multiple functions that could fail?  Let's change our `CreateDateString` example to the original `CreateDate` example.  In fact, why not get creative with this.  Let's make it an extension method for the tuple `(Year, Month, Day)`.
+What about working with multiple functions that could fail?  Let's change our `CreateDateString` example to the original `CreateDate` example.  In fact, why not get creative with this...  let's make it an extension method for the tuple `(Year, Month, Day)`.
 
 ```c#
     public static class TupleExt
@@ -224,9 +224,44 @@ It just so happens that the behaviour from the example above is also an example 
                  from end in toDate
                  select end - begin;
 ```
-So what is the `result` here?  It's a `Try<TimeSpan>`.  We're still in our `Try` context.  
+So what is the `result` here?  It's a `Try<TimeSpan>`.  We're still in our `Try` context.  So if we want to invoke the expression to get the value we can still do:
+```c#
+    TimeSpan span = result.IfNone(TimeSpan.Zero);
+```
 
 > In general it's better to _stay in context_ when working with monadic types.  Using `Match`, `IfNone`, `IfFail`, etc. should be a last resort when you need to get a concrete value out.  Even then it can be better to call `Iter(x => ...)` where `x` is the bound value and `...` is the code that works on it.  Or `Map(x => ...)` which is the same as `Iter` but expects a return value (which will be re-bound in the monadic type).
+
+`Try<A>` is to handle exceptional behaviour (code that might throw exceptions), but not all error values are exceptional.  Some are known:
+```
+    int ParseInt(string value) =>
+        Int32.TryParse(value, out var result)
+            ? result
+            : 0;
+```
+That code will never throw an exception, but returning `0` as a default isn't a great solution.  So let's move on to `Option<A>`.
+```
+    using static LanguageExt.Prelude;
+
+    Option<int> ParseInt(string value) =>
+        Int32.TryParse(value, out var result)
+            ? Some(result)
+            : None;
+```
+Anyone looking at this signature can't fail to see that the result is optional:
+```c#
+    Option<int> ParseInt(string value)
+```
+It also indicates that the function is not likely to throw exceptions (if it does, then it will be truly exceptional!).
+
+Usage follows a similar path to `Try<A>`:
+```c#
+    Option<int> result = from a in ParseInt("10")
+                         from b in ParseInt("20")
+                         from c in ParseInt("30")
+                         select a + b + c;
+
+    // Some(60)
+```
 
 
 TBC
