@@ -105,7 +105,7 @@ Let's look at how this is implemented:
 ```c#
     public static class EnumerableExtensions
     {
-        public IEnumerable<B> Select<A, B>(this IEnumerable<A> self, Func<A, B> map)
+        public static IEnumerable<B> Select<A, B>(this IEnumerable<A> self, Func<A, B> map)
         {
             foreach(var item in self)
             {
@@ -113,7 +113,7 @@ Let's look at how this is implemented:
             }
         }
 
-        public IEnumerable<C> SelectMany<A, B, C>(
+        public static IEnumerable<C> SelectMany<A, B, C>(
             this IEnumerable<A> self, 
             Func<A, IEnumerable<B>> bind, 
             Func<A, B, C> project)
@@ -162,15 +162,15 @@ And:
 ```
 Let's take a look at the implementation for `Option`:
 ```c#
-    public static class EnumerableExtensions
+    public static class OptionExtensions
     {
-        public Option<B> Select<A, B>(this Option<A> self, Func<A, B> map) =>
+        public static Option<B> Select<A, B>(this Option<A> self, Func<A, B> map) =>
             self.Match(
                 Some: a  => map(a),
                 None: () => None
             );
 
-        public Option<C> SelectMany<A, B, C>(
+        public static Option<C> SelectMany<A, B, C>(
             this Option<A> self, 
             Func<A, Option<B>> bind, 
             Func<A, B, C> project) =>
@@ -188,4 +188,64 @@ If the return of `bind(a)` is `None` then `project` isn't run; but if it is `Som
 
 __This is capturing the `if` behaviour from before__.  The process is known as _binding_.  
 
-TBC
+## Monad rules
+
+Ok, so that's two monads defined.  We'll move on to some more in a bit.  But first it's worth specifying the rules of monads.
+```c#
+    return: a -> ma
+    bind:   ma -> (a -> mb) -> mb
+```
+So that's the signatures we want.  `return` in the functional world doesn't mean what it does in C# land.  `return` is the constructor of the monad.  So it converts an `A` into a `Monad<A>`.  So for `Option<A>` it's converting an `A` into an `Option<A>`.  As we've seen `Some(a)` does that.
+
+`bind` is the function that does the binding of one monad to another.  Now in theory that's what `SelectMany` is doing.  Unfortunately when LINQ was devised the C# team decided to make it a bit more complicated in an attempt to make it more efficient.  
+
+This is what `Bind` should look like for `IEnumerable`:
+```c#
+    public static IEnumerable<B> Bind<A, B>(
+        this IEnumerable<A> self, 
+        Func<A, IEnumerable<B>> bind)
+    {
+        foreach(var a in self)
+        {
+            foreach(var b in bind(a))
+            {
+                yield return b;
+            }
+        }
+    }
+```
+What you may notice is that it's exactly the same as `SelectMany` apart from the `project` function.
+
+Now `Option<A>`
+```
+    public static Option<C> Bind<A, B>(
+        this Option<A> self, 
+        Func<A, Option<B>> bind) =>
+        self.Match(
+            Some: a  => bind(a),
+            None: () => None 
+        );
+```
+Again we don't have the `Match` on the result of `bind`, we simply return the result of it.
+
+In fact what you may realise is that `SelectMany` is a combination of `Bind` and `Select`:
+
+```c#
+    public static IEnumerable<C> SelectMany<A, B, C>(
+        this IEnumerable<A> self, 
+        Func<A, IEnumerable<B>> bind, 
+        Func<A, B, C> project) =>
+        self.Bind(a => 
+            bind(a).Select(b => 
+                project(a,b)));
+```
+And the same for `Option`:
+```c#
+    public static Option<C> SelectMany<A, B, C>(
+        this Option<A> self, 
+        Func<A, Option<B>> bind, 
+        Func<A, B, C> project) =>
+        self.Bind(a => 
+            bind(a).Select(b => 
+                project(a,b)));
+```
