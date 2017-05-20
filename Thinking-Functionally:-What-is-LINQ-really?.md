@@ -310,9 +310,6 @@ Apart from the return type for the `Func` in each, they're identical.  In fact `
 ```c#
     static Option<B> Map<A, B>(this Option<A> ma,  Func<A, B> map) =>
        ma.Bind(a => Some(map(a));
-
-    static Option<B> Select<A, B>(this Option<A> ma,  Func<A, B> map) =>
-       ma.Map(map);
 ```
 
 So we've seen how `Map`, `Select`, and `SelectMany` can all be implemented in terms of `Bind`.  It's often less efficient to do that, but it may start to give you a bit of insight into how this stuff all fits together.
