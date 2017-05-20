@@ -170,7 +170,7 @@ In general in functional programming it's better to avoid throwing exceptions, a
 So how do these work?  Let's start with the `CreateDateString` example:
 ```c#
     Try<string> CreateDateString(Year year, Month month, Day day) => () =>
-        (new DateTime(year.Value, month.Value, day.Value)).ToShortDateString();
+        new DateTime(year.Value, month.Value, day.Value).ToShortDateString();
 ```
 What we're doing here is no validation ourselves, but relying on the validation of `DateTime`.  `DateTime` however throws exceptions, which we don't want.  So instead we return a `Try<string>`.  `Try<A>` is a delegate type, and so we wrap this: `(new DateTime(year.Value, month.Value, day.Value)).ToShortDateString()` in a lambda (notice the ` => () =>` at the end of the first line.
 
@@ -197,7 +197,7 @@ What about working with multiple functions that could fail?  Let's change our `C
     public static class TupleExt
     {
         public static Try<DateTime> ToDate(this (Year year, Month month, Day day) date) => () =>
-           (new DateTime(date.year.Value, date.month.Value, date.day.Value));
+           new DateTime(date.year.Value, date.month.Value, date.day.Value);
     }
 ```
 So now we have an extension method that will turn a tuple into a `Try<DateTime>`:
