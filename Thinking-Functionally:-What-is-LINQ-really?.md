@@ -306,7 +306,7 @@ But the similarities are interesting.  Take a look at the signatures for `Map` a
     Option<B> Map <A, B>(Option<A> ma, Func<A, B> map);
     Option<B> Bind<A, B>(Option<A> ma, Func<A, Option<B>> bind);
 ```
-In fact `Map` and `Select` can be implemented in terms of `Bind`:
+Apart from the return type for the `Func` in each, they're identical.  In fact `Map` and `Select` can be implemented in terms of `Bind`:
 ```c#
     static Option<B> Map<A, B>(this Option<A> ma,  Func<A, B> map) =>
        ma.Bind(a => Some(map(a));
