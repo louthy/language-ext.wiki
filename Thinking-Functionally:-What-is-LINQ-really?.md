@@ -4,7 +4,7 @@ LINQ (the grammar, not the fluent library) is an enormously powerful feature of 
 
 ## Why should I care about monads?
 
-Because [a monad is a monoid in the category of endofunctors, so what's the problem?](http://james-iry.blogspot.co.uk/2009/05/brief-incomplete-and-mostly-wrong.html).  Only kidding.  This is a bit of a joke on the way that category theorists tend to describe monads.  And it's true their origins are from category theory, but then, so is polymorphism, and type theory, and actually all of programming.  So let's not get to caught up on that.
+Because [a monad is a monoid in the category of endofunctors, so what's the problem?](http://james-iry.blogspot.co.uk/2009/05/brief-incomplete-and-mostly-wrong.html)  Only kidding!  This is a bit of a joke on the way that category theorists tend to describe monads.  And it's true their origins are from category theory, but then, so is polymorphism, and type theory, and actually all of programming.  So let's not get to caught up on that.
 
 What are monads for?  Succinctly they're design patterns that allow you to stop writing the same error prone boilerplate over and over again.
 
