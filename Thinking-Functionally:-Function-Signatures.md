@@ -232,14 +232,14 @@ So what is the `result` here?  It's a `Try<TimeSpan>`.  We're still in our `Try`
 > In general it's better to _stay in context_ when working with monadic types.  Using `Match`, `IfNone`, `IfFail`, etc. should be a last resort when you need to get a concrete value out.  Even then it can be better to call `Iter(x => ...)` where `x` is the bound value and `...` is the code that works on it.  Or `Map(x => ...)` which is the same as `Iter` but expects a return value (which will be re-bound in the monadic type).
 
 `Try<A>` is to handle exceptional behaviour (code that might throw exceptions), but not all error values are exceptional.  Some are known:
-```
+```c#
     int ParseInt(string value) =>
         Int32.TryParse(value, out var result)
             ? result
             : 0;
 ```
 That code will never throw an exception, but returning `0` as a default isn't a great solution.  So let's move on to `Option<A>`.
-```
+```c#
     using static LanguageExt.Prelude;
 
     Option<int> ParseInt(string value) =>
