@@ -139,3 +139,49 @@ So that's the definition for `IEnumerable`.  `Select` allows this to work:
     from b in mb
     select a + b;
 ```
+You can see from the implementations how they capture the `foreach` behaviour I mentioned before.  This is good.  If I were to expand out the above expressions:
+```c#
+    from a in ma
+    select a;
+
+    // Is the same as
+
+    ma.Select(a => a);
+```
+And:
+```c#
+    from a in ma
+    from b in mb
+    select a + b;
+
+    // Is the same as
+
+    ma.SelectMany(a => mb.Select(a), (a, b) => a + b);
+```
+Let's take a look at the implementation for `Option`:
+```c#
+    public static class EnumerableExtensions
+    {
+        public Option<B> Select<A, B>(this Option<A> self, Func<A, B> map) =>
+            self.Match(
+                Some: a  => map(a),
+                None: () => None
+            );
+
+        public Option<C> SelectMany<A, B, C>(
+            this Option<A> self, 
+            Func<A, Option<B>> bind, 
+            Func<A, B, C> project) =>
+            self.Match(
+                Some: a  => bind(a).Match(
+                                Some: b  => project(a, b),
+                                None: () => None),
+                None: () => None 
+            );
+    }
+```
+What's happening here is that when the `Option` is in `None` state nothing is happening.  If you look at `SeletcMany` then if `self` is `None` then `None` is returned; `bind` isn't invoked, and neither is `project`.  But if `self` is `Some(a)` then `bind` _is_ invoked.  But if the return of `bind(a)` is `None` then `project` isn't run; but if it is `Some(b)` then `project(a, b)` is run.  __This is capturing the `if` behaviour from before__.
+
+This process is known as _binding_.  
+
+TBC
