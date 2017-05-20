@@ -203,7 +203,7 @@ What about working with multiple functions that could fail?  Let's change our `C
 So now we have an extension method that will turn a tuple into a `Try<DateTime>`:
 
 Let's try working with two `Try<DateTime>` by getting the `TimeSpan` between them:
-```
+```c#
     TimeSpan result = fromDate.Match(
         Succ: begin =>
             toDate.Match(
@@ -214,7 +214,7 @@ Let's try working with two `Try<DateTime>` by getting the `TimeSpan` between the
 Euurggh!  Ugly right!?  Nobody want to do this.  And what if we had more than two items?  It would very quickly become a mess of nested lambdas.  
 
 It just so happens that the behaviour from the example above is also an example of monadic binding.  Which means we can use LINQ to achieve the same ends (but in a much more attractive manner):
-```
+```c#
     var result = from begin in fromDate
                  from end in toDate
                  select end - begin;
@@ -224,3 +224,4 @@ So what is the `result` here?  It's a `Try<TimeSpan>`.  We're still in our `Try`
 > In general it's better to _stay in context_ when working with monadic types.  Using `Match`, `IfNone`, `IfFail`, etc. should be a last resort when you need to get a concrete value out.  Even then it can be better to call `Iter(x => ...)` where `x` is the bound value and `...` is the code that works on it.  Or `Map(x => ...)` which is the same as `Iter` but expects a return value (which will be re-bound in the monadic type).
 
 
+TBC
