@@ -1,4 +1,4 @@
-LINQ (the grammar, not the fluent `IEnumerable` library) is an enormously powerful feature of C#.  It allows for very succinct processing of collections and data-sources from many sources.  But it has a much more fundamental property: it is C#'s way of _doing monads_.
+LINQ (the grammar, not the fluent library) is an enormously powerful feature of C#.  It allows for very succinct processing of collections and data-sources from many sources.  But it has a much more fundamental property: it is C#'s way of _doing monads_.
 
 Monad as a term is almost as famous for its mystique as it is in functional programming circles as a super-powered compositional tool.
 
