@@ -218,7 +218,7 @@ Let's try working with two `Try<DateTime>` by getting the `TimeSpan` between the
 ```
 Euurggh!  Ugly right!?  Nobody want to do this.  And what if we had more than two items?  It would very quickly become a mess of nested lambdas.  
 
-It just so happens that the behaviour from the example above is also an example of monadic binding.  Which means we can use LINQ to achieve the same ends (but in a much more attractive manner):
+It just so happens that the behaviour from the example above is also an example of monadic binding.  [Which means we can use LINQ to achieve the same ends](https://github.com/louthy/language-ext/wiki/Thinking-Functionally:-What-is-LINQ-really%3F) (but in a much more attractive manner):
 ```c#
     var result = from begin in fromDate
                  from end in toDate
