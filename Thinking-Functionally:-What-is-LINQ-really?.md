@@ -249,3 +249,72 @@ And the same for `Option`:
             bind(a).Select(b => 
                 project(a,b)));
 ```
+So if you define `Bind` then you can just copy and paste the `SelectMany` implementation from above and replace the type-names to get a perfect implementation of `SelectMany` without any thought.
+
+## So what is `Select`?
+
+So if `SelectMany` is a bastardised version of `Bind`, which is one of the rules of monads.  And we already have the `return` function covered with `Some(a)` for `Option` and the various collection constructors for `IEnumerable`, what is `Select`?
+
+`Select` in the functional world is known as `Map`.  And it any type that implements `Map` is a 'functor'.  
+
+Oh god, here we go again with the abstract terminology.  Just remember you had to learn what 'polymorphism' was at some point.  
+
+So `Select`/`Map` makes types into functors.  Why is that good?
+
+Functors allow you to use regular functions with types that are containers for other types.  So if I have an `IEnumerable<A>` then any function that works by accepting a single argument of `A` can be mapped.
+
+Take a look at this:
+```c#
+   var value = 'a';
+
+   char result = Char.ToUpper(a);  // 'A'
+```
+The `Char.ToUpper` function takes a `char` and returns a `char`.  It _maps_ a lower-case `char` to an upper-case `char`.
+
+Now if we want to do that with an `IEnumerable` in the classic imperative way:
+```c#
+    static IEnumerable<char> ToUpper(this IEnumerable<char> self)
+    {
+        foreach(var ch in self)
+        {
+            yield return Char.ToUpper(ch);
+        }
+    }
+```
+There we go again, typing the same old boilerplate.  Well `Select`/`Map` can rescue us:
+```c#
+    var list = List('a', 'b', 'c');
+
+    var uppers = list.Map(Char.ToUpper);
+```
+So `Map` and `Select` allow us to work with what's known as the 'bound value' within a functor, without having to provide any special case code for dealing with the _outer type_ (`IEnumerable`, `Option`, etc.)
+
+In fact this works for `Option` too:
+```c#
+    var option = Some('a');
+
+    option = option.Map(Char.ToUpper);
+```
+And all types that are functors in language-ext (which is most of them).
+
+## Similarities between functors and monads
+
+Let's start with the differences: functors don't have a `return` constructor function.  Well, they can have one, but its not part of the rules of being a functor.  
+
+But the similarities are interesting.  Take a look at the signatures for `Map` and `Bind`:
+```c#
+    Option<B> Map <A, B>(Option<A> ma, Func<A, B> map);
+    Option<B> Bind<A, B>(Option<A> ma, Func<A, Option<B>> bind);
+```
+In fact `Map` and `Select` can be implemented in terms of `Bind`:
+```c#
+    static Option<B> Map<A, B>(this Option<A> ma,  Func<A, B> map) =>
+       ma.Bind(a => Some(map(a));
+
+    static Option<B> Select<A, B>(this Option<A> ma,  Func<A, B> map) =>
+       ma.Map(map);
+```
+
+So we've seen how `Map`, `Select`, and `SelectMany` can all be implemented in terms of `Bind`.  It's often less efficient to do that, but it may start to give you a bit of insight into how this stuff all fits together.
+
+TBC
