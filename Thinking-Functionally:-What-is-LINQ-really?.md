@@ -217,7 +217,7 @@ This is what `Bind` should look like for `IEnumerable`:
 What you may notice is that it's exactly the same as `SelectMany` apart from the `project` function.
 
 Now `Option<A>`
-```
+```c#
     public static Option<C> Bind<A, B>(
         this Option<A> self, 
         Func<A, Option<B>> bind) =>
@@ -255,7 +255,7 @@ So if you define `Bind` then you can just copy and paste the `SelectMany` implem
 
 So if `SelectMany` is a bastardised version of `Bind`, which is one of the rules of monads.  And we already have the `return` function covered with `Some(a)` for `Option` and the various collection constructors for `IEnumerable`, what is `Select`?
 
-`Select` in the functional world is known as `Map`.  And it any type that implements `Map` is a 'functor'.  
+`Select` in the functional world is known as `Map`.  Any type that implements `Map` is a 'functor'.  
 
 Oh god, here we go again with the abstract terminology.  Just remember you had to learn what 'polymorphism' was at some point.  
 
