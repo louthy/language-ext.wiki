@@ -7,7 +7,7 @@ This series of posts will introduce you to the fundamentals of functional progra
 5. [Currying](/louthy/language-ext/wiki/Thinking-Functionally:-Currying) - Breaking multi-parameter functions into smaller one-parameter functions
 6. [Partial application](/louthy/language-ext/wiki/Thinking-Functionally:-Partial-application) - Baking-in some of the parameters of a function
 7. [Function composition](/louthy/language-ext/wiki/Thinking-Functionally:-Function-composition) - Building new functions from existing ones
-8. [What is LINQ really?](/louthy/language-ext/wiki/Thinking-Functionally:-What-is-LINQ-really) - LINQ is used for collections right?  No, much, much more.
+8. [What is LINQ really?](/louthy/language-ext/wiki/Thinking-Functionally:-What-is-LINQ-really%3F) - LINQ is used for collections right?  No, much, much more.
 9. [Combinators](/louthy/language-ext/wiki/Thinking-Functionally:-Combinators) - Parsers and more
 10. [Function signatures](/louthy/language-ext/wiki/Thinking-Functionally:-Function-Signatures) - A function signature can give you some idea of what it does
 11. [Organizing functions](/louthy/language-ext/wiki/Thinking-Functionally:-Organising-Functions) - Nested functions and modules
