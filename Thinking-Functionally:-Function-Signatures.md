@@ -2,15 +2,15 @@ Declarative functions signatures are just good practice whether you're writing i
 
 For example:
 ```c#
-    Date CreateDate(int a, int b, int c);
+    DateTime CreateDate(int a, int b, int c);
 ```
 Clearly that's not as declarative as:
 ```c#
-    Date CreateDate(int year, int month, int day);
+    DateTime CreateDate(int year, int month, int day);
 ```
 We're all used to using names to communicate with other devs about our intentions.  Names are a pretty crude tool for constraining data.  The compiler won't do anything if you provide a `month` with the number `13`.  Ideally we need this:
 ```c#
-    Date CreateDate(Year year, Month month, Day day);
+    DateTime CreateDate(Year year, Month month, Day day);
 ```
 But creating a new-type for every usage of an `int` (or any unconstrained base-type) would be extremely tedious.
 
@@ -99,7 +99,7 @@ The benefits however are:
 
 The end result is a function that looks like this:
 ```c#
-    Date CreateDate(Year year, Month month, Day day);
+    DateTime CreateDate(Year year, Month month, Day day);
 ```
 And that communicates so much to the consumer of that function it's hard to go wrong, but even if you do, the type system picks it up.  
 
@@ -140,4 +140,87 @@ By the time you get to a function that takes a list or something like that, you 
 
 ## Signatures that talk
 
-TBC
+Let's look again at our `CreateDate` example.  What happens when I pass '31st Feb' as a date?  We must assume that it throws an exception.
+```c#
+    DateTime CreateDate(Year year, Month month, Day day);
+```
+What about in this situation?
+```c#
+    string CreateDateString(Year year, Month month, Day day);
+```
+This is a function that appears to create a formatted date string based on the parameters.  If we give an invalid date, do we:
+
+* Get a `null` return value?
+* Get an exception thrown?
+
+The only way to know is from documentation or source code.  We don't want to have to read the source code for every function we work with, so we need the signature to talk to us.  
+
+In general in functional programming it's better to avoid throwing exceptions, and instead pass back a result that indicates failure.  In language-ext there are a number of types that do this:
+
+* `Option<A>`
+* `OptionUnsafe<A>`
+* `OptionAsync<A>`
+* `Either<L, R>`
+* `EitherUnsafe<L, R>`
+* `Try<A>`
+* `TryOption<A>`
+* `TryAsync<A>`
+* `TryOptionAsync<A>`
+
+So how do these work?  Let's start with the `CreateDateString` example:
+```c#
+    Try<string> CreateDateString(Year year, Month month, Day day) => () =>
+        (new DateTime(year.Value, month.Value, day.Value)).ToShortDateString();
+```
+What we're doing here is no validation ourselves, but relying on the validation of `DateTime`.  `DateTime` however throws exceptions, which we don't want.  So instead we return a `Try<string>`.  `Try<A>` is a delegate type, and so we wrap this: `(new DateTime(year.Value, month.Value, day.Value)).ToShortDateString()` in a lambda (notice the ` => () =>` at the end of the first line.
+
+Next we make use of the extension methods for `Try<string>` to work with the value:
+```c#
+    Try<string> date = CreateDateString(Year.New(2000), Month.New(2), Day.New(30));
+
+    string result = date.IfFail("Invalid date");
+```
+This is great, we can now handle the failure gracefully, and at the point where we know more about it.  We can also _pattern match_ on the result.  The result has two possible states `Succ` for success, and `Fail` for failure:
+```c#
+    Try<string> date = CreateDateString(Year.New(2000), Month.New(2), Day.New(30));
+
+    string result = date.Match(
+        Succ: dt => $"The date is {dt}",
+        Fail: ex => $"Invalid date ({ex.Message})"
+        );
+```
+This is using named arguments to specify the handlers for the patterns.  We can now post-process the value when it succeeds, and craft a useful default when it fails.
+
+What about working with multiple functions that could fail?  Let's change our `CreateDateString` example to the original `CreateDate` example.  In fact, why not get creative with this.  Let's make it an extension method for the tuple `(Year, Month, Day)`.
+
+```c#
+    public static class TupleExt
+    {
+        public static Try<DateTime> ToDate(this (Year year, Month month, Day day) date) => () =>
+           (new DateTime(date.year.Value, date.month.Value, date.day.Value));
+    }
+```
+So now we have an extension method that will turn a tuple into a `Try<DateTime>`:
+
+Let's try working with two `Try<DateTime>` by getting the `TimeSpan` between them:
+```
+    TimeSpan result = fromDate.Match(
+        Succ: begin =>
+            toDate.Match(
+                Succ: end => end - begin,
+                Fail: ex  => TimeSpan.Zero),
+        Fail: ex => TimeSpan.Zero);
+```
+Euurggh!  Ugly right!?  Nobody want to do this.  And what if we had more than two items?  It would very quickly become a mess of nested lambdas.  
+
+It just so happens that the behaviour from the example above is also an example of monadic binding.  Which means we can use LINQ to achieve the same ends (but in a much more attractive manner):
+```
+    var result = from begin in fromDate
+                 from end in toDate
+                 select end - begin;
+```
+So what is the `result` here?  It's a `Try<TimeSpan>`.  We're still in our `Try` context.  
+
+> In general it's better to _stay in context_ when working with monadic types.  Using `Match`, `IfNone`, `IfFail`, etc. should be a last resort when you need to get a concrete value out.  Even then it can be better to call `Iter(x => ...)` where `x` is the bound value and `...` is the code that works on it.  Or `Map(x => ...)` which is the same as `Iter` but expects a return value (which will be re-bound in the monadic type).
+
+
