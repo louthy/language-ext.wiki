@@ -180,8 +180,10 @@ Let's take a look at the implementation for `Option`:
             );
     }
 ```
-What's happening here is that when the `Option` is in `None` state nothing is happening.  If you look at `SeletcMany` then if `self` is `None` then `None` is returned; `bind` isn't invoked, and neither is `project`.  But if `self` is `Some(a)` then `bind` _is_ invoked.  But if the return of `bind(a)` is `None` then `project` isn't run; but if it is `Some(b)` then `project(a, b)` is run.  __This is capturing the `if` behaviour from before__.
+What's happening here is that when the `Option` is in `None` state nothing is happening.  If you look at `SeletcMany` then if `self` is `None` then `None` is returned; `bind` isn't invoked, and neither is `project`.  But if `self` is `Some(a)` then `bind` _is_ invoked.  
 
-This process is known as _binding_.  
+If the return of `bind(a)` is `None` then `project` isn't run; but if it is `Some(b)` then `project(a, b)` is run.  
+
+__This is capturing the `if` behaviour from before__.  The process is known as _binding_.  
 
 TBC
