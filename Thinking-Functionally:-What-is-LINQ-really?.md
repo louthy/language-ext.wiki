@@ -79,4 +79,63 @@ Writing with expressions also removes silly mistakes.  In fact whilst I was writ
 
 And what about `else`?  Should we have done something there?  There is no compilation error, but a programmer looking at your code might not immediately know that there's a bug because you left off the `else` part of the statement.  This is a major source of bugs in C#.  So if you want to know why monads are useful, this is one reason right here.
 
-TBC
+## So how does it work?
+
+Like all good design patterns monads capture common behaviours so you make fewer mistakes.  The problem most people have is that the rules that make monads what they are, are so abstract that it's hard to get a handle on them.  LINQ is a syntax for monads and it works like so:
+
+```c#
+    from a in ma
+```
+This is saying "Get the value `a` out of the monad `ma`".  For `IEnumerable` that means get the values from the stream, for `Option` it means get the value if it's not in a `None` state.  
+
+```c#
+    from a in ma
+    from b in mb
+```
+As before this is saying "Get the value `a` out of monad `ma`, and then if we have a value get the value `b` out of monad `mb`".  So for `IEnumerable` if `ma` is an empty collection then the second `from` won't run.  For `Option` if `ma` is a `None` then the second `from` won't run.
+
+```c#
+    from a in ma
+    from b in mb
+    select a + b;
+```
+`select` in _monad land_ means put this value back into a new monad.  So for `IEnumerable` it means create a new stream of values with the result, and for `Option` it means create a new option with the result it.
+
+Let's look at how this is implemented:
+```c#
+    public static class EnumerableExtensions
+    {
+        public IEnumerable<B> Select<A, B>(this IEnumerable<A> self, Func<A, B> map)
+        {
+            foreach(var item in self)
+            {
+                yield return map(item);
+            }
+        }
+
+        public IEnumerable<C> SelectMany<A, B, C>(
+            this IEnumerable<A> self, 
+            Func<A, IEnumerable<B>> bind, 
+            Func<A, B, C> project)
+        {
+            foreach(var a in self)
+            {
+                foreach(var b in bind(a))
+                {
+                    yield return project(a, b);
+                }
+            }
+        }
+    }
+```
+So that's the definition for `IEnumerable`.  `Select` allows this to work:
+```c#
+    from a in ma
+    select a;
+```
+`SelectMany` allows this to work:
+```c#
+    from a in ma
+    from b in mb
+    select a + b;
+```
