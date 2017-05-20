@@ -267,7 +267,7 @@ Take a look at this:
 ```c#
    var value = 'a';
 
-   char result = Char.ToUpper(a);  // 'A'
+   char result = Char.ToUpper(value);  // 'A'
 ```
 The `Char.ToUpper` function takes a `char` and returns a `char`.  It _maps_ a lower-case `char` to an upper-case `char`.
 
@@ -287,7 +287,7 @@ There we go again, typing the same old boilerplate.  Well `Select`/`Map` can res
 
     var uppers = list.Map(Char.ToUpper);
 ```
-So `Map` and `Select` allow us to work with what's known as the 'bound value' within a functor, without having to provide any special case code for dealing with the _outer type_ (`IEnumerable`, `Option`, etc.)
+So `Map` and `Select` allow us to work with what's known as the _bound value_ within a functor, without having to provide any special case code for dealing with the _outer type_ (`IEnumerable`, `Option`, etc.)
 
 In fact this works for `Option` too:
 ```c#
