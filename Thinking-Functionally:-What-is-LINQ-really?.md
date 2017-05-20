@@ -128,7 +128,9 @@ Let's look at how this is implemented:
         }
     }
 ```
-So that's the definition for `IEnumerable`.  `Select` allows this to work:
+So that's the definition for `IEnumerable`.  The methods `Select` and `SelectMany` are kind of hacks in C#.  They're special case methods that make a type monadic.  The reason for this is because C# doesn't support '[higher kinded types](https://en.wikipedia.org/wiki/Kind_(type_theory))'.  That's not important for this discussion, but we'll come across that again later.
+
+`Select` allows this to work:
 ```c#
     from a in ma
     select a;
