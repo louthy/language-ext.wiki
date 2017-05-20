@@ -17,4 +17,4 @@ Going back to the original "Why don't you just use F#?".  There are other reason
 * Not everyone likes the F# syntax style.  I personally love it, but there are plenty of poeple who don't.  And therefore having a functional C#, with all the quality tooling that comes with it (F#'s tooling is still sub-par compared to C#) is compelling.
 * C# _is_ a functional language.  This might seem like an odd statement.  But F# is also an OO language.  It's just that C# is _OO first_, and F# is _functional first_.  C# has first class functions, monads, lambdas/closures.  It will soon have pattern matching, record-types, and possibly discriminated unions.  C# is becoming more of a Scala-like language.  So it needs a coherent set of functional libraries.
 
-At best I think it's naive to say "Why don't you just use F#?", at worst it's trolling.
+At best I think it's naive to say "Why don't you just use F#?", not everyone is in the perfect development environment; at worst it's trolling.
