@@ -14,6 +14,8 @@ We're all used to using names to communicate with other devs about our intention
 ```
 But creating a new-type for every usage of an `int` (or any unconstrained base-type) would be extremely tedious.
 
+## Constrained types
+
 Language-ext provides three classes to help: `NewType`, `NumType`, `FloatType`.  `NewType` is the most general case, `NumType` would be used for integer number types (`int`, `short`, `long`, `BigInteger`, etc.), and `FloatType` is used for floating point number types (`float`, `double`, `decimal`, etc.).
 
 So let's create `Year`, `Month`, `Day`:
@@ -88,3 +90,54 @@ Or we can do it declaratively:
         Day(int x) : base(x) { }
     }
 ```
+It's a little awkward to use the declarative style, so I would understand if you prefer the constructor approach.  To see what predicates are available for validation check the: `LanguageExt.ClassInstances.Pred` namespace and the constants are in `LanguageExt.ClassInstances.Const`.  You can build your own predicates by deriving from `Pred<A>` and your cown constants by deriving from `Const<A>`.
+
+The benefits however are:
+
+* You can create re-usable validators
+* When you find a type in your source code and select 'Go To Definition' you can see the predicate that's being used.  No need to look at the source
+
+The end result is a function that looks like this:
+```c#
+    Date CreateDate(Year year, Month month, Day day);
+```
+And that communicates so much to the consumer of that function it's hard to go wrong, but even if you do, the type system picks it up.  
+
+You may have noticed that you could have a date which is 31st Feb.  This doesn't deal with composite validation, so you still need to do that.
+
+There are other areas these predicates in the generics can be used.  For example:
+```c#
+    int DoSomethingWithAList(Lst<int> list)
+    {
+        if(list.IsEmpty) throw new ArgumentException("List must not be empty");
+        ...
+    }
+```
+The range on a list is another example where we can't tell from the signature what's going on.
+
+Try this:
+```c#
+    int DoSomethingWithAList(Lst<NonEmpty, int> list)
+    {
+        // List can't ever be empty here
+    }
+```
+The predicate enforces the rule and it's embedded in the type.  So wherever you work with a list the `NonEmpty` attribute is following it around.  The type system is communicating with you.
+
+You could also do:
+```c#
+    int DoSomethingWithAList(Lst<MaxCount<I100>, int> list)
+    {
+        // List must have 100 or fewer items
+    }
+
+    int DoSomethingWithAList(Lst<CountRange<I1, I100>, int> list)
+    {
+        // List must have 1 - 100 items.
+    }
+```
+By the time you get to a function that takes a list or something like that, you could be many methods and stack frames away from the source of the error.  By using declarative types then you catch the issues and declare your intent when you create the list.
+
+## Signatures that talk
+
+TBC
