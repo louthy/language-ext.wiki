@@ -317,4 +317,38 @@ In fact `Map` and `Select` can be implemented in terms of `Bind`:
 
 So we've seen how `Map`, `Select`, and `SelectMany` can all be implemented in terms of `Bind`.  It's often less efficient to do that, but it may start to give you a bit of insight into how this stuff all fits together.
 
-TBC
+## Other monads
+
+This library has the following monadic types:
+
+Type  | Description
+------|-------------
+`Arr` | Immutable array 
+`Either` | Optional result (which can't be `null`) with error value
+`EitherUnsafe` | Optional result (which can be `null`) with error value
+`HashSet` | Immutable hash-set
+`Lst` | Immutable list
+`Nullable` | Extension methods to make the BCL `Nullable` type work with LINQ
+`Option` | Optional result (which can't be `null`)
+`OptionUnsafe` | Optional result (which can be `null`)
+`OptionAsync` | Asynchronous optional result (which can't be `null`)
+`Parser` | Parser combinators - Super, super powerful system for building composable parsers
+`Que` | Immutable queue
+`Reader` | Provides an 'environment' that can be accessed via `Prelude.ask` - this is how dependency injection is done in the functional world
+`Seq` | Immutable set
+`State` | Provides a state value that can be read using `Prelude.get`, and written with `Prelude.put`.  This allows for context objects to be passed through an expression without having to explicitly add them as extra arguments to your functions.  This is how contextual state is managed in the functional world when you don't have mutable arguments.
+`Stck` | Immutable stack
+`Task` | Extension methods to make the BCL `Task` type work with LINQ (with various super powers to handle tasks running in parallel)
+`Try` | Optional result (which can't be `null`) and that catches exceptions and propagates them in the expression result.
+`TryAsync` | Asynchronous version of above
+`TryOption` | Equivalent of `Try<Option<A>>`
+`TryOptionAsync` | Asynchronous version of above
+`Writer` | This is for writing a log of values.  So it's a bit like the `State` monad without an input value.
+
+You don't need to use any of these things to write functional code.  And I would advise that with the more advanced monads like `Reader`, `State`, `Writer`, to use them sparingly.  They're mostly to get over limitations in pure languages like Haskell.  However, for the right application they are very powerful.
+
+For example, the `Reader` monad I have used before in a C# virtual dom library.  It allowed me to pass through an environment to the dom which could then be used to dictate the layout and data-bindings of the result.  
+
+The `State` monad I have used in the [echo-process](https://github.com/louthy/echo-process/blob/master/Echo.Process/Strategy/Strategy.cs) project to implement a 'strategy system' for creating composable error handlers for its actor-system.  This is then used by the configuration system (which parses config files using the `Parser` monad) to build the strategy computations.
+
+As with all new concepts, monads take a bit of time to get your head around.  Just remember they're basically encapsulated functionality with a few rules attached.
