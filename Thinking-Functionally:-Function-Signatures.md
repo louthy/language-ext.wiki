@@ -206,6 +206,9 @@ So now we have an extension method that will turn a tuple into a `Try<DateTime>`
 
 Let's try working with two `Try<DateTime>` by getting the `TimeSpan` between them:
 ```c#
+    Try<DateTime> fromDate = (Year.New(2000), Month.New(1), Day.New(1)).ToDate();
+    Try<DateTime> toDate = (Year.New(2017), Month.New(5), Day.New(20)).ToDate();
+
     TimeSpan result = fromDate.Match(
         Succ: begin =>
             toDate.Match(
