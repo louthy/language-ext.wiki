@@ -191,6 +191,8 @@ This is great, we can now handle the failure gracefully, and at the point where 
 ```
 This is using named arguments to specify the handlers for the patterns.  We can now post-process the value when it succeeds, and craft a useful default when it fails.
 
+> The most important thing about these types is that you can't physically get at the `string` value until you've confirmed that it exists.  So there's no `null` reference exceptions, and no doubt in the programmers mind whether there are bugs in the code they're writing.
+
 What about working with multiple functions that could fail?  Let's change our `CreateDateString` example to the original `CreateDate` example.  In fact, why not get creative with this.  Let's make it an extension method for the tuple `(Year, Month, Day)`.
 
 ```c#
