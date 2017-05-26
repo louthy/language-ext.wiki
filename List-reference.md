@@ -31,7 +31,7 @@ Function | Behaviour
 `add` | Add an item to the list
 `addRange` | Add a range of items to the list
 `append` | Concatenate two lists  (`Concat` in LINQ)
-`collect` | For each element of the list, applies the given function. Concatenates all the results and returns the combined list ([`SelectMany` in LINQ][https://msdn.microsoft.com/EN-US/library/windows/apps/bb534336(v=vs.105).aspx]).
+`collect` | For each element of the list, applies the given function. Concatenates all the results and returns the combined list ([`SelectMany` in LINQ](https://msdn.microsoft.com/EN-US/library/windows/apps/bb534336(v=vs.105).aspx)).
 `choose` | Applies the given function f to each element x of the list. Returns the list comprised of the results for each element where the function returns Some(f(x)).
 `exists` | Returns `true` if any item in the list matches the predicate provided (`Any` in LINQ)
 `forall` | Returns `true` if all items in the list match a predicate (`All` in LINQ)
