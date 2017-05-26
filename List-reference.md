@@ -58,6 +58,6 @@ Function | Behaviour
 `scanBack` | `scan(rev(list))`
 `sum` | Returns the sum of all the items in the list (`Sum` in LINQ)
 `tail` | Returns the list but drops the first element (`Skip(1)` in LINQ)
-`takeWhile` | Iterate the list, yielding items if they match the predicate provided, and stopping as soon as one doesn't
+`takeWhile` | Iterate the list, yielding items if they match the predicate provided, and stopping as soon as one doesn't (`TakeWhile` in LINQ)
 `unfold` | Generate a new list from an intial `state` value and an 'unfolding' function.
 `zip` | Joins two lists together either into a list of tuples or by using the join function provided
