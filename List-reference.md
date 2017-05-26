@@ -45,14 +45,14 @@ Function | Behaviour
 `init` | Generates a finite sequence of T using the provided delegate to initialise each item.
 `initInfinite` | Generates an infinite sequence of T using the provided delegate to initialise each item.
 `iter` | Invokes an action for each item in the list
-`length` | Returns the number of items in the list
+`length` | Returns the number of items in the list (`Count` in LINQ)
 `map` | Projects the values in the list using a map function into a new list (`Select` in LINQ).
 `match` | Functional list pattern matching
 `reduce` | Applies a function to each element of the collection, threading an accumulator argument through the computation. This function first applies the function to the first two elements of the list. Then, it passes this result into the function along with the third element and so on. Finally, it returns the final result. 
 `reduceBack` | `reduce(rev(list),f)`
 `remove` | Removes from the list the first item that matches the predicate provided
 `removeAt` | Removes an item from the list at a specified offset
-`repeat` | Generates a sequence that contains one repeated value
+`repeat` | Generates a sequence that contains one repeated value (`Repeat` in LINQ)
 `rev` | Reverses the list (`Reverse` in LINQ)
 `scan` | Applies a function to each element of the collection, threading an accumulator argument through the computation. This function takes the `state` argument, and applies the function to it and the first element of the list. Then, it passes this result into the function along with the second element, and so on. Finally, it returns the list of intermediate results and the final result.
 `scanBack` | `scan(rev(list))`
@@ -60,4 +60,4 @@ Function | Behaviour
 `tail` | Returns the list but drops the first element (`Skip(1)` in LINQ)
 `takeWhile` | Iterate the list, yielding items if they match the predicate provided, and stopping as soon as one doesn't (`TakeWhile` in LINQ)
 `unfold` | Generate a new list from an intial `state` value and an 'unfolding' function.
-`zip` | Joins two lists together either into a list of tuples or by using the join function provided
+`zip` | Joins two lists together either into a list of tuples or by using the join function provided (`Zip` in LINQ)
