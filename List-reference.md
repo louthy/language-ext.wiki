@@ -33,8 +33,8 @@ Function | Behaviour
 `append` | Concatenate two lists  (`Concat` in LINQ)
 `collect` | For each element of the list, applies the given function. Concatenates all the results and returns the combined list.
 `choose` | Applies the given function f to each element x of the list. Returns the list comprised of the results for each element where the function returns Some(f(x)).
-`exists` | Returns `true` if any item in the list matches the predicate provided
-`forall` | Returns `true` if all items in the list match a predicate (`Any` in LINQ)
+`exists` | Returns `true` if any item in the list matches the predicate provided (`Any` in LINQ)
+`forall` | Returns `true` if all items in the list match a predicate (`All` in LINQ)
 `filter` | Removes items from the list that do not match the given predicate (`Where` in LINQ)
 `find` | Returns `Some(x)` for the first item in the list that matches the predicate provided, `None` otherwise.
 `fold` | Applies a function `f` to each element of the collection, threading an accumulator argument through the computation. The `fold` function takes the `state` argument, and applies the function `f` to it and the first element of the list. Then, it feeds this result into the function `f` along with the second element, and so on. It returns the final result.  (`Aggregate` in LINQ)
