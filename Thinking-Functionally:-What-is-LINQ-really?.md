@@ -341,6 +341,7 @@ Type  | Description
 `TryOption` | Equivalent of `Try<Option<A>>`
 `TryOptionAsync` | Asynchronous version of above
 `Writer` | This is for writing a log of values.  So it's a bit like the `State` monad without an input value.
+`Validation` | Works like `Either` when used as a monad (i.e. in LINQ and with `Map` and `Bind`, but is also an _applicative_, which allows for collection of multiple failure values rather than just the one with `Either`).
 
 You don't need to use any of these things to write functional code.  And I would advise that with the more advanced monads like `Reader`, `State`, `Writer`, to use them sparingly.  They're mostly to get over limitations in pure languages like Haskell.  However, for the right application they are very powerful.
 
