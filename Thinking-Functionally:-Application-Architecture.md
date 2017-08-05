@@ -25,7 +25,9 @@ The 'anaemic domain module' is a good thing, if:
 
 ## Schema
 
-One technique I use (and I'm not saying this is the one true way), is to create a 'schema' project.  That is a set of Record types (i.e. immutable classes, with all data public, and no processing functionality other than methods that work entirely with the data of the record type).  For example let's say you had a `Record` type called `Person`, with `FirstName`, and `LastName` fields; then I think it's OK to have a `GetFullName()` method attached to it.  But not a `AddPersonToDatabase()` method, or anything similar that has dependencies outside of the type itself.  You can use the `Record<A>` feature of language-ext to help you build immutable record types that have structural equality by default:
+One technique I use (and I'm not saying this is the one true way), is to create a 'schema' project.  That is a set of Record types (i.e. immutable classes, with all data public, and no processing functionality other than methods that work entirely with the data of the record type).  You may also call this the domain model, or just data model.  Doesn't matter, it's a description of the data that will be moving around your system.
+
+For example let's say you had a `Record` type called `Person`, with `FirstName`, and `LastName` fields; then I think it's OK to have a `GetFullName()` method attached to it.  But not a `AddPersonToDatabase()` method, or anything similar that has dependencies outside of the type itself.  You can use the `Record<A>` feature of language-ext to help you build immutable record types that have structural equality by default:
 ```c#
    public class Person : Record<Person>
    {
