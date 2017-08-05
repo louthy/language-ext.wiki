@@ -100,6 +100,8 @@ Each actor basically has its own 'global state', but it is its own piece of stat
 
 The good thing about the echo-process actor model is that it has a supervision hierarchy.  So I create an 'Application' actor, it creates child actors, they create child actors etc.  And that's where the application structure comes from.  
 
+## Conclusion
+
 I think giving advice about how to structure your code over and above this level is dangerous in such a small space.  I could write a book on it to cover all the possible ways you could architect large systems.  
 
 Mostly you shouldn't get too caught up on how different functional programming is in _architecture_ to say OO.  You will still tend to have layers in your app, or services that do stuff.  It's how those layers are implemented that matter: 
