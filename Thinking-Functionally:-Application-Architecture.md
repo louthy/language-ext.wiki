@@ -58,7 +58,9 @@ They both have pros and cons and actually I find different sub-systems benefit b
 
 The `top->down` approach tends to work better when you have a clear end result.  So the `MapRequestToResponse` example is a good one.  You can imagine writing:
 ```c#
-    public static Response MapRequestResponse(Request req, Func<Headers, FormItems, Session, Response> userRequestHandler)
+    public static Response MapRequestResponse(
+        Request req, 
+        Func<Headers, FormItems, Session, Response> userRequestHandler)
     {
         var headers = ExtractHeaders(req);
         var formItems = ExtractFormItems(req);
