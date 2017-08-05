@@ -82,6 +82,8 @@ Where an immutable world is passed into your pure function, and if it needs to r
 
 A less insane version of that is to just pass in the bits of the `World` that matter.  So if `DoOperation` reads data from a file, then pass in the data instead and move the IO outside of the function.  The further and further to the _edges_ of your application you can push your IO the more pure code you will have, which means more code that you can reliably verify.
 
+## Free monad
+
 This is where Haskell does a really good job.  Because it has the IO monad, which doesn't do IO at the point of the instruction, it builds a set of continuations.  The abstract form of the IO monad is called a _Free monad_.  I'm using one now on a project where I want to put the IO _in a box_ but I can't split it out from the pure functionality.  It allows me to provide an interpreter for the computations, which then allows me to inject mocked IO rather than the real IO without compromising any of the quality of core logic.  Unfortunately I haven't yet found a way to generalise the Free monad in C#, so if you want to use it you have to build one per use-case.
 
 [Take a look at this gist for an example of how to build your own IO monad](https://gist.github.com/louthy/524fbe8965d3a2aae1b576cdd8e971e4) and how to build interpreters that run it.  It's very powerful, and the most successful way I know of splitting out the 'difficult bits' and making all of my code truly composable.  It requires a reasonable amount of upfront typing, but once your IO is defined then you're good.  It is obviously much less efficient than just writing `statement; statement; statement;`.  Because each 'statement' generates a new object.
