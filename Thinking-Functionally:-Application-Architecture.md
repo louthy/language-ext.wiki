@@ -50,7 +50,7 @@ One technique I use (and I'm not saying this is the one true way), is to create 
 
 The purpose of defining this _schema_, is it's a bit like defining a schema in a relational database.  And this feels natural because relational databases are basically functional data structures and functional programming in action.  I find it really useful to clarify my data structures upfront like this, it makes me think about how the various parts of the system are going to fit together.
 
-# Behaviours
+## Behaviours
 
 Once you have that, you want to start defining behaviours.  Now you can go one of two ways: `bottom->up`, or `top->down`.  For example, let's say you were writing a web-app.  Your `top->down` approach might be to think of the function:  `MapRequestToResponse`.  Which is a `static` function that takes a `Request` record and maps it to a `Response` record.  You can then break down that function into its composable parts.  The `bottom->up` approach would be to work out the small composable units and then start building bigger ones out of it until you have your system.
 
@@ -72,7 +72,7 @@ And then breaking down what `ExtractHeaders` does, and `ExtractFormItems`, etc. 
 
 What I tend to find with this is that it's much easier to create 'modules'.  That is static classes full of pure functions that map records.  Because they're all islands of functionality in their own right (and very easy to test).  So you tend to group similar functions together, or functions that naturally belong near each other (say an `AccountingModule`, or a `DataAccessModule`, etc.)  What's good about the module approach is if you need to move any functions, it doesn't matter, because there's not some huge dependency graph like OO - they only depend on their arguments and other pure functions, and therefore there's not the same cyclomatic complexity issue because of where things sit in the code base.
 
-# IO
+## IO
 
 The difficult part comes with IO: Talking to the mutable 'world'.  This is truly the most awkward part about functional programming in C# (and to be fair F# too).  You want to be working with pure functions, so you don't want IO and global state getting in the way.  
 
