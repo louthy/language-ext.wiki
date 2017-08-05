@@ -107,8 +107,8 @@ I think giving advice about how to structure your code over and above this level
 Mostly you shouldn't get too caught up on how different functional programming is in _architecture_ to say OO.  You will still tend to have layers in your app, or services that do stuff.  It's how those layers are implemented that matter: 
 
 * Schema project describing the data structures
+   * Mostly immutable data structures that don't have externally dependent functionality attached to them,
 * Mostly static classes with pure functions, 
-* Mostly immutable data structures that don't have externally dependent functionality attached to them,
 * IO under control 
 
 Finally you don't have to completely throw OO under the bus.  When it comes to extensible architecture it can sometimes be better.  Inheritance isn't always bad.  It's just nearly always bad.  If I was implementing a file-system, and I wanted a way of representing files of different types, each with their own _loading_ code, or _editing_ code then having a `File` base class, with two `virtual` methods called `Load` and `Edit` is a pretty good way of doing it.  
