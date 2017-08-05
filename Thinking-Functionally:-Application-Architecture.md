@@ -111,4 +111,4 @@ Finally you don't have to completely throw OO under the bus.  When it comes to e
 
 *It's good because at a later date I can easily add another file-type*.  That's the key (and described by [The Expression Problem](https://en.wikipedia.org/wiki/Expression_problem)).  In my experience most programs are not like this, and don't need extensible inheritance hierarchies, and that the abstraction obsession creates unnecessary complexity.  
 
-_So be explicit in your structures and architecture - don't abstract unnecessarily._
+__So be explicit in your structures and architecture - don't abstract unnecessarily__.
