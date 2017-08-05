@@ -109,4 +109,6 @@ Mostly you shouldn't get too caught up on how different functional programming i
 
 Finally you don't have to completely throw OO under the bus.  When it comes to extensible architecture it can sometimes be better.  Inheritance isn't always bad.  It's just nearly always bad.  If I was implementing a file-system, and I wanted a way of representing files of different types, each with their own _loading_ code, or _editing_ code then having a `File` base class, with two `virtual` methods called `Load` and `Edit` is a pretty good way of doing it.  
 
-*It's good because at a later date I can easily add another file-type*.  That's the key (and described by [The Expression Problem](https://en.wikipedia.org/wiki/Expression_problem)).  In my experience most programs are not like this, and don't need extensible inheritance hierarchies, and that the abstraction obsession creates unnecessary complexity.  _So be explicit in your structures and architecture - don't abstract unnecessarily._
+*It's good because at a later date I can easily add another file-type*.  That's the key (and described by [The Expression Problem](https://en.wikipedia.org/wiki/Expression_problem)).  In my experience most programs are not like this, and don't need extensible inheritance hierarchies, and that the abstraction obsession creates unnecessary complexity.  
+
+_So be explicit in your structures and architecture - don't abstract unnecessarily._
