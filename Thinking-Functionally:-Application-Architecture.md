@@ -128,7 +128,7 @@ var action = from accountId in CreateAccount(PersonName(Title("Mr"), FirstName("
              from _4        in ShowTransactions()
              select accountId;
 ```
-You may notice that `ShowBalance(...)` isn't in the list of actions.  This is where all the typing of building abstract types that represent actions starts to pay off.  
+You may notice that `ShowBalance(...)` isn't in the [list of actions](https://github.com/louthy/language-ext/blob/master/Samples/BankingAppSample/Banking.Schema/BankingFree.cs#L59).  This is where all the typing of building abstract types that represent actions starts to pay off.  
 ```c#
         static BankingFree<Unit> ShowBalance(AccountId id) =>
             from a in AccountDetails(id)
