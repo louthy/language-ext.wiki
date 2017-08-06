@@ -84,7 +84,7 @@ Really an idealised (but not realistic) solution is:
 ```c#
     (World, R) DoOperation(World world, A value);
 ```
-Where an immutable world is passed into your pure function, and if it needs to read something from the `World` it gets it from the parameters rather than by calling `File.ReadText(p)` or whatever.  The result would be the new `World` and a value.  If you haven't seen it [this talk by Rich Hickey](https://www.infoq.com/presentations/Are-We-There-Yet-Rich-Hickey) all about _time_ will explain why that's a valuable approach.
+Where an immutable world is passed into your pure function, and if it needs to read something from the `World` it gets it from the parameters rather than by calling `File.ReadText(p)` or whatever.  The result would be the new `World` and a value.  If you haven't seen it [this talk by Rich Hickey](https://www.infoq.com/presentations/Are-We-There-Yet-Rich-Hickey), which is all about _time_ is one of the best and more coherent arguments for this approach (and functional programming with immutability in general).
 
 A less insane version of that is to just pass in the bits of the `World` that matter.  So if `DoOperation` reads data from a file, then pass in the data instead and move the IO outside of the function.  The further and further to the _edges_ of your application you can push your IO the more pure code you will have, which means more code that you can reliably verify.
 
