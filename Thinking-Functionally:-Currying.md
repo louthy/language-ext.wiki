@@ -76,4 +76,4 @@ And then call `curry` from `Prelude`:
     // inline version of above
     var result  = printTwoParameters(x)(y);
 ```
-
+NOTE: When using a method as an arguments to `curry` you will need to provide the generic arguments that represent the arguments and return type of the method being curried. I have omitted them from the examples above for clarity. No such limitation exists when using `Func` however.
