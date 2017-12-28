@@ -90,7 +90,7 @@ Or we can do it declaratively:
         Day(int x) : base(x) { }
     }
 ```
-It's a little awkward to use the declarative style, so I would understand if you prefer the constructor approach.  To see what predicates are available for validation check the: `LanguageExt.ClassInstances.Pred` namespace and the constants are in `LanguageExt.ClassInstances.Const`.  You can build your own predicates by deriving from `Pred<A>` and your cown constants by deriving from `Const<A>`.
+It's a little awkward to use the declarative style, so I would understand if you prefer the constructor approach.  To see what predicates are available for validation check the: `LanguageExt.ClassInstances.Pred` namespace and the constants are in `LanguageExt.ClassInstances.Const`.  You can build your own predicates by deriving from `Pred<A>` and your own constants by deriving from `Const<A>`.
 
 The benefits however are:
 
