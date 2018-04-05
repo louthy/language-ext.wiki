@@ -4,7 +4,7 @@ The word "combinator" is used to describe functions whose result depends only on
 
 In practice, this means that a combinator function is limited to combining its parameters in various ways.
 
-We have already seen some combinators already: the `compose` function. On the other hand, a function like `Console.WriteLine`, although primitive, is not a combinator, because it has a dependency on the outside world (I/O).
+We have seen some combinators already: the `compose` function. On the other hand, a function like `Console.WriteLine`, although primitive, is not a combinator, because it has a dependency on the outside world (I/O).
 
 ### Combinator birds
 
