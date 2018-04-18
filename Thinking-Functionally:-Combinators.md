@@ -148,7 +148,7 @@ What about leading spaces?
                   from ws in many1(word)
                   select ws;
 ```
-Notice how we're reusing out `spaces` parser, and everything just glues together perfectly.  This is the power of combinators, everything 'just works' because it's parser-in, parser-out.  
+Notice how we're reusing our `spaces` parser, and everything just glues together perfectly.  This is the power of combinators, everything 'just works' because it's parser-in, parser-out.  
 
 Hmm, can we go further.  What about parsing words and numbers? (but not words with numbers in, or numbers followed by a letter).  Let's build the parser for a number first:
 ```c#
