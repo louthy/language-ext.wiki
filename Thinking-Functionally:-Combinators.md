@@ -54,7 +54,7 @@ Another advantage of combinators is that they are the safest type of function. A
 
 In language-ext there is a massive combinator library are available for parsing: the LanguageExt.Parsec library.  The Parsec library is almost an exact replica of the Haskell Parsec library, it can be used to parse very simple blocks of text up to entire language parsers.  The type of the combinator is `Parser<A>` and it is also a monad, which we'll discuss later, just accept for now that it means we can use it with LINQ.  
 
-The key thing to note from this is that the difference between a parser than parses a single character, and one that parses an entire source-file and creates an abstract-syntax-tree (AST) for a programming language is its generic argument:  `Parser<char>` and `Parser<SourceFile>`.  To get to the stage of parsing a `SourceFile` you must _combine_ smaller parsers until you have one big parser that does a ton of stuff.
+The key thing to note from this is that the difference between a parser that parses a single character, and one that parses an entire source-file and creates an abstract-syntax-tree (AST) for a programming language is its generic argument:  `Parser<char>` and `Parser<SourceFile>`.  To get to the stage of parsing a `SourceFile` you must _combine_ smaller parsers until you have one big parser that does a ton of stuff.
 
 Parsec has a lot of functionality spread throughout a number of namespaces and static classes.  So upfront just include these:
 ```c#
