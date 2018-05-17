@@ -122,3 +122,5 @@ you never have to see the 'non-standard' stuff.
 
 _If you're not using C# 6 yet, then you can still use this library.  Anywhere in the docs below where you see a camelCase function 
 it can be accessed by prefixing with `Prelude.`_
+
+[NEXT: How types work with functions](https://github.com/louthy/language-ext/wiki/Thinking-Functionally:-How-types-work-with-functions)
