@@ -99,3 +99,5 @@ var res2 = map(List(1, 2, 3), add42);
 These partially applied functions are a very useful tool. We can create library functions which are flexible (but complicated), yet make it easy to create reusable defaults so that callers don't have to be exposed to the complexity all the time.
 
 > NOTE: When using a method as an argument to `par` and `curry` you will need to provide the generic arguments that represent the arguments in the method being partially-applied or curried.  I have omitted them from the examples above for clarity.  No such limitation exists when using `Func` however.
+
+[NEXT: Function composition](https://github.com/louthy/language-ext/wiki/Thinking-Functionally:-Function-composition)
