@@ -103,3 +103,5 @@ That seems like a big annoyance. How can you do useful things without having fun
 Well, it turns there is a way to do it: it is called "currying" and it deserves its own post, which is coming up soon.
 
 In fact, as you will later discover, these two "unhelpful" properties will turn out to be incredibly useful and a key part of what makes functional programming so powerful.
+
+[NEXT: Function Values](https://github.com/louthy/language-ext/wiki/Thinking-Functionally:-Function-values)
