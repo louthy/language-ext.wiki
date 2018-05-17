@@ -74,3 +74,4 @@ Is clearer than this:
 ```c#
 var h = compose<int, float, bool>(f, g);
 ```
+[NEXT: Combinators](https://github.com/louthy/language-ext/wiki/Thinking-Functionally:-Combinators)
