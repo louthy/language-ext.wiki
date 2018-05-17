@@ -120,3 +120,4 @@ The types discussed so far are just the basic types. These types can be combined
     Option<int> option = Some(1);
     Option<int> option = None;
 ```
+[NEXT: Currying](https://github.com/louthy/language-ext/wiki/Thinking-Functionally:-Currying)
