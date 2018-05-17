@@ -263,5 +263,6 @@ Usage follows a similar path to `Try<A>`:
     // Some(60)
 ```
 
-
 TBC
+
+[NEXT: What is LINQ really?](https://github.com/louthy/language-ext/wiki/Thinking-Functionally:-What-is-LINQ-really%3F)
