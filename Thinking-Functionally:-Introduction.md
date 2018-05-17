@@ -15,3 +15,5 @@ This will be a quite abstract series, although I will use lots of short code exa
 * __Defining functions__. Then some posts devoted to the many different ways to define and combine functions.
 * __Function signatures__. Then a important post on the critical topic of function signatures: what they mean and how to use them as an aid to understanding.
 * __Organizing functions__. Once you know how to create functions, how can you organize them to make them available to the rest of your code?
+
+[NEXT: Mathematical Functions](https://github.com/louthy/language-ext/wiki/Thinking-Functionally:-Mathematical-functions)
