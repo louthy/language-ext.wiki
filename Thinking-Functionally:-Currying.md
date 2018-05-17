@@ -77,3 +77,5 @@ And then call `curry` from `Prelude`:
     var result  = printTwoParameters(x)(y);
 ```
 > NOTE: When using a method as an argument to `curry` you will need to provide the generic arguments that represent the arguments and return type of the method being curried. I have omitted them from the examples above for clarity. No such limitation exists when using `Func` however.
+
+[NEXT: Partial application](https://github.com/louthy/language-ext/wiki/Thinking-Functionally:-Partial-application)
