@@ -350,3 +350,5 @@ For example, the `Reader` monad I have used before in a C# virtual dom library. 
 The `State` monad I have used in the [echo-process](https://github.com/louthy/echo-process/blob/master/Echo.Process/Strategy/Strategy.cs) project to implement a 'strategy system' for creating composable error handlers for its actor-system.  This is then used by the configuration system (which parses config files using the `Parser` monad) to build the strategy computations.
 
 As with all new concepts, monads take a bit of time to get your head around.  Just remember they're basically encapsulated functionality with a few rules attached.
+
+[NEXT: Application architecture](https://github.com/louthy/language-ext/wiki/Thinking-Functionally:-Application-Architecture)
