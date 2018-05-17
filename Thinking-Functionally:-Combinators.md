@@ -269,3 +269,5 @@ If we restore our text then we get:
     // result.Reply.Result = [Number, Word, Word, Word]
 ```
 Everything is good in the world!
+
+[NEXT: Function signatures](https://github.com/louthy/language-ext/wiki/Thinking-Functionally:-Function-Signatures)
