@@ -11,7 +11,6 @@ This series of posts will introduce you to the fundamentals of functional progra
 9. [Function signatures](/louthy/language-ext/wiki/Thinking-Functionally:-Function-Signatures) - A function signature can give you some idea of what it does
 10. [What is LINQ really?](/louthy/language-ext/wiki/Thinking-Functionally:-What-is-LINQ-really%3F) - LINQ is used for collections right?  Yes, but much, much more.
 11. [Application Architecture](/louthy/language-ext/wiki/Thinking-Functionally:-Application-Architecture) - Approaches to organising your application architecture
-12. [Attaching functions to types](/louthy/language-ext/wiki/thinking-functionally-attaching-functions-to-types/) - Creating methods the language-ext way
-13. [Worked example: A stack based calculator](/louthy/language-ext/wiki/thinking-functionally-worked-example/) - Using combinators to build functionality
+
 
 These series has been adapted from the excellent [fsharpforfunandprofit](https://fsharpforfunandprofit.com/series/thinking-functionally.html) site and is provided under the terms of [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/).
