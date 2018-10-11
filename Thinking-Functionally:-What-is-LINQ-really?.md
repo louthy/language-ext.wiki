@@ -321,8 +321,9 @@ This library has the following monadic types:
 Type  | Description
 ------|-------------
 `Arr` | Immutable array 
-`Either` | Optional result (which can't be `null`) with error value
-`EitherUnsafe` | Optional result (which can be `null`) with error value
+`Either` | Either one value (Left) or another value (Right)
+`EitherUnsafe` | Either one value (Left) or another value (Right) (values can be null)
+`EitherAsync` | Either one value (Left) or another value (Right) (async)
 `HashSet` | Immutable hash-set
 `Lst` | Immutable list
 `Nullable` | Extension methods to make the BCL `Nullable` type work with LINQ
