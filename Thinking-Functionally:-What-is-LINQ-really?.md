@@ -81,7 +81,7 @@ And what about `else`?  Should we have done something there?  There is no compil
 
 ## So how does it work?
 
-Like all good design-patterns, monads capture common behaviours so you make fewer mistakes.  The problem most people have is that the rules that make monads what they are, are so abstract that it's hard to get a handle on them.  LINQ is a syntax for monads and it works like so:
+Like all good design-patterns, monads capture common behaviours so you make fewer mistakes.  The problem most people have is that the rules that make monads what they are - are so abstract that it's hard to get a handle on them.  LINQ is a syntax for monads and it works like so:
 
 ```c#
     from a in ma
@@ -99,7 +99,7 @@ As before this is saying "Get the value `a` out of monad `ma`, and then if we ha
     from b in mb
     select a + b;
 ```
-`select` in _monad land_ means put this value back into a new monad (in Haskell it's called `return`, more on that later).  So for `IEnumerable` it means create a new stream of values with the result, and for `Option` it means create a new option with the result it.
+`select` in _monad land_ means put this value back into a new monad (in Haskell it's called `return`, more on that later).  So for `IEnumerable` it means create a new stream of values with the result, and for `Option` it means create a new option with the result in.
 
 Let's look at how this is implemented:
 ```c#
