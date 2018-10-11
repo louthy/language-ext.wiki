@@ -218,7 +218,7 @@ What you may notice is that it's exactly the same as `SelectMany` apart from the
 
 Now `Option<A>`
 ```c#
-    public static Option<C> Bind<A, B>(
+    public static Option<B> Bind<A, B>(
         this Option<A> self, 
         Func<A, Option<B>> bind) =>
         self.Match(
