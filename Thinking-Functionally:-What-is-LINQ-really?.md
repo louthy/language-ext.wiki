@@ -182,7 +182,7 @@ Let's take a look at the implementation for `Option`:
             );
     }
 ```
-What's happening here is that when the `Option` is in `None` state nothing is happening.  If you look at `SeletcMany` then if `self` is `None` then `None` is returned; `bind` isn't invoked, and neither is `project`.  But if `self` is `Some(a)` then `bind` _is_ invoked.  
+What's happening here is that when the `Option` is in `None` state nothing is happening.  If you look at `SelectMany` then if `self` is `None` then `None` is returned; `bind` isn't invoked, and neither is `project`.  But if `self` is `Some(a)` then `bind` _is_ invoked.  
 
 If the return of `bind(a)` is `None` then `project` isn't run; but if it is `Some(b)` then `Some(project(a, b))` is run.  
 
