@@ -1,10 +1,10 @@
 ## Introduction
 
-One of the common refrain about writing code functionally is that it comes with a performance cost.  One of the major points tends to be related to memory usage.  In my previous life I wrote 3D graphics engines for the Playstation and Xbox (amongst other devices) and so I am no stranger to writing high-performance code and I have an instinctive *feel* for what is efficient or not.  
+One of the common refrains about writing code functionally is that it comes with a performance cost.  One of the major discussion points is around memory usage.  In my previous life I wrote 3D graphics engines for the Playstation and Xbox (amongst other devices) and so I am no stranger to writing high-performance code and I have an instinctive *feel* for what is efficient or not.  
 
-There is no doubt that there is some performance overhead to working in the functional paradigm, but I would argue that we're a long way from the days of having to hand-write interleaved assembly so that we can get the last bit of juice out of a processor.  
+There is no doubt that there is some performance overhead to working in the functional paradigm, but I would argue that we're a long way from the days of having to hand-write assembly, or custom memory managers, so that we can get the last bit of juice out of a processor.  
 
-This library is very much about trying to write code that can survive until tomorrow: more robust, easier to reason about, easier to maintain.  Writing code functionally is a crutch to help programmers develop larger and more complex applications.  And, because of that, there are trade-offs.
+This library is very much about trying to write code that can survive until tomorrow: *more robust, easier to reason about, easier to maintain*.  Writing code functionally is a crutch to help programmers develop larger and more complex applications.  And, because of that, there are trade-offs.
 
 One common tenet of writing code (in any paradigm) is that one should not prematurely optimise.  I strongly agree with that tenet.  I have found that over the years of using this library and writing functionally that it's been super rare that I have hit performance issues, but when I have, it's been relatively easy to lift out the offending code and package it up into some lower level imperative code.  Going the other way is much harder.
 
@@ -12,7 +12,7 @@ As more people start using this library with Unity (for writing games) you could
 
 But, before going on to that I'd like to address the memory usage issue.  Functional programming tends to create a lot of very short lived objects on the heap.  Examples of this would be lambdas.  When you use a lambda in a function you are incurring two allocations.  At the end of their usage (micro or milliseconds later) those objects are dereferenced and ready to be collected by the garbage collector.   
 
-> The .NET garbage collector is a generational garbage collector.  What follows is a slightly hand-wavey description of generational garbage collectors (I have personally written one in C before, so it's not *that* hand-wavey, but it leaves out some of the special case stuff in the .NET GC which deals with large objects and the like).
+> The .NET garbage collector is a generational garbage collector.  What follows is a slightly hand-wavy description of generational garbage collectors (I have personally written one in C before, so it's not *that* hand-wavy, but it leaves out some of the special case stuff in the .NET GC which deals with large objects and the like).
 
 When an object is allocated it's allocated in `Gen 0`.  Allocation is fast, in fact faster than any other type of memory management system (except perhaps free-lists, but even then they're going to be close in performance), because other memory management systems need to look for some appropriate space, whereas a garbage collector can just take the head pointer and add the size of the memory required to create a new head.  And so we should never worry about the cost of *allocating* lots of objects.  In fact because generational garbage collectors allocate memory by just moving up through the heap linearly, often the thing you've allocated is next to other things your code needs and can help with CPU cache usage.
 
