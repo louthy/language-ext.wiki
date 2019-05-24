@@ -59,21 +59,31 @@ If you have a root `A` and two child nodes to the left and right of `B` and `C` 
 
 ![AVL tree](https://raw.githubusercontent.com/louthy/language-ext/master/backers-images/tree2.jpg)
 
-This means that the total cost of insertion or removal is `n` allocations where `n` is the depth of the tree (it's a self balancing tree so it's a function of the number of items in the tree).
-
-And so there is some cost to transforming an immutable tree structure, but it's not true that an entirely new tree needs to be built for each operation. 
+This means that the total cost of insertion or removal is `n` allocations where `n` is the depth of the tree (it's a self balancing tree so it's a function of the number of items in the tree).  And so there is some cost to transforming an immutable tree structure, but it's not true that an entirely new tree needs to be built for each operation. 
 
 Iterating and reading of any of the immutable AVL backed structures will be as fast as doing so with the mutable versions in the BCL (`Dictionary`, `SortedDictionary`, `HashSet`, etc.)
 
-Note also that that all of these AVL backed types can be initialised with an `IEnumerable` of any flavour and the initial tree will be built (in the constructor) with mutable tree that becomes locked - and immutable - before you get the reference back from the constructor.  This allows for a very efficient instantiation of the relevant collection. 
+Note also that that all of these AVL backed types can be initialised with an `IEnumerable` of any flavour and the initial tree will be built (in the constructor) with mutable tree that becomes locked (immutable) before you get the reference back from the constructor.  This allows for a very efficient instantiation of the relevant collection. 
 
 ## `Lst<A>` and `Seq<A>`
 
 You should always use `Seq<A>` for the maximum performance.  The only time that doesn't make sense is if you need to transform a list by setting or inserting an element at an index which isn't `0` or the end of the collection.  Because `Lst<A>` uses an immutable AVL tree behind the scenes insertion can be done without incurring a big cost (see the previous section).  However, `Seq<A>` uses a contiguous array that can only be appended or prepended to.  This is great for cache efficiency when iterating over a large number of items (which is where AVL trees suffer).  
 
-Adding new items to a `Seq<A>` can cause the array to fill up and so when that happens it generates a new array double the size and copies the old seq to the new.  This obviously has a cost to it, but I'd say this is the accepted method of doing a list in .NET as this is the way that `List<T>` works in the BCL.  If you have two separate references to the same `Seq<A>` and append or prepend items to both references then the second append or prepend will clone the `Seq` (maintaining the immutable integrity of the collection).  After that cloning separate operations on either `Seq` will work in the same array doubling way as before.
+Adding new items to a `Seq<A>` can cause the array to fill up and so when that happens it generates a new array, double the size, and copies the old array to the new - leaving enough room to grow into.  This obviously has a cost to it, but I'd say this is the accepted method of doing a list in .NET as this is the way that `List<T>` works in the BCL.  If you have two separate references to the same `Seq<A>`:
+```c#
+   var x = Seq(1,2,3,4,5);
+   var y = x;
+```
+... and append or prepend items to both references:
+```c#
+   x = 0.Cons(x);
+   y = 1.Cons(y);
+``` 
+... then the second append or prepend will clone the `Seq` (maintaining the immutable integrity of the collection).  
 
-`Seq<A>` doesn't quite have the outright performance (for transformations) as `List<T>` because it has to do some pretty cunning stuff to work as an immutable structure, but the performance of iteration will be equivalent to `List<T>`.
+After that cloning, future operations on either `Seq` will have their own internal arrays, no sharing. This can be seen as branching of the structures.  
+
+> `Seq<A>` doesn't quite have the outright performance (for transformations) as `List<T>` because it has to do some pretty cunning stuff to work as an immutable structure, but the performance of iteration will be equivalent to `List<T>`.
 
 ## LINQ
 
