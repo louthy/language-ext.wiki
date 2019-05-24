@@ -105,4 +105,4 @@ For state that needs mutating, each thread could instead mutate its own version 
 
 Often I think the performance aspect of functional programming is overstated.  I left the games industry in 2005 and even back then the gameplay teams were using interpreted Lua to control game AI.  I think it'd be relatively uncontroversial to state that you could use the functional paradigm for the main gameplay and game control loops whilst perhaps having a more aggressive strategy for anything lower level.
 
-As always though: your mileage might vary and you should profile your code (and never prematurely optimise)
+As always though: your mileage might vary and [you should profile your code](https://github.com/dotnet/BenchmarkDotNet) (and never prematurely optimise)
