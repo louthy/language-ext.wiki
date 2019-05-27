@@ -96,7 +96,7 @@ Below is a table that shows the relative performance per-operation for each type
 | Add  |  11ns      |  30ns    |
 | Cons |  10320ns   |  20ns    |
 
-This is pretty amazing for an *immutable*, *thread-safe*, type that can support *appending* and *prepending* with very similar performance benefits to `List<T>` as well as supports *at-most-once lazy streaming*.  We're still looking at 33-50 million write operations per-second.  
+This is pretty amazing for an *immutable*, *thread-safe*, *lock-free*, type that can support *appending* and *prepending* with very similar performance benefits to `List<T>` as well as supports *at-most-once lazy streaming*.  We're still looking at 33-50 million write operations per-second.  
 
 > `Seq<A>` doesn't quite have the outright performance (for transformations) as `List<T>` because it has to do some pretty cunning stuff to work as an immutable structure, but the performance of iteration will be equivalent to `List<T>`.
 
