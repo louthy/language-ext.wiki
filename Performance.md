@@ -85,9 +85,9 @@ After that cloning, future operations on either `Seq` will have their own intern
 
 ## `Seq<A>` (lang-ext) compared to `List<T>` (BCL)
 
-In terms of outright performance `List<T>` from the .NET BCL (which isn't thread-safe) is about 3 times faster at `Add` (which is what it's optimised for) and over 500 times slower for `Cons`!  `List<T>` cons equivalent is `Insert(0, x)`.
+In terms of outright performance `List<T>` from the .NET BCL (which isn't thread-safe) is about 3 times faster at `Add` (which is what it's optimised for) and over 500 times slower for `Cons`.
 
-> Which it's not optimised for, so we won't hold it against it - although I suspect most people don't realise how poor the `Insert` performance is for `List<T>`
+> `List<T>` cons equivalent is `Insert(0, x)`.  Which it's not optimised for, so we won't hold it against it - although I suspect most people don't realise how poor the `Insert` performance is for `List<T>`
 
 Below is a table that shows the relative performance per-operation for each type.
 
