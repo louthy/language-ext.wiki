@@ -83,11 +83,11 @@ Adding new items to a `Seq<A>` can cause the array to fill up and so when that h
 
 After that cloning, future operations on either `Seq` will have their own internal arrays, no sharing. This can be seen as branching of the structures.  
 
-## `Seq<A>` (lang-ext) compared to `List<T>` (BCL)
+## `Seq<A>` compared to `List<T>`
 
-In terms of outright performance `List<T>` from the .NET BCL (which isn't thread-safe) is about 3 times faster at `Add` (which is what it's optimised for) and over 500 times slower for `Cons`.
+In terms of outright performance `List<T>` from the .NET BCL (which isn't thread-safe) is about twice at fast at adding items (if you use `Cons` for the `Seq<A>`, three times if you use `Add`).  `Cons` is super-slow with `List<T>` though, I assume it's not optimised for this, so we won't hold it against it, although I suspect most people don't realise how poor the `Insert` performance is for `List<T>`
 
-> `List<T>` cons equivalent is `Insert(0, x)`.  Which it's not optimised for, so we won't hold it against it - although I suspect most people don't realise how poor the `Insert` performance is for `List<T>`
+>  `List<T>` cons equivalent is `Insert(0, x)`.  
 
 Below is a table that shows the relative performance per-operation for each type.
 
@@ -97,8 +97,6 @@ Below is a table that shows the relative performance per-operation for each type
 | Cons |  10320 ns  |  20 ns   |
 
 This is pretty amazing for an *immutable*, *thread-safe*, *lock-free*, type that can support *appending* and *prepending* with very similar performance benefits to `List<T>` as well as supports *at-most-once lazy streaming*.  We're still looking at 33-50 million write operations per-second.  
-
-> `Seq<A>` doesn't quite have the outright performance (for transformations) as `List<T>` because it has to do some pretty cunning stuff to work as an immutable structure, but the performance of iteration will be equivalent to `List<T>`.
 
 ## LINQ
 
