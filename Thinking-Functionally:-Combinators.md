@@ -35,8 +35,8 @@ static Func<Func<A, B>, Func<A, C>> S<A, B, C>(Func<A, B, C> x) => (Func<A, B> y
     x(z, y(z));
 
 /// The infamous Y-combinator, or Sage bird
-static Func<A, B> Y<A, B, C>(Func<Func<A, B>, A, B> f) => (A x) =>
-    f(Y<A, B, C>(f), x);
+static Func<A, B> Y<A, B>(Func<Func<A, B>, A, B> f) => (A x) =>
+    f(Y<A, B>(f), x);
 ```
 The letter names are quite standard, so if you refer to "the K combinator", everyone will be familiar with that terminology.
 
