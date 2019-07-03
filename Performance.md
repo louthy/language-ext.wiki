@@ -102,21 +102,21 @@ Note also that that all of these AVL backed types can be initialised with an `IE
 
 ## Compressed Hash Array Map Trie (CHAMP)
 
-`HashMap<A>` and `HashSet<A>` are, by far, the most efficient _key_ based collection types.  Internally, they use the state-of-the-art [Compressed Hash Array Map Trie (CHAMP)](https://michael.steindorfer.name/publications/phd-thesis-efficient-immutable-collections.pdf) data structure.  It brings some significant performance gains over Microsoft's `System.Collections.Immutable.ImmutableDictionary<K, V>` which is the closest type to the lang-ext `HashMap`.
+`HashMap<K, V>` and `HashSet<A>` are, by far, the most efficient _key_ based collection types.  Internally, they use the state-of-the-art [Compressed Hash Array Map Trie (CHAMP)](https://michael.steindorfer.name/publications/phd-thesis-efficient-immutable-collections.pdf) data structure.  It brings some significant performance gains over Microsoft's `System.Collections.Immutable.ImmutableDictionary<K, V>` which is the closest type to the lang-ext `HashMap`.
 
 Type | 10,000 `Add` operations | 10,000 random access operations | Enumeration of a 10,000 item collection
 --|--|--|--
-`HashMap<A>`  | `200 ns / op` | `1 ns / op` | `1 ns / op`
+`HashMap<K, V>`  | `200 ns / op` | `1 ns / op` | `1 ns / op`
 `ImmutableDictionary<T>` | `700 ns / op` | `1 ns / op` |  `100 ns / op`
 
 Type | 100,000 `Add` operations | 100,000 random access operations | Enumeration of a 100,000 item collection
 --|--|--|--
-`HashMap<A>`  | `500 ns / op` | `80 ns / op` | `100 ns / op`
+`HashMap<K, V>`  | `500 ns / op` | `80 ns / op` | `100 ns / op`
 `ImmutableDictionary<T>` | `1160 ns / op` | `60 ns / op` |  `180 ns / op`
 
 Type | 1,000,000 `Add` operations | 1,000,000 random access operations | Enumeration of a 1,000,000 item collection
 --|--|--|--
-`HashMap<A>`  | `651 ns / op` | `72 ns / op` | `63 ns / op`
+`HashMap<K, V>`  | `651 ns / op` | `72 ns / op` | `63 ns / op`
 `ImmutableDictionary<T>` | `1402 ns / op` | `93 ns / op` |  `204 ns / op`
 
 The closest type in the BCL is `Dictionary<T>` - which still outperforms the `HashMap` type, but I think you can see we're looking at high performance types here.  It is especially the case when the collection sizes are below the 65,536 range.  They're fast at all sizes, but has outstanding performance for what is the most common use-cases.  Even for the heavier and most difficult use case (millions of add operations), we're still seeing 1.5 million operations per second.
