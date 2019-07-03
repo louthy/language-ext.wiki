@@ -147,12 +147,14 @@ In terms of outright performance `List<T>` from the .NET BCL (which isn't thread
 
 Below is a table that shows the relative performance per-operation for each type.
 
-| Op                          | `List<T>`   | `Seq<A>`   |
-|-----------------------------|-------------|------------|
-| `Add`                       |  `11 ns`    |  `29.5 ns` |
-| `Cons` &#124; `Insert(0,x)` |  `10320 ns` |  `20 ns`   |
+| Type    | `Add`          | `Cons` &#124; `Insert(0,x)` | `Enumeration`  |
+|---------|----------------|-----------------------------|----------------| 
+| Seq<A>  | `29.5 ns / op` | `20 ns / op`                | `10.0 ns / op` |
+| List<T> | `11 ns / op`   | `10320 ns / op`             | `16.1 ns / op` |
 
-This is pretty amazing for an *immutable*, *thread-safe*, *lock-free*, type that can support *appending* and *prepending* with very similar performance benefits to `List<T>` as well as supports *at-most-once lazy streaming*.  We're still looking at 33-50 million write operations per-second.  
+This is pretty amazing for an *immutable*, *thread-safe*, *lock-free*, type that can support *appending* and *prepending* with very similar performance benefits to `List<T>` as well as supports *at-most-once lazy streaming*.  We're still looking at 33-50 million write operations per-second and enumeration that's faster than the mutable counterpart.
+
+One thing to note is that `Seq<A>` also supports laziness.  If you're enumerating a lazy sequence then you're looking at `54 ns / op`, or about 18.5 million operations per-second.  Once the lazy stream has been enumerated once then it is cached and will have the same performance as the table above.
 
 ## LINQ
 
