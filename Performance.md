@@ -119,7 +119,7 @@ Type | 1,000,000 `Add` operations | 1,000,000 random access operations | Enumera
 HashMap  | `651 ns / op` | `72 ns / op` | `63 ns / op`
 ImmutableDictionary | `1402 ns / op` | `93 ns / op` |  `204 ns / op`
 
-The closest type in the BCL is `Dictionary<T>` - which still outperforms the `HashMap` type, but I think you can see we're looking at a high performance type - especially so when the sizes are below the 65,536 range.  It's fast at all sizes, but has outstanding performance for what is the most common use-cases.  Even for the heavier and most difficult use case (lots of add operations), we're still seeing 1.5 million operations for second.
+The closest type in the BCL is `Dictionary<T>` - which still outperforms the `HashMap` type, but I think you can see we're looking at a high performance type - especially so when the sizes are below the 65,536 range.  It's fast at all sizes, but has outstanding performance for what is the most common use-cases.  Even for the heavier and most difficult use case (lots of add operations), we're still seeing 1.5 million operations per second.
 
 ## `Lst<A>` and `Seq<A>`
 
