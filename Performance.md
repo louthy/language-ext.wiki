@@ -24,7 +24,7 @@ And so we should be less concerned about the churn of objects in functional prog
 
 ## Optional types
 
-The core optional types like `Option<A>`, `Either<A>`, etc. are all `struct` types.  This means for most local operations they'll be passed around on the stack - which means they're not making into the generational garbage collector and can be released by the CLR just popping them off the stack.  Value-types are often misunderstood to always be on the stack, but that's not the case, they can end up on the heap - but that's an aside, you can _pretty much_ assume that if they're being used as local variables, being passed as arguments, or being returned from a method call then they're on the stack.  
+The core optional types like `Option<A>`, `Either<L, R>`, etc. are all `struct` types.  This means for most local operations they'll be passed around on the stack - which means they're not making into the generational garbage collector and can be released by the CLR just popping them off the stack.  Value-types are often misunderstood to always be on the stack, but that's not the case, they can end up on the heap - but that's an aside, you can _pretty much_ assume that if they're being used as local variables, being passed as arguments, or being returned from a method call then they're on the stack.  
 
 As much as possible I have tried to make the internals of these types both memory and CPU efficient.  However, they rely on lambdas for matching.  You can avoid that by casting, which is risky, but if you need the max performance this will work:
 ```c#
