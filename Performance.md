@@ -24,7 +24,7 @@ And so we should be less concerned about the churn of objects in functional prog
 
 ## Optional types
 
-The core optional types like `Option<A>`, `Either<A>`, etc. are all `struct` types.  This means for most local operations they'll be passed around on the stack - which means they're not making into the generational garbage collector and can be released by the CLR just popping them off the stack.  Value-types are often misunderstood to always be on the stack, but that's not the case, they can end up on the heap if they're held as member variables (for example) - but that's an aside.  
+The core optional types like `Option<A>`, `Either<A>`, etc. are all `struct` types.  This means for most local operations they'll be passed around on the stack - which means they're not making into the generational garbage collector and can be released by the CLR just popping them off the stack.  Value-types are often misunderstood to always be on the stack, but that's not the case, they can end up on the heap - but that's an aside, you can _pretty much_ assume that if they're being used as local variables, being passed as arguments, or being returned from a method call then they're on the stack.  
 
 As much as possible I have tried to make the internals of these types both memory and CPU efficient.  However, they rely on lambdas for matching.  You can avoid that by casting, which is risky, but if you need the max performance this will work:
 ```c#
@@ -35,11 +35,48 @@ As much as possible I have tried to make the internals of these types both memor
         var x = (int)opt;
     }
 ```
-If you use that style a lot then you may as well not use `Option` or `Either` at all, because its the opposite of the declarative style of functional programming and it's massively error prone (just like nullable references).  
+If you use that style a lot then you may as well not use `Option` or `Either` at all, because it's the opposite of the declarative style of functional programming and it's massively error prone (just like nullable references).  
 
 ## Optional delegate types
 
-The optional `delegate` types are most the `Try*` types.  These are defined as delegates which cause allocations all over the place.  They're mostly short-lived for complex computations (like LINQ) but the initial `Try*` delegates that you create are headed straight to the heap and will hang around as long as you hold on to them. 
+The optional `delegate` types are mostly the `Try*` types.  These are defined as delegates that cause allocations all over the place.  They're mostly short-lived for complex computations (like LINQ) but the initial `Try*` delegates that you create are headed straight to the heap and will hang around as long as you hold on to them. One useful feature however is that they memoise their operations, so when you run them once they cache the result and then won't run again.  Because `Try` operations are usually wrapping risky IO code or whatever, you could see performance improvements from the built-in caching.  
+
+Just remember that you need to keep hold of the `Try` (as a reference) for it to memo the value.  
+
+For example:
+```c#
+    Try<Seq<string>> ReadAllLines(string path) => () =>
+        File.ReadAllLines(path).ToSeq();
+
+    var lines = ReadAllLines("c:/text.txt");
+
+    var count = lines.Map(ls => ls.Count);   // This invokes the ReadAllLines Try once
+    var first = lines.Map(ls => ls.Head);    // This uses the cached value
+```
+To ignore the memoisation, then you'd generate the `ReadAllLines` `Try` twice:
+```c#
+    var count = ReadAllLines("c:/text.txt").Map(ls => ls.Count);
+    var first = ReadAllLines("c:/text.txt").Map(ls => ls.Head);
+```
+Another interesting aspect of this is that lazy values that are never used don't do any work.  Haskell has made a big deal about this over the years, and to an extent it's oversold to justify lazy-everything in Haskell.  
+
+To give a simple view on what I mean you could imagine something like a downloader process, that has a `Lst` of URLs to download from.  
+```c#
+   Try<string> Download(string url) => 
+      ...;
+
+   Try<Lst<string>> DownloadMany(Lst<string> urls)
+      urls.Map(Download).Sequence();
+```
+`Lst` isn't lazy and so calling `Map` on the `Lst<string>` will first project `Lst<string>` to a `Lst<Try<string>>`.  But nothing is yet being downloaded.  Then calling `Sequence` will flip `Lst<Try<string>>` to `Try<Lst<string>>`, which will kick of the downloading one-by-one.  If any of the downloads fail then the rest are not downloaded. 
+
+It may not translate into an obvious solution, it is just a trivial example, but it shows how you can leverage the laziness to write very declarative code without incurring the additional processing costs that might come from a more naive solution.
+
+Another trick to avoid the additional cost of using the `delegate` based types is to convert away from them quickly.  `Try`, as mentioned above, is usually there to wrap up calls to things that could throw exceptions, which is often IO or calls to BCL functions that don't consider returning error values a good approach.  If you're spending most of your time writing nice purely functional code, then you could wrap the risky bits in IO and then just call:
+```c#
+   var opt = tryValue.ToOption();
+```
+Or, `ToEither()`, `ToValidation()`, etc. This then captures the exceptional code, but then switches back to the `struct` types for everything else.
 
 ## Immutable AVL trees
 
@@ -48,8 +85,6 @@ Quite a few of the collection types in language-ext use a [self-balancing AVL tr
 * `Set<A>`
 * `Map<A, B>`
 * `Lst<A>`
-* `HashSet<A>` (this is a `Map<int, Lst<A>>`)
-* `HashMap<A, B>` (this is a `Map<int, Lst<(A, B)>>`)
 
 Immutable AVL trees work by only updating the nodes in the tree that are directly affected by an insertion or deletion.  
 
@@ -64,6 +99,27 @@ This means that the total cost of insertion or removal is `n` allocations where 
 Iterating and reading of any of the immutable AVL backed structures will be as fast as doing so with the mutable versions in the BCL (`Dictionary`, `SortedDictionary`, `HashSet`, etc.)
 
 Note also that that all of these AVL backed types can be initialised with an `IEnumerable` of any flavour and the initial tree will be built (in the constructor) with mutable tree that becomes locked (immutable) before you get the reference back from the constructor.  This allows for a very efficient instantiation of the relevant collection. 
+
+## `HashMap<A> and `HashSet<A>`
+
+These are by far the most efficient key/value and key based collection types.  Internally, they use the state-of-the-art [Compressed Hash Array Map Trie (CHAMP)](https://michael.steindorfer.name/publications/phd-thesis-efficient-immutable-collections.pdf) data structure.  It brings some significant performance gains over Microsoft's `System.Collections.Immutable.ImmutableDictionary<K, V>` which is the closest type to the lang-ext `HashMap`.
+
+Type | 10,000 `Add` operations | 10,000 random access operations | Enumeration of a 10,000 item collection
+--|--|--|--
+HashMap (new) | `200 ns / op` | `1 ns / op` | `1 ns / op`
+ImmutableDictionary | `700 ns / op` | `1 ns / op` |  `100 ns / op`
+
+Type | 100,000 `Add` operations | 100,000 random access operations | Enumeration of a 100,000 item collection
+--|--|--|--
+HashMap (new) | `500 ns / op` | `80 ns / op` | `100 ns / op`
+ImmutableDictionary | `1160 ns / op` | `60 ns / op` |  `180 ns / op`
+
+Type | 1,000,000 `Add` operations | 1,000,000 random access operations | Enumeration of a 1,000,000 item collection
+--|--|--|--
+HashMap (new) | `651 ns / op` | `72 ns / op` | `63 ns / op`
+ImmutableDictionary | `1402 ns / op` | `93 ns / op` |  `204 ns / op`
+
+The closest type in the BCL is `Dictionary<T>` - which still outperforms the `HashMap` type, but I think you can see we're looking at a high performance type - especially so when the sizes are below the 65,536 range.  It's fast at all sizes, but has outstanding performance for what is the most common use-cases.
 
 ## `Lst<A>` and `Seq<A>`
 
