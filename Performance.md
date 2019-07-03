@@ -106,18 +106,18 @@ These are by far the most efficient key/value and key based collection types.  I
 
 Type | 10,000 `Add` operations | 10,000 random access operations | Enumeration of a 10,000 item collection
 --|--|--|--
-HashMap  | `200 ns / op` | `1 ns / op` | `1 ns / op`
-ImmutableDictionary | `700 ns / op` | `1 ns / op` |  `100 ns / op`
+`HashMap<A>`  | `200 ns / op` | `1 ns / op` | `1 ns / op`
+`ImmutableDictionary<T>` | `700 ns / op` | `1 ns / op` |  `100 ns / op`
 
 Type | 100,000 `Add` operations | 100,000 random access operations | Enumeration of a 100,000 item collection
 --|--|--|--
-HashMap  | `500 ns / op` | `80 ns / op` | `100 ns / op`
-ImmutableDictionary | `1160 ns / op` | `60 ns / op` |  `180 ns / op`
+`HashMap<A>`  | `500 ns / op` | `80 ns / op` | `100 ns / op`
+`ImmutableDictionary<T>` | `1160 ns / op` | `60 ns / op` |  `180 ns / op`
 
 Type | 1,000,000 `Add` operations | 1,000,000 random access operations | Enumeration of a 1,000,000 item collection
 --|--|--|--
-HashMap  | `651 ns / op` | `72 ns / op` | `63 ns / op`
-ImmutableDictionary | `1402 ns / op` | `93 ns / op` |  `204 ns / op`
+`HashMap<A>`  | `651 ns / op` | `72 ns / op` | `63 ns / op`
+`ImmutableDictionary<T>` | `1402 ns / op` | `93 ns / op` |  `204 ns / op`
 
 The closest type in the BCL is `Dictionary<T>` - which still outperforms the `HashMap` type, but I think you can see we're looking at a high performance type - especially so when the sizes are below the 65,536 range.  It's fast at all sizes, but has outstanding performance for what is the most common use-cases.  Even for the heavier and most difficult use case (lots of add operations), we're still seeing 1.5 million operations per second.
 
@@ -139,18 +139,18 @@ Adding new items to a `Seq<A>` can cause the array to fill up and so when that h
 
 After that cloning, future operations on either `Seq` will have their own internal arrays, no sharing. This can be seen as branching of the structures.  
 
-## `Seq<A>` compared to `List<T>`
+## `Seq<A>` compared to `System.Collections.Generic.List<T>`
 
 In terms of outright performance `List<T>` from the .NET BCL (which isn't thread-safe) is about twice at fast at adding items (if you use `Cons` for the `Seq<A>`, three times if you use `Add`).  `Cons` is super-slow with `List<T>` though, I assume it's not optimised for this, so we won't hold it against it, although I suspect most people don't realise how poor the `Insert` performance is for `List<T>`
 
->  `List<T>` cons equivalent is `Insert(0, x)`.  
+>  `System.Collections.Generic.List<T>` cons equivalent is `Insert(0, x)`.  
 
 Below is a table that shows the relative performance per-operation for each type.
 
 | Type    | `Add`          | `Cons` &#124; `Insert(0,x)` | `Enumeration`  |
 |---------|----------------|-----------------------------|----------------| 
-| Seq<A>  | `29.5 ns / op` | `20 ns / op`                | `10.0 ns / op` |
-| List<T> | `11 ns / op`   | `10320 ns / op`             | `16.1 ns / op` |
+| `Seq<A>`  | `29.5 ns / op` | `20 ns / op`                | `10.0 ns / op` |
+| `List<T>` | `11 ns / op`   | `10320 ns / op`             | `16.1 ns / op` |
 
 This is pretty amazing for an *immutable*, *thread-safe*, *lock-free*, type that can support *appending* and *prepending* with very similar performance benefits to `List<T>` as well as supports *at-most-once lazy streaming*.  We're still looking at 33-50 million write operations per-second and enumeration that's faster than the mutable counterpart.
 
