@@ -74,7 +74,7 @@ It may not translate into an obvious solution, it is just a trivial example, but
 
 Another trick to avoid the additional cost of using the `delegate` based types is to convert away from them quickly.  `Try`, as mentioned above, is usually there to wrap up calls to things that could throw exceptions, which is often IO or calls to BCL functions that don't consider returning error values a good approach.  If you're spending most of your time writing nice purely functional code, then you could wrap the risky bits in IO and then just call:
 ```c#
-   var opt = tryValue.ToOption();
+   var opt = ReadAllLines("c:/text.txt").ToOption();
 ```
 Or, `ToEither()`, `ToValidation()`, etc. This then captures the exceptional code, but then switches back to the `struct` types for everything else.
 
