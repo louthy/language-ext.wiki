@@ -19,7 +19,11 @@ Debug.Assert(atom == Set("A", "B", "C", "D", "E", "F"));
 ```
 This was slightly tricky for `Atom<A>` and `Atom<M, A>` that work with `A : struct`, because `Interlocked.CompareExchange()` will only work with reference types.  And so those types wrap `A` up into a `Box`-type.  
 
-Usually boxing values comes with an allocation cost, but there is now an updated pooling system which removes the potential for thrashing of the heap when setting items.
+> Usually boxing values comes with an allocation cost, but there is now an updated pooling system which removes the potential for thrashing of the heap when setting items.
+
+### Atomic update
+
+One thing that must be noted is that if another thread mutates the atom whilst you're running `Swap` then your update will rollback.  `Swap` will then re-run the provided lambda function with the newly updated value (from the other thread) so that it can get a valid updated value to apply.  This means that you must be careful to not have side-effects in the `Swap` function, or at the very least it needs to be reliably repeatable. 
 
 ### Validation
 
