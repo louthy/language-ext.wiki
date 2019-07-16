@@ -150,4 +150,4 @@ It is also possible to set the `Value` property with `yourRef.Value = ...`, but 
 
 I hope the `Atom` and `Ref` types finds some use, I know I've bumped up against this issue many times in the past and have either ended up manually building synchronisation primitives or fallen back to using the ugly `ConcurrentDictionary` or similar.  
 
-[Concurreny source code](https://github.com/louthy/language-ext/tree/master/LanguageExt.Core/Concurrency)
+[Concurrency source code](https://github.com/louthy/language-ext/tree/master/LanguageExt.Core/Concurrency)
