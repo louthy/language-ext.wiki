@@ -129,7 +129,7 @@ Sometimes you're not looking to modify a value, but you want a consistent snapsh
 And so we can very quickly get a snapshot of a number of `Ref` values.  If we have a couple of `Ref<Account>` values:
 ```c#
 Ref<Account> accountA = Account.New(100);
-Ref<Account>  accountB = Account.New(400);
+Ref<Account> accountB = Account.New(400);
 
 var (balanceA, balanceB) = dosync(() => (accountA.Value, accountB.Value));
 ```
