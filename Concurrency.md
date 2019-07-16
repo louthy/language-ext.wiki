@@ -118,6 +118,8 @@ There are two isolation modes, the default being `Isolation.Snapshot`
    - These two will never have a write conflict, but the reads conflict with the writes
 * `Isolation.Serialisable` - This is the strictest isolation mode and solves the problem mentioned above.  However, you should only use this if you have the problem above, as it's more likely to encounter conflicts and have to re-run the transaction.
 
+> [This is a very good video](https://www.youtube.com/watch?v=sxabCqWsFHg) on Multi-Version Concurrency Control and the two isolation modes listed above
+
 ### Multiple atomic reads
 
 Sometimes you're not looking to modify a value, but you want a consistent snapshot of multiple items.  One thing to note is:
