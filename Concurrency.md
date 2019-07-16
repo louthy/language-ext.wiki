@@ -209,7 +209,7 @@ The key function is `commute` (or `Commute` if you're calling the method from a 
 * Must be run from within a `sync` transaction
 * We provide it with a function to run against the `Ref`, also provided
 * The result will go into the transaction's state
-* When the transaction is committed, then `Func` __is run again with the live `Ref` value, not the `Ref` value from the transaction snapshot/state__.  
+* When the transaction is committed: __the `Func` is run again with the live `Ref` value, not the `Ref` value from the transaction snapshot/state__.  
 
 The thing to note about `commute` is that when the function is called it sets the in-transaction value of the `Ref`, but the actual change is applied at commit time, by running the function passed to `commute` again with the latest `Ref` value. This means that the value you calculate in your transaction might not be the value that is finally committed to the `Ref`. This needs careful thought. You need to be sure that your processing doesn’t rely on seeing the latest value of the `Ref`.
 
