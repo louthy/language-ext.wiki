@@ -114,7 +114,7 @@ from.Value = from.Value.SetBalance(from.Value.Balance - amount);
 ```
 We can also use the `Swap` method on `Ref`:
 ```c#
-from.Wwap(a => a.SetBalance(a.Balance - amount));
+from.Swap(a => a.SetBalance(a.Balance - amount));
 ```
 
 The key here is the `sync` function.  That wraps the transactional operation.  When it starts it will take a snapshot of the _`Ref` world_.  Then all operations are performed in isolation.  On completion of the lambda the transaction system will commit the changes.  However, if another transaction has run and modified the same values in the meantime then the whole process starts again and the lambda is re-run with the new state of the _`Ref` world_.
