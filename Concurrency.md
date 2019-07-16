@@ -146,6 +146,8 @@ This will always give you a consistent read.  You can read from the `Value` prop
 
 It is also possible to set the `Value` property with `yourRef.Value = ...`, but it must be done within a `dosync` otherwise an exception will be thrown.
 
+> BIG BIG NOTE: The types that `Ref` wraps should be immutable.  Mutable objects can be modified outside of the STM system, breaking this whole concept.  If you do this, you're on your own!
+
 ### Conclusion
 
 I hope the `Atom` and `Ref` types finds some use, I know I've bumped up against this issue many times in the past and have either ended up manually building synchronisation primitives or fallen back to using the ugly `ConcurrentDictionary` or similar.  
