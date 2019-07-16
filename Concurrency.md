@@ -59,7 +59,7 @@ Debug.Assert(atom == Set(1, 2, 3, 4, 5));
 
 The wrapped value can be accessed by calling `atom.Value` or using the `implicit operator` conversion to `A`.
 
-# Atomic updates of multiple values
+# `Ref` - Atomic updates of multiple values
 
 `Atom` is all well and good until you need to update multiple values atomically.  This is an entirely different class of problem and can't rely on the built-in `Interlocked` atomic operations.  And so language-ext provides another type called `Ref<A>`.  `Ref` wraps a value of type `A` just like `Atom<A>`.  But a `Ref` can only be updated within a transaction.  
 
@@ -95,7 +95,7 @@ Now we can write a `static class` to do our balance transfer:
 public static class Transfer
 {
     public static Unit Do(Ref<Account> from, Ref<Account> to, int amount) =>
-        dosync(() =>
+        sync(() =>
         {
             from.Swap(a => a.SetBalance(a.Balance - amount));
             to.Swap(a => a.SetBalance(a.Balance + amount));
@@ -111,9 +111,9 @@ We can also use the `swap` prelude function:
 swap(from, a => a.SetBalance(a.Balance - amount));
 ```
 
-The key here is the `dosync` function.  That wraps the transactional operation.  When it starts it will take a snapshot of the _`Ref` world_.  Then all operations are performed in isolation.  On completion of the lambda the transaction system will commit the changes.  However, if another transaction has run and modified the same values in the meantime then the whole process starts again and the lambda is re-run with the new state of the _`Ref` world_.
+The key here is the `sync` function.  That wraps the transactional operation.  When it starts it will take a snapshot of the _`Ref` world_.  Then all operations are performed in isolation.  On completion of the lambda the transaction system will commit the changes.  However, if another transaction has run and modified the same values in the meantime then the whole process starts again and the lambda is re-run with the new state of the _`Ref` world_.
 
-`dosync` covers the `ACI` of `ACID`:
+`sync` covers the `ACI` of `ACID`:
 
 * Atomic - means that every change to Refs made within a transaction occurs or none do
 * Consistent - means that each new value can be checked with a validator function before allowing the transaction to commit
@@ -140,13 +140,79 @@ And so we can very quickly get a snapshot of a number of `Ref` values.  If we ha
 Ref<Account> accountA = Account.New(100);
 Ref<Account> accountB = Account.New(400);
 
-var (balanceA, balanceB) = dosync(() => (accountA.Value, accountB.Value));
+var (balanceA, balanceB) = sync(() => (accountA.Value, accountB.Value));
 ```
-This will always give you a consistent read.  You can read from the `Value` property outside of a `dosync`, it will just return the latest version.  But reading the `Value` properties from multiple `Ref` values outside of a `dosync` could lead to an inconsistent view.  
+This will always give you a consistent read.  You can read from the `Value` property outside of a `sync`, it will just return the latest version.  But reading the `Value` properties from multiple `Ref` values outside of a `sync` could lead to an inconsistent view.  
 
-It is also possible to set the `Value` property with `yourRef.Value = ...`, but it must be done within a `dosync` otherwise an exception will be thrown.
+It is also possible to set the `Value` property with `yourRef.Value = ...`, but it must be done within a `sync` otherwise an exception will be thrown.
 
 > BIG BIG NOTE: The types that `Ref` wraps should be immutable.  Mutable objects can be modified outside of the STM system, breaking this whole concept.  If you do this, you're on your own!
+
+# `commute`- Relaxing consistency and side-effects
+
+There are some concurrency use cases where you can afford to be a bit more relaxed to gain some performance. For example, imagine you were keeping a transaction log through the day. You might be relaxed about the order of transactions in the log if you knew that the final balance was always correct. Basically if you receive two deposits of £100 and £50 you won’t mind too much if they are logged as £100 then £50 or £50 then £100 because addition is _commutative_.
+
+Let's add a `Deposit` method to our `Account` type:
+```c#
+public class Account
+{
+    public readonly int Balance;
+
+    Account(int balance) =>
+        Balance = balance;
+
+    public Account SetBalance(int value) =>
+        new Account(value);
+
+    public Account Deposit(int value) =>
+        new Account(Balance + value);
+
+    public static Ref<Account> New(int balance) =>
+        Ref(new Account(balance), Account.Validate);
+
+    public static bool Validate(Account a) =>
+        a.Balance >= 0;
+
+    public override string ToString() =>
+        Balance.ToString();
+}
+```
+Now, we can write a simple function to deposit:
+```c#
+static void LogDeposit(Ref<Account> account, int amount) =>
+    sync(() => commute(account, a => a.Deposit(amount)));
+```
+Then a little test to prove our assumptions:
+```c#
+var bank = Account.New(0);
+
+LogDeposit(bank, 100);
+LogDeposit(bank, 50);
+
+Assert.True(bank.Value.Balance == 150);
+
+var bank2 = Account.New(0);
+
+LogDeposit(bank2, 50);
+LogDeposit(bank2, 100);
+
+Assert.True(bank2.Value.Balance == 150);
+```
+The key function is `commute` (or `Commute` if you're calling the method from a `Ref<A>`).  It has the following properties:
+
+* Must be run from within a `sync` transaction
+* We provide it with a `Func` to run with the value wrapped up in the `Ref` we also provided to it
+* The result will go into the transaction's state
+* When the transaction is committed, then `Func` ***is run again with the live `Ref` value, not the `Ref` value from the transaction snapshot/state.  
+
+The thing to note about `commute` is that when the function is called it sets the in-transaction value of the `Ref`, but the actual change is applied at commit time, by running the function passed to `commute` again with the latest `Ref` value. This means that the value you calculate in your transaction might not be the value that is finally committed to the `Ref`. This needs careful thought. You need to be sure that your processing doesn’t rely on seeing the latest value of the `Ref`.
+
+Although the operation is atomic, it clearly has a weaker consistency story than `swap`.  We need to make sure of the following for this to work out for us:
+
+* The bound `Ref` value is immutable
+* The operation performed on the `Ref` is commutative
+
+If this isn't the case, then you essentially have a _last writer wins_ situation and you're on your own.
 
 ### Conclusion
 
