@@ -102,6 +102,15 @@ public static class Transfer
         });
 }
 ```
+NOTE: `Swap` here is a convenience function for updating the value in the `Ref`.  We could do it manually by setting the `Value` property, but it's not quite as pretty:
+```c#
+from.Value = from.Value.SetBalance(from.Value.Balance - amount);
+```
+We can also use the `swap` prelude function:
+```c#
+swap(from, a => a.SetBalance(a.Balance - amount));
+```
+
 The key here is the `dosync` function.  That wraps the transactional operation.  When it starts it will take a snapshot of the _`Ref` world_.  Then all operations are performed in isolation.  On completion of the lambda the transaction system will commit the changes.  However, if another transaction has run and modified the same values in the meantime then the whole process starts again and the lambda is re-run with the new state of the _`Ref` world_.
 
 `dosync` covers the `ACI` of `ACID`:
