@@ -63,6 +63,8 @@ The wrapped value can be accessed by calling `atom.Value` or using the `implicit
 
 `Atom` is all well and good until you need to update multiple values atomically.  This is an entirely different class of problem and can't rely on the built-in `Interlocked` atomic operations.  And so language-ext provides another type called `Ref<A>`.  `Ref` wraps a value of type `A` just like `Atom<A>`.  But a `Ref` can only be updated within a transaction.  
 
+> Internally language-ext uses a [Software Transactional Memory (STM)](https://en.wikipedia.org/wiki/Software_transactional_memory) with [Multi-Version Concurrency Control (MVCC)](https://en.wikipedia.org/wiki/Multiversion_concurrency_control)
+
 Let's start with the classic example of a bank-account where we need to atomically debit one account and credit another.  Either both operations should succeed or none.
 
 First the definition of the `Account`:
