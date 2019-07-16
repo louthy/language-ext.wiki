@@ -12,11 +12,17 @@ These types both wrap a value of `A` and provides several variants of the method
 ```c#
 var atom = Atom(Set("A", "B", "C"));
 
+swap(atom, old => old.Add("D"));
+swap(atom, old => old.Add("E"));
+swap(atom, old => old.Add("F"));
+
+Debug.Assert(atom == Set("A", "B", "C", "D", "E", "F"));
+```
+NOTE: The above can also be written:
+```c#
 atom.Swap(old => old.Add("D"));
 atom.Swap(old => old.Add("E"));
 atom.Swap(old => old.Add("F"));
-
-Debug.Assert(atom == Set("A", "B", "C", "D", "E", "F"));
 ```
 
 ### Atomic update
