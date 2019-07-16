@@ -71,7 +71,7 @@ First the definition of the `Account`:
 ```c#
 public class Account
 {
-    public int Balance;
+    public readonly int Balance;
 
     Account(int balance) =>
         Balance = balance;
