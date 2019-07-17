@@ -207,7 +207,7 @@ Assert.True(bank2.Value.Balance == 150);
 The key function is `commute` (or `Commute` if you're calling the method from a `Ref<A>`).  It has the following properties:
 
 * Must be run from within a `sync` transaction
-* We provide it with a function to run against the `Ref`, also provided
+* We provide it with a function to run against the `Ref`
 * The result will go into the transaction's state
 * When the transaction is committed: __the `Func` is run again with the live `Ref` value, not the `Ref` value from the transaction snapshot/state__.  
 
