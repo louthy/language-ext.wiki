@@ -32,11 +32,14 @@ Regardless, let's imagine what _could_ happen if C# did support those features:
 ```c#
     public class MOption<A> : Monad<Option<A>>
     {
-        public Option<B> Bind<B>(Func<A, Option<B>> f) => ...;
+        public Option<B> Bind<B>(Func<A, Option<B>> f) =>
+            this.Match(Some: f, None: None);
 
-        public static Option<A> Return(A value) => ...;
+        public static Option<A> Return(A value) =>
+            Some(value);
 
-        public static Option<A> Fail(string error) => ... ;
+        public static Option<A> Fail(string _) =>
+            None;
     }
 ``` 
 Without filling in the implementation, you could see how the `M` becomes `Option`, the `A` stays parametric.  And so this would create an _implementation_ of `Monad` for `Option`.  
@@ -46,11 +49,27 @@ You could do one for `Seq<A>`:
 ```c#
     public class MSeq<A> : Monad<Seq<A>>
     {
-        public Seq<B> Bind<B>(Func<A, Seq<B>> f) => ...;
+        public Seq<B> Bind<B>(Func<A, Seq<B>> f)
+        {
+            return Seq(Yield());
 
-        public static Seq<A> Return(A value) => ...;
+            IEnumerable<B> Yield()
+            {
+                foreach(var a in this)
+                {
+                    foreach(var b in f(a))
+                    {
+                        yield return b;
+                    }
+                }
+            }
+        }
 
-        public static Seq<A> Fail(string error) => ... ;
+        public static Seq<A> Return(A value) =>
+            Seq1(value);
+
+        public static Seq<A> Fail(string error) =>
+            Empty;
     }
 ``` 
 And so by doing this for any type you retrospectively give types like `Option` and `Seq` (which are just data-types) additional traits.  In this case the trait of being a monad.  This is known as _ad-hoc polymorphism_ (because you're defining aspects of the type _after-the-fact_), and works differently to inheritance and parametric polymorphism.  By filling in the contract of a type-class the data-type gains _features_.
