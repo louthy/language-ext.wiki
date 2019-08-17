@@ -17,7 +17,7 @@ If you've never spent any time with Haskell, then this might not make a lot of s
 ```c#
     public interface Monad<M<A>>
     {
-        M<B> Bind<B>(Func<A, M<B>> f);
+        static M<B> Bind<B>(M<A> ma, Func<A, M<B>> f);
         
         static M<A> Return(A value);
 
@@ -32,8 +32,8 @@ Regardless, let's imagine what _could_ happen if C# did support those features:
 ```c#
     public class MOption<A> : Monad<Option<A>>
     {
-        public Option<B> Bind<B>(Func<A, Option<B>> f) =>
-            this.Match(Some: f, None: None);
+        public static Option<B> Bind<B>(Option<A> ma, Func<A, Option<B>> f) =>
+            ma.Match(Some: f, None: None);
 
         public static Option<A> Return(A value) =>
             Some(value);
@@ -49,13 +49,13 @@ You could do one for `Seq<A>`:
 ```c#
     public class MSeq<A> : Monad<Seq<A>>
     {
-        public Seq<B> Bind<B>(Func<A, Seq<B>> f)
+        public static Seq<B> Bind<B>(Seq<A> ma, Func<A, Seq<B>> f)
         {
             return Seq(Yield());
 
             IEnumerable<B> Yield()
             {
-                foreach(var a in this)
+                foreach(var a in ma)
                 {
                     foreach(var b in f(a))
                     {
@@ -77,9 +77,9 @@ And so by doing this for any type you retrospectively give types like `Option` a
 Continuing with our imaginary version of C#, we could then write a function:
 ```c#
    M<int> Add<M>(M<int> ma, M<int> mb) where M<int> : Monad<M<int>> =>
-       ma.Bind(a => 
-           mb.Bind(b => 
-               M<int>.Return(a + b)));
+       M<int>.Bind(ma, a => 
+       M<int>.Bind(mb, b => 
+       M<int>.Return(a + b)));
 ```
 This is a polymorphic function that would work with **any** monad and add the bound values together before putting the result back into a new version of that monad.  And so, with higher-kinded types it's possible to get _super generic_ and write functionality once that would work over `Option`, `Either`, `Try`, `Task`, `Seq`, etc.
 
