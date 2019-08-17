@@ -68,7 +68,7 @@ But C# doesn't have higher kinds - it seems there's a possible proposal going on
 
 The unfortunate missing feature is the ability to define a function that can take _any_ monad (like `Add` above), or to build a type that is constrained to have monadic components.  Instead we need to know the type of monad we're working on at all times.  
 
-In practice this isn't such a big problem, especially for most development - it becomes a bit of a problem if you're writing a library (like language-ext) and you'd rather not write the same function N times for N different monads, or you want other people to be able to use your code with the monads they define.  
+In practice this isn't such a big problem, especially for most development - it becomes a bit of a problem if you're writing a library (like [language-ext](https://github.com/louthy/language-ext)) and you'd rather not write the same function N times for N different monads, or you want other people to be able to use your code with the monads they define.  
 
 `Select` and `SelectMany` allow you to give a data-type the traits of being a monad.  Which then allows it to be used in LINQ expressions.  What's interesting is how similar LINQ is to _do notation_ in Haskell ( which is the convenient way of working with monads in Haskell).
 
@@ -144,4 +144,4 @@ Now that can be called with any monad that has a bound type of `int`:
 ```
 And so it can be done.  And it can be type-safe and without hacks.  But it can't be used with LINQ.  It's also quite ugly to look at... if you squint at the `Add` function implementation you can see the two `Bind` lines are the `from ... in ...` parts and the `Return` line is the `select` part.
 
-It's really not worth going the super generic route unless it's going to seriously save some typing and result in more robust code.  It's not easy to read or follow and will confuse most C# devs.  Hopefully we'll see higher-kinds in C# proper one day, but in the mean-time stick with bespoke monads that have `Select` and `SelectMany` and work with LINQ.
+It's really not worth going the super generic route unless it's going to seriously save some typing and result in more robust code.  It's not easy to read or follow and will confuse most C# devs.  Hopefully we'll see higher-kinds in C# proper one day, but in the mean-time stick with bespoke monads that use `Select` and `SelectMany` and work with LINQ.  Luckily [all the hard work is already done](https://github.com/louthy/language-ext) :)
