@@ -32,7 +32,7 @@ Regardless, let's imagine what _could_ happen if C# did support those features:
 ```c#
     public class Option<A> : Monad<Option<A>>
     {
-        public Option<B> Bind<B>(Func<A, Option<M>> f) => ...;
+        public Option<B> Bind<B>(Func<A, Option<B>> f) => ...;
 
         public static Option<A> Return(A value) => ...;
 
@@ -46,7 +46,7 @@ You could do one for `Seq<A>`:
 ```c#
     public class Seq<A> : Monad<Seq<A>>
     {
-        public Seq<B> Bind<B>(Func<A, Seq<M>> f) => ...;
+        public Seq<B> Bind<B>(Func<A, Seq<B>> f) => ...;
 
         public static Seq<A> Return(A value) => ...;
 
