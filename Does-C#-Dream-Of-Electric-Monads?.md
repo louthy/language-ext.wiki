@@ -58,7 +58,9 @@ And so by doing this for any type you retrospectively give types like `Option` a
 Continuing with our imaginary version of C#, we could then write a function:
 ```c#
    M<int> Add<M>(M<int> ma, M<int> mb) where M<int> : Monad<M<int>> =>
-       ma.Bind(a => mb.Bind(b => M<int>.Return(a + b)));
+       ma.Bind(a => 
+           mb.Bind(b => 
+               M<int>.Return(a + b)));
 ```
 This is a polymorphic function that would work with **any** monad and add the bound values together before putting the result back into a new version of that monad.  And so, with higher-kinded types it's possible to get _super generic_ and write functionality once that would work over `Option`, `Either`, `Try`, `Task`, `Seq`, etc.
 
@@ -119,11 +121,11 @@ The interface above defines a slightly less strict monad (less strict because th
     public struct MOption<A> : Monad<Option<A>, A>
     {
         public MB Bind<MonadB, MB, B>(Option<A> ma, Func<A, MB> f) 
-            where MonadB : struct, Monad<MB, B>;
+            where MonadB : struct, Monad<MB, B> => ...;
 
-        Option<A> Return(A value);
+        public Option<A> Return(A value) => ...;
 
-        Option<A> Fail(string value);
+        public Option<A> Fail(string value) => ...;
     }
 ```
 What does the `Add` function now look like?
