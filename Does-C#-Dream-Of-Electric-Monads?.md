@@ -39,7 +39,7 @@ Regardless, let's imagine what _could_ happen if C# did support those features:
         public static Option<A> Fail(string error) => ... ;
     }
 ``` 
-Without filling in the implementation, you could see how the `M` becomes `Option`, the `A` stays paramtetric.  And so this would create an _implementation_ of `Monad` for `Option`.  
+Without filling in the implementation, you could see how the `M` becomes `Option`, the `A` stays parametric.  And so this would create an _implementation_ of `Monad` for `Option`.  
 
 You could do one for `Seq<A>`:
 
