@@ -74,9 +74,9 @@ In practice this isn't such a big problem, especially for most development - it 
 
 First the LINQ way:
 ```c#
-    from a in optionA
-    from b in optionB
-    select a + b;
+   from a in optionA
+   from b in optionB
+   select a + b;
 ```
 Next the Haskell way:
 ```haskell
