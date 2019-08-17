@@ -30,7 +30,7 @@ Also, interfaces can't define `static` members.  `return` is used to construct m
 
 Regardless, let's imagine what _could_ happen if C# did support those features:
 ```c#
-    public class Option<A> : Monad<Option<A>>
+    public class MOption<A> : Monad<Option<A>>
     {
         public Option<B> Bind<B>(Func<A, Option<B>> f) => ...;
 
