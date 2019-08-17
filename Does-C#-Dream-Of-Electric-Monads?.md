@@ -5,7 +5,7 @@ So, to start this off, it's worth looking at Haskell, which is a language built 
 If you look at the definition of the [monad type-class](https://hackage.haskell.org/package/base-4.12.0.0/docs/Control-Monad.html#t:Monad), you'll see something like this:
 ```haskell
     class Monad m where
-        (>>=)       :: forall a b. m a -> (a -> m b) -> m b
+        (>>=)       :: m a -> (a -> m b) -> m b
         return      :: a -> m a
         fail        :: String -> m a
 ```
