@@ -36,7 +36,7 @@ Regardless, let's imagine what _could_ happen if C# did support those features:
 
         public static Option<A> Return(A value) => ...;
 
-        public Option<A> Fail(string error) => ... ;
+        public static Option<A> Fail(string error) => ... ;
     }
 ``` 
 Without filling in the implementation, you could see how the `M` becomes `Option`, the `A` stays paramtetric.  And so this would create an _implementation_ of `Monad` for `Option`.  
@@ -50,7 +50,7 @@ You could do one for `Seq<A>`:
 
         public static Seq<A> Return(A value) => ...;
 
-        public Seq<A> Fail(string error) => ... ;
+        public static Seq<A> Fail(string error) => ... ;
     }
 ``` 
 And so by doing this for any type you retrospectively give types like `Option` and `Seq` (which are just data-types) additional traits.  In this case the trait of being a monad.  This is known as _ad-hoc polymorphism_ (because you're defining aspects of the type _after-the-fact_), and works differently to inheritance and parametric polymorphism.  By filling in the contract of a type-class the data-type gains _features_.
