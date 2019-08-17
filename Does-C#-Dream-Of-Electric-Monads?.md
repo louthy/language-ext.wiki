@@ -84,7 +84,7 @@ Next the Haskell way:
    b <- optionB
    return (a + b)
 ```
-What may start to clear in your head is that `a` is _in_ `optionA` and `b` is _in_ `optionB`.  The `in` and `<-` are very clearly saying _"get the value out of the thing on the right an put it into the var on the left"_.
+What may start to clear in your head is that `a` is _in_ `optionA` and `b` is _in_ `optionB`.  The `in` and `<-` operators are very clearly saying _"get the value out of the thing on the right an put it into the var on the left"_.
 
 Another interesting fact is that `select` in LINQ is `return` in Haskell.  Remember the original definition of a Haskell monad:
 
