@@ -44,7 +44,7 @@ Without filling in the implementation, you could see how the `M` becomes `Option
 You could do one for `Seq<A>`:
 
 ```c#
-    public class Seq<A> : Monad<Seq<A>>
+    public class MSeq<A> : Monad<Seq<A>>
     {
         public Seq<B> Bind<B>(Func<A, Seq<B>> f) => ...;
 
