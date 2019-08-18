@@ -89,7 +89,7 @@ The unfortunate missing feature is the ability to define a function that can tak
 
 In practice this isn't such a big problem, especially for most development - it becomes a bit of a problem if you're writing a library (like [language-ext](https://github.com/louthy/language-ext)) and you'd rather not write the same function N times for N different monads, or you want other people to be able to use your code with the monads they define.  
 
-`Select` and `SelectMany` allow you to give a data-type the traits of being a monad.  Which then allows it to be used in LINQ expressions.  What's interesting is how similar LINQ is to _do notation_ ( which is the convenient way of working with monads in Haskell).
+`Select` and `SelectMany` allow you to give a data-type the traits of being a monad.  Which then allows it to be used in LINQ expressions.  What's interesting is how similar LINQ is to _do notation_ (which is the convenient way of working with monads in Haskell).
 
 First the LINQ way:
 ```c#
