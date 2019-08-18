@@ -109,7 +109,7 @@ Another interesting fact is that `select` in LINQ is `return` in Haskell.  Remem
 
 ```haskell
     class Monad m where
-        (>>=)       :: forall a b. m a -> (a -> m b) -> m b
+        (>>=)       :: m a -> (a -> m b) -> m b
         return      :: a -> m a
         fail        :: String -> m a
 ```
@@ -140,11 +140,16 @@ The interface above defines a slightly less strict monad (less strict because th
     public struct MOption<A> : Monad<Option<A>, A>
     {
         public MB Bind<MonadB, MB, B>(Option<A> ma, Func<A, MB> f) 
-            where MonadB : struct, Monad<MB, B> => ...;
+            where MonadB : struct, Monad<MB, B> => 
+            ma.Match(
+                Some: f, 
+                None: () => default(MonadB).Fail(""));
 
-        public Option<A> Return(A value) => ...;
+        public Option<A> Return(A value) => 
+            Some(value);
 
-        public Option<A> Fail(string value) => ...;
+        public Option<A> Fail(string value) =>
+            None;
     }
 ```
 What does the `Add` function now look like?
