@@ -361,7 +361,7 @@ And those can be composed into other LINQ expressions:
 ```
 Suddenly everything starts looking very declarative and isn't cluttered with explicit state management.  There's not a context parameter, or a state variable in sight.
 
-We can then invoke it with some state empty state:
+We can then build the state monad computation and invoke it with some state empty state:
 ```c#
     var initPerson = InitPerson("Paul", "Louth", Color.Red);
 
