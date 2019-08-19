@@ -24,7 +24,7 @@ If you've never spent any time with Haskell, then this might not make a lot of s
         static M<A> Fail(string error);
     }
 ```
-The reason I say "imaginary" is because the monad _type-class_ requires higher-kinded types, which C# does not have.  The `M<A>` isn't possible, because it's only possible to paramterise the lower kind: `A`, the `M` part - the higher kind - can't be parameterised.  
+The reason I say "imaginary" is because the monad _type-class_ requires higher-kinded types, which C# does not have.  The `M<A>` isn't possible, because it's only possible to parameterise the lower kind: `A`, the `M` part - the higher kind - can't be parameterised.  
 
 Also, interfaces can't define `static` members.  `return` is used to construct monads, but that's not possible with C# interfaces.
 
@@ -88,6 +88,8 @@ But C# doesn't have higher kinds - it seems there's a possible proposal going on
 The unfortunate missing feature is the ability to define a function that can take _any_ monad (like `Add` above), or to build a type that is constrained to have monadic components.  Instead we need to know the type of monad we're working on at all times.  
 
 In practice this isn't such a big problem, especially for most development - it becomes a bit of a problem if you're writing a library (like [language-ext](https://github.com/louthy/language-ext)) and you'd rather not write the same function N times for N different monads, or you want other people to be able to use your code with the monads they define.  
+
+## LINQ
 
 `Select` and `SelectMany` allow you to give a data-type the traits of being a monad.  Which then allows it to be used in LINQ expressions.  What's interesting is how similar LINQ is to _do notation_ (which is the convenient way of working with monads in Haskell).
 
