@@ -176,7 +176,7 @@ It's really not worth going the super generic route unless it's going to serious
 
 Luckily [all the hard work is already done](https://github.com/louthy/language-ext/tree/master/LanguageExt.Core/DataTypes) - but what if you want to build your own monadic types?
 
-First, it's important to understand why you'd want to do that.  Monads are often called _programmable semi-colons_, this is because monads are all about chaining operations sequentially (like `n` lines of imperative code), but in between those operations/lines some code can run.  The nature of that code is what gives each monad its flavour.  
+First, it's important to understand why you'd want to do that.  Monads are often called _programmable semi-colons_, this is because monads are all about chaining operations sequentially (like lines of imperative code), but in between those operations/lines some code can run.  The nature of that code is what gives each monad its flavour.  
 
 It isn't quite the same as just injecting some code inbetween the lines, because for each monadic computation and context is created for the rest of the monadic computations in the expression.  For example, the `State<S, A>` monad allows an initial state to be passed in to the expression and then any one computation can set the state for subsequent ones.  This, from the outside, looks like state mutation but it is in fact leaving the original state alone and setting the state context going forward.
 
