@@ -170,4 +170,231 @@ Now that can be called with any monad that has a bound type of `int`:
 ```
 And so it can be done.  And it can be type-safe and without hacks.  But it can't be used with LINQ.  It's also quite ugly to look at... if you squint at the `Add` function implementation you can see the two `Bind` lines are the `from ... in ...` parts and the `Return` line is the `select` part.
 
-It's really not worth going the super generic route unless it's going to seriously save some typing and result in more robust code.  It's not easy to read or follow and will confuse most C# devs.  Hopefully we'll see higher-kinds in C# proper one day, but in the mean-time stick with bespoke monads that use `Select` and `SelectMany` and work with LINQ.  Luckily [all the hard work is already done](https://github.com/louthy/language-ext/tree/master/LanguageExt.Core/DataTypes) :)
+It's really not worth going the super generic route unless it's going to seriously save some typing and result in more robust code.  It's not easy to read or follow and will confuse most C# devs.  Hopefully we'll see higher-kinds in C# proper one day, but in the mean-time stick with bespoke monads that use `Select` and `SelectMany` and work with LINQ.  
+
+## Roll your own?
+
+Luckily [all the hard work is already done](https://github.com/louthy/language-ext/tree/master/LanguageExt.Core/DataTypes) - but what if you want to build your own monadic types?
+
+First, it's important to understand why you'd want to do that.  Monads are often called _programmable semi-colons_, this is because monads are all about chaining operations sequentially (like `n` lines of imperative code), but in between those operations/lines some code can run.  The nature of that code is what gives each monad its flavour.  
+
+It isn't quite the same as just injecting some code inbetween the lines, because for each monadic computation and context is created for the rest of the monadic computations in the expression.  For example, the `State<S, A>` monad allows an initial state to be passed in to the expression and then any one computation can set the state for subsequent ones.  This, from the outside, looks like state mutation but it is in fact leaving the original state alone and setting the state context going forward.
+
+The common set of features of monads are:
+
+* Control flow - `Option`, `Either`, `Try`, etc.
+* Asynchrony/Concurrency - `Task`
+* State management - `State`, `RWS`
+* Logging - `Writer`, `RWS`
+* Configuration passing - `Reader, `RWS`
+* Collection enumeration - `IEnumerable`, `Seq`, `Lst`, `Set`, `HashSet`, ...
+* Parsing - `Parsec`
+* DSL - Free monads
+
+Let's look at one of the more complex ones `State<S, A>`.  This monad is defined as a `delegate`, which immediately makes it lazy.  If you look at the definition below you can see it takes an `S` state and returns a new `S` state, an `A` value, and a flag for whether it's faulted or not.
+```c#
+    public delegate (S State, A Value, string Error) State<S, A>(S state);
+```
+If you remember the Haskell definition of a monad:
+```haskell
+    class Monad m where
+        (>>=)       :: m a -> (a -> m b) -> m b
+        return      :: a -> m a
+        fail        :: String -> m a
+```
+We need a `return` function.  This is the constructor of the monad:
+```c#
+    public static class State
+    {
+        public static State<S, A> Return<S, A>(A value) => 
+             state => 
+                 (state, value, null);
+    }
+```
+See how the implementation is `delegate` that takes a `state` and along with the `value` constructs `(S State, A Value, bool IsFaulted)`
+
+Let's do fail:
+```c#
+    public static class State
+    {
+        public static State<S, A> Fail<S, A>(string errorMsg) => 
+             state => 
+                 (state, default, errorMsg);
+    }
+```
+So now we can construct a `State<S, A>` in either a success or fail state.  Now we need to implement `(>==)`, which is the _bind function_.  C# does this slightly differently than Haskell.  There are a few extension methods to create that make the resulting code more optimal.  We can, however, derive those extension from a single bind function:
+```c#
+    public static class State
+    {
+        public static State<S, B> Bind<S, A, B>(this State<S, A> ma, Func<A, State<S, B>> bind) => 
+            state =>
+        {
+             // First we invoke the State delegate to get the tuple result
+             var (newState, valueA, error) = ma(state);
+
+             // We can now put our special magic code in-place that 
+             // does this flavour of monad 'in between the lines'
+
+             // We add error handling which auto-shortcuts the expression
+             if(error != null) return (state, default, error);  
+
+             // Next we run the bind function, with the result value of `ma`
+             // to find out what our next step is
+             var mb = bind(valueA);
+   
+             // `mb` is a State<S, B> - but we're still inside the delegate, 
+             // which expects a tuple result.  So, we need to invoke `mb` with
+             // an `S` state.  Luckily we got `newState` returned from invoking
+             // `ma` - and this allows us to thread the state through the 
+             // expression without any manual intervention from the programmer
+             return mb(newState);
+        };
+    }
+```
+None of this magically makes LINQ work and so now we have to implement the `Select` and `SelectMany` extension methods to pull all of this together:
+```c#
+        public static State<S, B> Select<S, A, B>(this State<S, A> ma, Func<A, B> map) => 
+            ma.Bind(a => State.Return(map(a)));
+
+        public static State<S, B> SelectMany<S, A, B>(this State<S, A> ma, Func<A, State<S, B>> bind) => 
+            ma.Bind(bind);
+
+        public static State<S, B, C> SelectMany<S, A, B, C>(
+            this State<S, A> ma, 
+            Func<A, State<S, B>> bind,
+            Func<A, B, C> project) => 
+                ma.Bind(a => bind(a).Select(b => project(a, b)));
+```
+What I find interesting about these LINQ operators is how they can all be implemented in terms of `Bind`.  This means that building new monadic types can be quite an easy process of just building the `Bind` function and then copying the above but replacing `State` for your monad.  
+
+> It should be noted though that you can realise performance benefits by implementing them manually, but that's outside the scope of this discussion
+
+## Usage
+
+Now we can try out our `State` monad to see what we can do.  Let's create something to use as state:
+```c#
+    [WithLens]
+    public partial class Person
+    {
+         public static Person Empty = new Person("", "", default);
+
+         public readonly string Name;
+         public readonly string Surname;
+         public readonly Color FavouriteColour;
+
+         public Person(string name, string surname, Color favouriteColour)
+         {
+             Name = name;
+             Surname = surname;
+             FullName = fullName;
+             FavouriteColour = favouriteColour;
+         }
+    }
+```
+```c#
+    using static State;
+
+    var stateMonad = from name    in State.Return<Person, string>("Paul")
+                     from surname in State.Return<Person, string>("Louth")
+                     select $"{name} {surname}";
+
+    var (state, result, error) = stateMonad(Person.Empty);
+```
+Ok, that doesn't seem that useful.  We're just getting a result, but not interacting with the internal state.  So, how can we do that?
+
+First we want to be able to save state:
+```c#
+    public static class Person
+    {
+        public static State<S, Unit> put<S>(S newState) => 
+            _ => 
+                (newState, default, null);
+    }
+```
+Notice how the input state is ignored (that's why it's using the `_` name).  Next we're returning a result with `newState` as the state, and `Unit` as the value.  
+
+Now we need to be able to get the state out of the monad to be used like the `name` and `surname` are in the example above.  One thing to note about `name` and `surname` above is that it's the `A` part of `State<S, A>` - so we need the `S` to go where the `A` is to make it available in LINQ:
+```c#
+    public static class Person
+    {
+        public static State<S, S> get<S>() =>
+            state =>
+                (state, state, null);
+    }
+```
+See how the `state` is copied to the value position, therefore returning a `State<S, S>`.  This makes the state available.
+
+```c#
+    using static State;
+
+    var stateMonad = from person in get<Person>()
+                     from _      in put(person.With(Name: "Paul", Surname: "Louth"))
+                     select unit;
+
+    var (state, result, error) = stateMonad(Person.Empty);
+```
+One more useful function is `modify`:
+```c#
+    public static class Person
+    {
+        public static State<S, Unit> modify<S>(Func<S, S> f) =>
+            from state in get<S>()
+            from _     in put(f(state))
+            select unit;
+    }
+```
+We can then start wrapping up interaction with the state:
+```c#
+    public static State<Person, Unit> putPersonName(string name, string surname) =>
+        modify(person => person.With(Name: name, Surname: surname));
+
+    public static State<Person, Unit> putFavouriteColour(Color colour) =>
+        modify(person => person.With(FavouriteColour: colour));
+
+```
+And those can be composed into other LINQ expressions:
+```c#
+    public static State<Person, Unit> InitPerson(string name, string surname, Color favouriteColour) =>
+        from fullName in putPersonName(name, surname)
+        from _        in putFavouriteColour(favouriteColour)
+        select unit;
+```
+Suddenly everything starts looking very declarative and isn't cluttered with explicit state management.  
+
+We can then invoke it with some state empty state:
+```c#
+    var initPerson = InitPerson("Paul", "Louth", Color.Red);
+
+    var (person, fullName, error) = initPerson(Person.Empty);
+```
+We could also make it convenient to read back some state:
+```c#
+    public static State<Person, string> getName =>
+        from person in get<Person>()
+        select person.Name;
+
+    public static State<Person, string> getSurname =>
+        from person in get<Person>()
+        select person.Surname;
+
+    public static State<Person, Color> getFavouriteColour =>
+        from person in get<Person>()
+        select person.FavouriteColour;
+```
+And then compose it with the previous `InitPerson`:
+```c#
+    var statementAboutPerson = from _       in initPerson
+                               from name    in getName
+                               from surname in getSurname
+                               from colour  in getFavouriteColour
+                               select $"{name} {surname}'s favourite colour is {colour}";
+
+    var (person, statement, error) = statementAboutPerson(Person.Empty);
+```
+The resulting code becomes more an more elegant and declarative the more you wrap up like this.  One interesting aspect of this is that a tenet of functional programming is to avoid side-effects.  One way of doing that is by passing in the _state of the world_ to any function, and then instead of running a side-effect to modify the world, return an updated _state of the world_ along with the result of the operation.  Thereby maintaining the immutability of the past, you've created a new future, and left the past as it should be: immutable.  The `State` monad is an exact reflection of that approach.
+
+# Conclusion
+
+Hopefully the demonstration of how to build a slightly more complex monad in C# (than is normally shown in blogs) will give some food for thought on the power and validity of the approach.  My personal feeling is that monadic programming is _the next step_ in programming.  Most of the mainstream languages today are based on the same techniques of 20-30 years ago, and with the super-large programs we have today I believe we're running out of luck with that approach.  
+
+We need better mechanisms of abstraction, the OO ways do not compose and therefore don't deal with the complexity problem, functional programming does, and monadic programming takes it one step further.
