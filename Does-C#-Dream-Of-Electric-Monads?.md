@@ -355,8 +355,8 @@ We can then start wrapping up interaction with the state:
 And those can be composed into other LINQ expressions:
 ```c#
     public static State<Person, Unit> InitPerson(string name, string surname, Color favouriteColour) =>
-        from fullName in putPersonName(name, surname)
-        from _        in putFavouriteColour(favouriteColour)
+        from _1 in putPersonName(name, surname)
+        from _2 in putFavouriteColour(favouriteColour)
         select unit;
 ```
 Suddenly everything starts looking very declarative and isn't cluttered with explicit state management.  There's not a context parameter, or a state variable in sight.
