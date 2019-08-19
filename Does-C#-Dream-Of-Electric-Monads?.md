@@ -178,7 +178,7 @@ Luckily [all the hard work is already done](https://github.com/louthy/language-e
 
 First, it's important to understand why you'd want to do that.  Monads are often called _programmable semi-colons_, this is because monads are all about chaining operations sequentially (like lines of imperative code), but in between those operations/lines some code can run.  The nature of that code is what gives each monad its flavour.  
 
-It isn't quite the same as just injecting some code inbetween the lines, because for each monadic computation and context is created for the rest of the monadic computations in the expression.  For example, the `State<S, A>` monad allows an initial state to be passed in to the expression and then any one computation can set the state for subsequent ones.  This, from the outside, looks like state mutation but it is in fact leaving the original state alone and setting the state context going forward.
+It isn't quite the same as just injecting some code inbetween the lines, because for each monadic computation a context is created for the rest of the monadic computations in the expression.  For example, the `State<S, A>` monad allows an initial state to be passed in to the expression and then any one computation can set the state for subsequent ones.  This, from the outside, looks like state mutation but it is in fact leaving the original state alone and setting the state context going forward.
 
 The common set of features of monads are:
 
@@ -186,12 +186,12 @@ The common set of features of monads are:
 * Asynchrony/Concurrency - `Task`
 * State management - `State`, `RWS`
 * Logging - `Writer`, `RWS`
-* Configuration passing - `Reader, `RWS`
+* Configuration passing - `Reader`, `RWS`
 * Collection enumeration - `IEnumerable`, `Seq`, `Lst`, `Set`, `HashSet`, ...
 * Parsing - `Parsec`
 * DSL - Free monads
 
-Let's look at one of the more complex ones `State<S, A>`.  This monad is defined as a `delegate`, which immediately makes it lazy.  If you look at the definition below you can see it takes an `S` state and returns a new `S` state, an `A` value, and a flag for whether it's faulted or not.
+Let's look at one of the more complex ones `State<S, A>`.  This monad is defined as a `delegate`, which immediately makes it lazy.  If you look at the definition below you can see it takes an `S` state and returns a new `S` state, an `A` value, and a string for whether it's faulted or not.
 ```c#
     public delegate (S State, A Value, string Error) State<S, A>(S state);
 ```
@@ -359,13 +359,13 @@ And those can be composed into other LINQ expressions:
         from _        in putFavouriteColour(favouriteColour)
         select unit;
 ```
-Suddenly everything starts looking very declarative and isn't cluttered with explicit state management.  
+Suddenly everything starts looking very declarative and isn't cluttered with explicit state management.  There's not a context parameter, or a state variable in sight.
 
 We can then invoke it with some state empty state:
 ```c#
     var initPerson = InitPerson("Paul", "Louth", Color.Red);
 
-    var (person, fullName, error) = initPerson(Person.Empty);
+    var (person, _, error) = initPerson(Person.Empty);
 ```
 We could also make it convenient to read back some state:
 ```c#
@@ -391,7 +391,7 @@ And then compose it with the previous `InitPerson`:
 
     var (person, statement, error) = statementAboutPerson(Person.Empty);
 ```
-The resulting code becomes more an more elegant and declarative the more you wrap up like this.  One interesting aspect of this is that a tenet of functional programming is to avoid side-effects.  One way of doing that is by passing in the _state of the world_ to any function, and then instead of running a side-effect to modify the world, return an updated _state of the world_ along with the result of the operation.  Thereby maintaining the immutability of the past, you've created a new future, and left the past as it should be: immutable.  The `State` monad is an exact reflection of that approach.
+The resulting code becomes more an more elegant and declarative the more you wrap up like this.  One interesting aspect of this is that a tenet of functional programming is to avoid side-effects.  One way of doing that is by passing in the _state of the world_ to any function (along with the argument it needs to run), and then instead of running a side-effect to modify the world, return an updated _state of the world_ along with the result of the operation.  Thereby maintaining the immutability of the past, you've created a new future, and left the past as it should be: immutable.  The `State` monad is an exact reflection of that approach.
 
 # Conclusion
 
