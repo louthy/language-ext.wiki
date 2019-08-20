@@ -7,3 +7,10 @@
 * [Functional programming is slow, right?](https://github.com/louthy/language-ext/wiki/Performance) - A short discussion on memory usage and general performance of functional applications
 * [Concurrency](https://github.com/louthy/language-ext/wiki/Concurrency) - shared, synchronous state, without locks.
 * [Does C# Dream of Electric Monads?](https://github.com/louthy/language-ext/wiki/Does-C%23-Dream-Of-Electric-Monads%3F)
+
+## related projects
+
+These are some projects by others that may help working with language-ext:
+
+* [LanguageExt.UnitTesting](https://github.com/yuriylsh/LanguageExt.UnitTesting) - Makes it easier to unit-test language-ext types [nuget](https://www.nuget.org/packages/LanguageExt.UnitTesting)
+* [LanguageExt.AspNetCore](https://github.com/NickDarvey/LanguageExt.AspNetCore) - A few extensions to aid conversion of language-ext types to `IActionResult`  [nuget](https://www.nuget.org/packages/NickDarvey.LanguageExt.AspNetCore/)
