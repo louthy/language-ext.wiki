@@ -14,3 +14,5 @@ These are some projects by others that may help working with language-ext:
 
 * [LanguageExt.UnitTesting](https://github.com/yuriylsh/LanguageExt.UnitTesting) - Makes it easier to unit-test language-ext types [nuget](https://www.nuget.org/packages/LanguageExt.UnitTesting)
 * [LanguageExt.AspNetCore](https://github.com/NickDarvey/LanguageExt.AspNetCore) - A few extensions to aid conversion of language-ext types to `IActionResult`  [nuget](https://www.nuget.org/packages/NickDarvey.LanguageExt.AspNetCore/)
+
+_If you have a project that is directly supporting the language-ext eco-system then please get in touch via the Issues page_
