@@ -253,17 +253,17 @@ So now we can construct a `State<S, A>` in either a success or fail state.  Now 
 ```
 None of this magically makes LINQ work and so now we have to implement the `Select` and `SelectMany` extension methods to pull all of this together:
 ```c#
-        public static State<S, B> Select<S, A, B>(this State<S, A> ma, Func<A, B> map) => 
-            ma.Bind(a => State.Return(map(a)));
+public static State<S, B> Select<S, A, B>(this State<S, A> ma, Func<A, B> map) => 
+    ma.Bind(a => State.Return(map(a)));
 
-        public static State<S, B> SelectMany<S, A, B>(this State<S, A> ma, Func<A, State<S, B>> bind) => 
-            ma.Bind(bind);
+public static State<S, B> SelectMany<S, A, B>(this State<S, A> ma, Func<A, State<S, B>> bind) => 
+   ma.Bind(bind);
 
-        public static State<S, B, C> SelectMany<S, A, B, C>(
-            this State<S, A> ma, 
-            Func<A, State<S, B>> bind,
-            Func<A, B, C> project) => 
-                ma.Bind(a => bind(a).Select(b => project(a, b)));
+public static State<S, B, C> SelectMany<S, A, B, C>(
+    this State<S, A> ma, 
+    Func<A, State<S, B>> bind,
+    Func<A, B, C> project) => 
+        ma.Bind(a => bind(a).Select(b => project(a, b)));
 ```
 What I find interesting about these LINQ operators is how they can all be implemented in terms of `Bind`.  This means that building new monadic types can be quite an easy process of just building the `Bind` function and then copying the above but replacing `State` for your monad.  
 
