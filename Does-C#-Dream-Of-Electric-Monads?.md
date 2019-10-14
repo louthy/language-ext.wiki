@@ -211,7 +211,7 @@ We need a `return` function.  This is the constructor of the monad:
                  (state, value, null);
     }
 ```
-See how the implementation is `delegate` that takes a `state` and along with the `value` constructs `(S State, A Value, bool IsFaulted)`
+See how the implementation is `delegate` that takes a `state` and along with the `value` constructs `(S State, A Value, string Error)`
 
 Let's do fail:
 ```c#
