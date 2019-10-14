@@ -172,6 +172,8 @@ And so it can be done.  And it can be type-safe and without hacks.  But it can't
 
 It's really not worth going the super generic route unless it's going to seriously save some typing and result in more robust code.  It's not easy to read or follow and will confuse most C# devs.  Hopefully we'll see higher-kinds in C# proper one day, but in the mean-time stick with bespoke monads that use `Select` and `SelectMany` and work with LINQ.  
 
+> To see the above technique in-use, check out the definition of the [Monad type-class interface](https://github.com/louthy/language-ext/blob/master/LanguageExt.Core/TypeClasses/Monad/Monad.cs#L29) and some of the [Monad _class-instances_](https://github.com/louthy/language-ext/tree/master/LanguageExt.Core/ClassInstances/Monad).  There's example usage in the [unit tests](https://github.com/louthy/language-ext/blob/master/LanguageExt.Tests/TypeClassMonad.cs). Again, it must be made clear that this approach isn't necessary the vast majority of the time.
+
 ## Roll your own?
 
 Luckily [all the hard work is already done](https://github.com/louthy/language-ext/tree/master/LanguageExt.Core/DataTypes) - but what if you want to build your own monadic types?
