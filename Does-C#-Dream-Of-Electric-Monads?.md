@@ -397,6 +397,6 @@ One interesting aspect of this is that a tenet of functional programming is to _
 
 # Conclusion
 
-Hopefully the demonstration of how to build a slightly more complex monad in C# (than is normally shown in blogs) will give some food for thought on the power and validity of the approach.  My personal feeling is that monadic programming is _the next step_ in programming.  Most of the mainstream languages today are based on the same techniques of 20-30 years ago, and with the super-large programs we have today I believe we're running out of luck with that approach.  
+Hopefully the demonstration of how to build a slightly more complex monad in C# (than is normally shown in blogs) will give some food for thought on the power and validity of the approach.  My personal feeling is that monadic programming is _the next step_ for mainstream programming.  Most of the mainstream languages today are based on the same techniques of 20-30 years ago, and with the super-large programs we have today I believe we're running out of luck with that approach.  
 
 We need better mechanisms of abstraction, the OO ways do not compose and therefore don't deal with the complexity problem, functional programming does, and monadic programming takes it one step further.
