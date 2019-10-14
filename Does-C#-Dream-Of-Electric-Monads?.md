@@ -391,7 +391,9 @@ And then compose it with the previous `InitPerson`:
 
     var (person, statement, error) = statementAboutPerson(Person.Empty);
 ```
-The resulting code becomes more an more elegant and declarative the more you wrap up like this.  One interesting aspect of this is that a tenet of functional programming is to avoid side-effects.  One way of doing that is by passing in the _state of the world_ to any function (along with the argument it needs to run), and then instead of running a side-effect to modify the world, return an updated _state of the world_ along with the result of the operation.  Thereby maintaining the immutability of the past, you've created a new future, and left the past as it should be: immutable.  The `State` monad is an exact reflection of that approach.
+The resulting code becomes more an more elegant and declarative the more you wrap up like this.  
+
+One interesting aspect of this is that a tenet of functional programming is to _avoid side-effects_.  One way of doing that is by passing in the _state of the world_ to any function (along with the argument it needs to run), and then instead of running a side-effect to modify the world, return an updated _state of the world_ along with the result of the operation.  Thereby maintaining the immutability of the past, you've created a new future, and left the past as it should be: immutable.  The `State` monad is an exact reflection of that approach.
 
 # Conclusion
 
