@@ -304,7 +304,7 @@ Ok, that doesn't seem that useful.  We're just getting a result, but not interac
 
 First we want to be able to save state:
 ```c#
-    public static class Person
+    public static class State
     {
         public static State<S, Unit> put<S>(S newState) => 
             _ => 
@@ -315,7 +315,7 @@ Notice how the input state is ignored (that's why it's using the `_` name).  Nex
 
 Now we need to be able to get the state out of the monad to be used like the `name` and `surname` are in the example above.  One thing to note about `name` and `surname` above is that it's the `A` part of `State<S, A>` - so we need the `S` to go where the `A` is to make it available in LINQ:
 ```c#
-    public static class Person
+    public static class State
     {
         public static State<S, S> get<S>() =>
             state =>
@@ -335,7 +335,7 @@ See how the `state` is copied to the value position, therefore returning a `Stat
 ```
 One more useful function is `modify`:
 ```c#
-    public static class Person
+    public static class State
     {
         public static State<S, Unit> modify<S>(Func<S, S> f) =>
             from state in get<S>()
