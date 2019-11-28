@@ -1,4 +1,4 @@
-## Setup
+### Setup
 
 To use the code-generation features of language-ext (which are totally optional by the way), then you must include the [LanguageExt.CodeGen](https://www.nuget.org/packages/LanguageExt.CodeGen) package into your project.  
 
