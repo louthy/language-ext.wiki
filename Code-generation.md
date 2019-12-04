@@ -15,7 +15,7 @@ To make the reference **build and design time only** (i.e. your project doesn't 
 
 ## Record / product-types
 
-_TBC: Create records from simple fields or property lists_
+_WIP: Create records from simple fields or property lists_
 
 **Example 1**
 
@@ -30,7 +30,7 @@ _TBC: Create records from simple fields or property lists_
 
 ## Discriminated union / sum-types
 
-_TBC: Create discriminated unions from an interface_
+_WIP: Create discriminated unions from an interface_
 
 **Example 1**
 
@@ -56,7 +56,7 @@ _TBC: Create discriminated unions from an interface_
 ```
 ## Reader monad
 
-_TBC: Auto-generation of a Reader monad that has a fixed environment_
+_WIP: Auto-generation of a Reader monad that has a fixed environment_
 
 **Example 1**
 
@@ -69,7 +69,7 @@ _TBC: Auto-generation of a Reader monad that has a fixed environment_
 
 ## RWS monad
 
-_TBC: Reader/Writer/State monad generator_
+_WIP: Reader/Writer/State monad generator_
 
 **Example 1**
 
@@ -88,9 +88,9 @@ _TBC: Reader/Writer/State monad generator_
 
 ### `[With]`
 
-_TBC: Auto-generation of `With` method within the type annotated, allows for easy provision of self-built immutable types_
+_WIP: Auto-generation of `With` method within the type annotated, allows for easy provision of self-built immutable types_
 
 ### `[WithLens]`
 
-_TBC: Auto-generation of `With` method _and_ lenses within the type annotated, allows for easy provision of self-built immutable types_
+_WIP: Auto-generation of `With` method _and_ lenses within the type annotated, allows for easy provision of self-built immutable types_
 
