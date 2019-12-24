@@ -88,11 +88,11 @@ Some of the collection types in language-ext use a [self-balancing AVL tree as i
 
 Immutable AVL trees work by only updating the nodes in the tree that are directly affected by an insertion or deletion.  
 
-![AVL tree](https://raw.githubusercontent.com/louthy/language-ext/master/backers-images/tree1.jpg)
+![AVL tree](https://raw.githubusercontent.com/louthy/language-ext/master/Images/tree1.jpg)
 
 If you have a root `A` and two child nodes to the left and right of `B` and `C` respectively then adding `D` to the tree (which should be assigned to the right of `C`) will create a new `C` with the updated reference to `D` and then create a new `A` with an updated reference to the new `C`.  The `B` branch is unaffected.  
 
-![AVL tree](https://raw.githubusercontent.com/louthy/language-ext/master/backers-images/tree2.jpg)
+![AVL tree](https://raw.githubusercontent.com/louthy/language-ext/master/Images/tree2.jpg)
 
 This means that the total cost of insertion or removal is `n` allocations where `n` is the depth of the tree (it's a self balancing tree so it's a function of the number of items in the tree).  And so there is some cost to transforming an immutable tree structure, but it's not true that an entirely new tree needs to be built for each operation. 
 
