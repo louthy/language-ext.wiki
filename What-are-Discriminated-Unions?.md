@@ -90,7 +90,7 @@ This is obviously less convenient that the terse declarations in Haskell, and so
         Maybe<A> Nothing();
     }
 ```
-> NOTE: The big caveat here in that C# can't do completeness checking when using union-types with pattern-matching
+> NOTE: The big caveat here is that C# can't do completeness checking when using union-types with pattern-matching
 
 So, what are they useful for?  Well, the key idea is that they represent a finite set of states, and the mapping of that finite set to another (via pattern matching) is more powerful and easier to reason about than the abstract/extend everything approach of the OO-world.  Most programming is actually working on more concrete concepts than we're lead to believe by the OOP purists, and so creating a data model that more closely represents the number of states your application can be in is a good thing.
 
