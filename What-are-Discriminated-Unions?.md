@@ -77,7 +77,7 @@ In C# we don't have sum-types yet.  And so, the easiest way to represent them is
         public Just(A value) => 
             Value = value;
     }
-    public class Nothing : Maybe<A>
+    public class Nothing<A> : Maybe<A>
     {
     }
 ```
@@ -86,8 +86,8 @@ This is obviously less convenient that the terse declarations in Haskell, and so
     [Union]
     public interface Maybe<A>
     {
-        Maybe<A> Just<A>(A value);
-        Maybe<A> Nothing<A>();
+        Maybe<A> Just(A value);
+        Maybe<A> Nothing();
     }
 ```
 > NOTE: The big caveat here in that C# can't do completeness checking when using union-types with pattern-matching
