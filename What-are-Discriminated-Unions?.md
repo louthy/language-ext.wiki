@@ -19,7 +19,7 @@ And then create a union of `Colour` and `bool`.  Then the set of possible values
     Green
     Blue
 ```
-But what happens if we union create a union between `bool` and `bool`?  Well, we just get:
+But what happens if we create a union between `bool` and `bool`?  Well, we just get:
 ```c#
    true
    false
