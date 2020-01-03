@@ -81,7 +81,7 @@ In C# we don't have sum-types yet.  And so, the easiest way to represent them is
     {
     }
 ```
-This is obviously less convenient that the terse declarations in Haskell, and so we can achieve something similar by using the [`LanguageExt.CodeGen`](https://github.com/louthy/language-ext/wiki/Code-generation):
+This is obviously less convenient than the terse declarations in Haskell, and so we can achieve something similar by using the [`LanguageExt.CodeGen`](https://github.com/louthy/language-ext/wiki/Code-generation):
 ```c#
     [Union]
     public interface Maybe<A>
