@@ -1,4 +1,4 @@
-Consider that all types in programming languages represent _sets of possible values_.  For example, `bool` is a set that has two possible values: `true` and `false`; `uint` represents the set of natural numbers from `0` to `UInt32.MaxValue`.
+Consider that all types in programming languages represent _sets of possible values_.  For example, `bool` is a set that has two possible values: `true` and `false`; `uint` represents the set of natural numbers from `0` to `UInt32.MaxValue`; when you use a generic parameter `T` in a type, then `T` represents every possible value in all types (unless its refined by a constrain clause - in fact, constraints could be seen as a 'filter' operation on the set of all values).
 
 And so, if types represent sets, then what happens if we create a union of sets?
 
