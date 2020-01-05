@@ -17,14 +17,14 @@ You can see that the domain is `(int -> int)` (`Func<int, int>`) and the range i
 Let’s try it:
 ```c#
     Func<int, int> add1 = x => x + 1;  // define a function of type (int -> int)
-    int x = EvalWith5ThenAdd2(add1);   // x == 8
+    int y = EvalWith5ThenAdd2(add1);   // y == 8
 ```
 `add1` is a function that maps ints to ints, as we can see from its signature. So it is a valid parameter for the `EvalWith5ThenAdd2` function. And the result is `8`.
 
 Here’s another one:
 ```c#
     Func<int, int> times3 = x => x * 3; // a function of type (int -> int)
-    int x = EvalWith5ThenAdd2(times3)   // x == 17
+    int y = EvalWith5ThenAdd2(times3)   // y == 17
 ```
 `times3` is also a function that maps ints to ints, as we can see from its signature. So it is also a valid parameter for the `EvalWith5ThenAdd2` function. And the result is `17`.
 
