@@ -160,7 +160,7 @@ Here we're using the built-in `digit` parser (which is simply: `satisfy(Char.IsD
 
 So now we need to be able to parse _either_ a `word` or and `number`.  Combinators to the rescue again!
 ```c#
-    var term = either(word, digit);
+    var term = either(word, number);
 ```
 `either` is a parser that will try the first parser, and if it can't parse then it will try the second.  The problem is that `word` and `digit` are `Parser<string>` and `Parser<int>` respectively.  So we need a common type to represent them:
 ```c#
@@ -190,7 +190,7 @@ Now let's update the `word` and `number` parsers:
 ```
 Now the `either` will work:
 ```c#
-    var term = either(word, digit);
+    var term = either(word, number);
 ```
 And we can update our parser to use the `term` parser:
 ```c#
