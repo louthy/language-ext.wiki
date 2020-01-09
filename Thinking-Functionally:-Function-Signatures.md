@@ -226,7 +226,7 @@ It just so happens that the behaviour from the example above is also an example 
 ```
 So what is the `result` here?  It's a `Try<TimeSpan>`.  We're still in our `Try` context.  So if we want to invoke the expression to get the value we can still do:
 ```c#
-    TimeSpan span = result.IfNone(TimeSpan.Zero);
+    TimeSpan span = result.IfFail(TimeSpan.Zero);
 ```
 
 > In general it's better to _stay in context_ when working with monadic types.  Using `Match`, `IfNone`, `IfFail`, etc. should be a last resort when you need to get a concrete value out.  Even then it can be better to call `Iter(x => ...)` where `x` is the bound value and `...` is the code that works on it.  Or `Map(x => ...)` which is the same as `Iter` but expects a return value (which will be re-bound in the monadic type).
