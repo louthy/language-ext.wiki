@@ -1,4 +1,4 @@
-## Index
+Language-ext provides a number of code generation features to help make working with the functional paradigm easier in C#.
 
 * [Setup](#setup)
 * [Records](#record--product-types)
