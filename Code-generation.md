@@ -41,6 +41,7 @@ To make the reference **build and design time only** (i.e. your project doesn't 
         public readonly string Surname;
     }
 ```
+[Click here to see the generated code](https://gist.github.com/louthy/8f9731fd60ff0c52015b005815b03f9e)
 
 The `[Record]` code-generator provides the following features:
 * Construction / Deconstructor
