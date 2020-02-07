@@ -29,7 +29,7 @@ To make the reference **build and design time only** (i.e. your project doesn't 
 
 ## Record / product-types
 
-'Records' are pure data-types that are usually immutable.  They contain either `readonly` fields or properties with `{ get; }` accessors-only.  A record acts like a value - like `DateTime` in the .NET Framework.  And because of that can have equality, ordering, and hash-code implementations provided automatically.
+['Records'](https://en.wikipedia.org/wiki/Product_type) are pure data-types that are usually immutable.  They contain either `readonly` fields or properties with `{ get; }` accessors-only.  A record acts like a value - like `DateTime` in the .NET Framework.  And because of that can have equality, ordering, and hash-code implementations provided automatically.  The code-generation will work with either `struct` or `class` types.
 
 **Example**
 
