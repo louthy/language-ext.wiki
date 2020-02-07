@@ -1,3 +1,8 @@
+## Index
+
+* [Setup](#setup)
+* [Records](#record--product-types)
+
 ### Setup
 
 To use the code-generation features of language-ext (which are totally optional by the way), then you must include the [LanguageExt.CodeGen](https://www.nuget.org/packages/LanguageExt.CodeGen) package into your project.  
@@ -17,9 +22,9 @@ To make the reference **build and design time only** (i.e. your project doesn't 
 
 ## Record / product-types
 
-_WIP: Create records from simple fields or property lists_
+'Records' are pure data-types that are usually immutable.  They contain either `readonly` fields or properties with `{ get; }` accessors-only.  A record acts like a value - like `DateTime` in the .NET Framework.  And because of that can have equality, ordering, and hash-code implementations provided automatically.
 
-**Example 1**
+**Example**
 
 ```c#
     [Record]
@@ -29,6 +34,46 @@ _WIP: Create records from simple fields or property lists_
         public readonly string Surname;
     }
 ```
+
+The `[Record]` code-generator provides the following features:
+* Construction / Deconstructor
+   * A constructor that takes all of the fields/properties and sets them
+   * A deconstructor that allows for easy access to the individual fields/properties of the record
+   * A `static` method called `New` that constructs the record
+* Equality
+   * `IEquatable<T>`
+   * `Equals(T rhs)`
+   * `Equals(object rhs)`
+   * operator `==`
+   * operator `!=`
+* Ordering
+   * `IComparable<T>`
+   * `IComparable`
+   * `CompareTo(T rhs)`
+   * `CompareTo(object rhs)`
+   * operator `<`
+   * operator `<=`
+   * operator `>`
+   * operator `>=`
+* Hash-code calculation 
+   * `GetHashCode()` which uses the [FNV-1a hash algorithm](https://en.wikipedia.org/wiki/Fowler%E2%80%93Noll%E2%80%93Vo_hash_function)
+* Serialisation
+   * Adds the `[System.Serializable]` attribute
+   * Serialisation constructor
+   * `GetObjectData` method
+   * You should add `System.ISerializable` to leverage this
+      * The reason it's not added by default is it doesn't play nice with Json.NET, so if you use Json.NET don't derive from `System.ISerializable` and everything will _just work_.
+* `ToString`
+   * Provides a default implementation that shows the record-name followed by the field name/value pairs.
+   * Gracefully handles `null` values
+   * Uses `StringBuilder` for optimal performance
+* `With` method
+   * Allows for transformation (generation of a new record based on the old one) by provision of just the fields/properties you wish to transform.
+   * i.e. `person.With(Surname: "Smith")`
+* Lenses
+   * Provides lower-case variants to the fields/properties that are lenses
+   * Lenses allow composition of property/field transformation so that nested immutable types can be transformed easily
+   * So the field `public readonly string Surname` will get a lens field: `public static Lens<Person, string> surname`
 
 ## Discriminated union / sum-types
 
