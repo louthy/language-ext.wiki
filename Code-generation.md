@@ -3,6 +3,12 @@ Language-ext provides a number of code generation features to help make working 
 * [Setup](#setup)
 * [Records / Product-types](#record--product-types)
 * [Discriminated unions / Sum-types](#discriminated-union--sum-types)
+* [`Reader` monad](#reader-monad)
+* [`RWS` monad](#rws-monad)
+* [Transformation of Immutable Types](#transformation-of-immutable-types)
+   * [`With`](#with)
+* [Transformation of nested immutable types with Lenses](#transformation-of-nested-immutable-types-with-lenses)
+   * [`WithLens`](#withlens)
 
 ### Setup
 
