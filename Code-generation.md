@@ -34,12 +34,12 @@ To make the reference **build and design time only** (i.e. your project doesn't 
 **Example**
 
 ```c#
-    [Record]
-    public partial struct Person
-    {
-        public readonly string Forename;
-        public readonly string Surname;
-    }
+[Record]
+public partial struct Person
+{
+    public readonly string Forename;
+    public readonly string Surname;
+}
 ```
 [Click here to see the generated code](https://gist.github.com/louthy/8f9731fd60ff0c52015b005815b03f9e)
 
@@ -90,33 +90,33 @@ _WIP: Create discriminated unions from an interface_
 **Example 1**
 
 ```c#
-    [Union]
-    public interface Shape
-    {
-        Shape Rectangle(float width, float length);
-        Shape Circle(float radius);
-        Shape Prism(float width, float height);
-    }
+[Union]
+public interface Shape
+{
+    Shape Rectangle(float width, float length);
+    Shape Circle(float radius);
+    Shape Prism(float width, float height);
+}
 
-    // you can use C# pattern matching like F#
-    public double GetArea(Shape shape)
-        => shape switch
-        {
-            Rectangle rec => rec.Length * rec.Width,
-            Circle circle => 2 * Math.PI * circle.Radius,
-            _ => throw new NotImplementedException()
-        };
+// you can use C# pattern matching like F#
+public double GetArea(Shape shape)
+    => shape switch
+    {
+        Rectangle rec => rec.Length * rec.Width,
+        Circle circle => 2 * Math.PI * circle.Radius,
+        _ => throw new NotImplementedException()
+    };
 ```
 
 **Example 2**
 
 ```c#
-    [Union]
-    public interface Maybe<A>
-    {
-        Maybe<A> Just(A value);
-        Maybe<A> Nothing();
-    }
+[Union]
+public interface Maybe<A>
+{
+    Maybe<A> Just(A value);
+    Maybe<A> Nothing();
+}
 ```
 ## Reader monad
 
@@ -125,10 +125,10 @@ _WIP: Auto-generation of a Reader monad that has a fixed environment_
 **Example 1**
 
 ```c#
-    [Reader(Env: typeof(IO))]
-    public partial struct Subsystem<A>
-    {
-    }
+[Reader(Env: typeof(IO))]
+public partial struct Subsystem<A>
+{
+}
 ```
 
 ## RWS monad
@@ -138,14 +138,14 @@ _WIP: Reader/Writer/State monad generator_
 **Example 1**
 
 ```c#
-    [RWS(WriterMonoid: typeof(MSeq<string>), 
-         Env:          typeof(IO), 
-         State:        typeof(Person), 
-         Constructor:  "Pure", 
-         Fail:         "Error" )]
-    public partial struct Subsys<T>
-    {
-    }
+[RWS(WriterMonoid: typeof(MSeq<string>), 
+     Env:          typeof(IO), 
+     State:        typeof(Person), 
+     Constructor:  "Pure", 
+     Fail:         "Error" )]
+public partial struct Subsys<T>
+{
+}
 ```
 
 ## Transformation of immutable types
