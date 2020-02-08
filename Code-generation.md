@@ -97,6 +97,15 @@ _WIP: Create discriminated unions from an interface_
         Shape Circle(float radius);
         Shape Prism(float width, float height);
     }
+
+    // you can use C# pattern matching like F#
+    public double GetArea(Shape shape)
+        => shape switch
+        {
+            Rectangle rec => rec.Length * rec.Width,
+            Circle circle => 2 * Math.PI * circle.Radius,
+            _ => throw new NotImplementedException()
+        };
 ```
 
 **Example 2**
