@@ -85,7 +85,7 @@ The `[Record]` code-generator provides the following features:
 
 ## Discriminated union / sum-types
 
-_WIP: Create discriminated unions from an interface_
+_DOC-WIP: Document discriminated unions from an interface_
 
 **Example 1**
 
@@ -120,7 +120,7 @@ public interface Maybe<A>
 ```
 ## Reader monad
 
-_WIP: Auto-generation of a Reader monad that has a fixed environment_
+_DOC-WIP: Document auto-generation of a Reader monad that has a fixed environment_
 
 **Example 1**
 
@@ -133,7 +133,7 @@ public partial struct Subsystem<A>
 
 ## RWS monad
 
-_WIP: Reader/Writer/State monad generator_
+_DOC-WIP: Document Reader/Writer/State monad generator_
 
 **Example 1**
 
