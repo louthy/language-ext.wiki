@@ -88,7 +88,7 @@ The `[Record]` code-generator provides the following features:
 
 [Discriminated unions/sum-types](https://en.wikipedia.org/wiki/Tagged_union) are like enums in that they can be in one on N states (often called _cases_).  Except each _case_ can have attributes like a Record.  They contain either `readonly` fields or properties with `{ get; }` accessors-only.  A _case_ acts like a value - like `DateTime` in the .NET Framework.  And because of that can have equality, ordering, and hash-code implementations provided automatically.  
 
-The code-generation will work with either `struct` or `class` cases.  The base-type of the case can either be an `interface` or an `abstract class`.  If an `abstract class` is used then the type will gain operators for equality and ordering.
+The type of the `[Union]` can either be an `interface` or an `abstract class`.  If an `abstract class` is used then the type will gain operators for equality and ordering.
 
 **Example 1**
 
@@ -134,7 +134,69 @@ public abstract partial class Shape<NumA, A> where NumA : struct, Num<A>
 }
 ```
 
-_TODO: More documentation and example of generated code_
+The `[Union]` code-generator provides the following features:
+* Addition of extra members to the union-type
+   * Equality
+      * `IEquatable<T>`
+      * `Equals(T rhs)`
+      * `Equals(object rhs)`
+      * operator `==` (if the union-type is an `abstract class`)
+      * operator `!=` (if the union-type is an `abstract class`)
+   * Ordering
+      * `IComparable<T>`
+      * `IComparable`
+      * `CompareTo(T rhs)`
+      * `CompareTo(object rhs)`
+      * operator `<`  (if the union-type is an `abstract class`)
+      * operator `<=` (if the union-type is an `abstract class`)
+      * operator `>`  (if the union-type is an `abstract class`)
+      * operator `>=` (if the union-type is an `abstract class`)
+   * Hash-code calculation 
+      * `GetHashCode()` which uses the [FNV-1a hash algorithm]
+* Provision of a `static` type which provides factory functions for generating the cases
+   * If the union type has generic arguments then the `static` factory type will have the same name without the generic parameters
+   * If the union type doesn't have generic arguments thene the `static` factory type will be called `*Con` where the `*` is the name of the union type.
+* Provision of one case-type for each method in the union-type.  The case-type will have the following:
+   * A class that derives from the union-type
+   * Construction / Deconstructor
+   * A constructor that takes all of the fields/properties and sets them
+   * A deconstructor that allows for easy access to the individual fields/properties of the case
+   * A `static` method called `New` that constructs the case
+   * Equality
+      * `IEquatable<T>`
+      * `Equals(T rhs)`
+      * `Equals(object rhs)`
+      * operator `==`
+      * operator `!=`
+   * Ordering
+      * `IComparable<T>`
+      * `IComparable`
+      * `CompareTo(T rhs)`
+      * `CompareTo(object rhs)`
+      * operator `<`
+      * operator `<=`
+      * operator `>`
+      * operator `>=`
+   * Hash-code calculation 
+      * `GetHashCode()` which uses the [FNV-1a hash algorithm](https://en.wikipedia.org/wiki/Fowler%E2%80%93Noll%E2%80%93Vo_hash_function)
+   * Serialisation
+      * Adds the `[System.Serializable]` attribute
+      * Serialisation constructor
+      * `GetObjectData` method
+      * You should add `System.ISerializable` to leverage this
+         * The reason it's not added by default is it doesn't play nice with Json.NET, so if you use Json.NET don't derive from `System.ISerializable` and everything will _just work_.
+   * `ToString`
+      * Provides a default implementation that shows the case-name followed by the field name/value pairs.
+      * Gracefully handles `null` values
+      * Uses `StringBuilder` for optimal performance
+   * `With` method
+      * Allows for transformation (generation of a new case based on the old one) by provision of just the fields/properties you wish to transform.
+      * i.e. `person.With(Surname: "Smith")`
+   * Lenses
+      * Provides lower-case variants to the fields/properties that are lenses
+      * Lenses allow composition of property/field transformation so that nested immutable types can be transformed easily
+      * So the field `public readonly string Surname` will get a lens field: `public static Lens<Person, string> surname`
+
 
 ## Reader monad
 
