@@ -204,7 +204,7 @@ The `[Union]` code-generator provides the following features:
 
 A _Reader monad_ is a monad that carries with it an _environment_.  The _environment_ is used to carry some external state through the monadic computation.  This state can either be values or functions.  This is often how settings are injected into a pure computation or even how dependency-injection is done in the functional world (if the state contains functions).
 
-The `[Reader(Env)]` code-gen wraps up the language-ext built-in [`[Reader]` monad](https://github.com/louthy/language-ext/tree/master/LanguageExt.Core/DataTypes/Reader).  So, instead of having to type `Reader<Env, A>` the `Env` can be baked-in to the wrapper.  This makes using the type much easier.
+The `[Reader(Env)]` code-gen wraps up the language-ext built-in [`Reader` monad](https://github.com/louthy/language-ext/tree/master/LanguageExt.Core/DataTypes/Reader).  So, instead of having to type `Reader<Env, A>` the `Env` can be baked-in to the wrapper.  This makes using the type much easier.
 
 The code-gen also looks for methods in the `Env` type and then adds them as regular methods to the new wrapper type.  This makes working with injected functionality much, much simpler.
 
