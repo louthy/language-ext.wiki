@@ -214,6 +214,8 @@ public partial struct Subsystem<A>
 {
 }
 ```
+[Click here to see the generated code](https://gist.github.com/louthy/6cb6c2611569bd29de48b75385c4ac57)
+
 This example injects all the IO functionality into the `Subsystem<A>` type.
 
 Here's an example `IO` type:
