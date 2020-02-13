@@ -200,7 +200,11 @@ The `[Union]` code-generator provides the following features:
 
 ## Reader monad
 
-_DOC-WIP: Document auto-generation of a Reader monad that has a fixed environment_
+A _Reader monad_ is a monad that carries with in an _environment_.  The _environment_ is used to carry some external state through the monadic computation.  This state can either be values or functions.  This is often how settings are injected into a pure computation or even how dependency-injection is done in the functional world (if the state contains functions).
+
+The `[Reader(Env)]` code-gen wraps up the language-ext built-in [`[Reader]` monad](https://github.com/louthy/language-ext/tree/master/LanguageExt.Core/DataTypes/Reader).  So, instead of having to type `Reader<Env, A>` the `Env` can be baked-in to the wrapper.  This makes using the type much easier.
+
+The code-gen also looks for methods in the `Env` type and then adds them as regular methods to the new wrapper type.  This makes working with injected functionality much, much simpler.
 
 **Example 1**
 
@@ -210,6 +214,30 @@ public partial struct Subsystem<A>
 {
 }
 ```
+This example injects all the IO functionality into the `Subsystem<A>` type.
+
+Here's an example `IO` type:
+```c#
+public interface IO
+{
+    Seq<string> ReadAllLines(string fileName);
+    Unit WriteAllLines(string fileName, Seq<string> lines);
+    Person ReadFromDB();
+    int Zero { get; }
+}
+```
+This can then be used in a LINQ expression directly:
+```c#
+    var comp = from ze in Subsystem.Zero
+               from ls in Subsystem.ReadAllLines("c:/test.txt")
+               from _  in Subsystem.WriteAllLines("c:/test-copy.txt", ls)
+               select ls.Count;
+```
+And run with an injected implementation, which could be the real IO methods or mocked ones:
+```c#
+var res = comp.Run(new RealIO()).IfFail(0);
+```
+And so the `[Reader]` code-gen is your own personal monad builder that leverages the existing power of the `Reader` monad built into language-ext.
 
 ## RWS monad
 
