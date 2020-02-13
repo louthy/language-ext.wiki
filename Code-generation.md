@@ -121,6 +121,7 @@ public interface Maybe<A>
     Maybe<A> Nothing();
 }
 ```
+[Click here to see the generated code](https://gist.github.com/louthy/b2a494aa93e055aefc2103ca9fca7ecf)
 
 **Example 3**
 
@@ -133,6 +134,7 @@ public abstract partial class Shape<NumA, A> where NumA : struct, Num<A>
     public abstract Shape<NumA, A> Prism(A width, A height);
 }
 ```
+[Click here to see the generated code](https://gist.github.com/louthy/1c308a5772d0cc8248de30ef3db8a53b)
 
 The `[Union]` code-generator provides the following features:
 * Addition of extra members to the union-type
