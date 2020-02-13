@@ -86,7 +86,9 @@ The `[Record]` code-generator provides the following features:
 
 ## Discriminated union / sum-types
 
-_DOC-WIP: Document discriminated unions from an interface_
+[Discriminated unions/sum-types](https://en.wikipedia.org/wiki/Tagged_union) are like enums in that they can be in one on N states (often called _cases_).  Except each _case_ can have attributes like a Record.  They contain either `readonly` fields or properties with `{ get; }` accessors-only.  A _case_ acts like a value - like `DateTime` in the .NET Framework.  And because of that can have equality, ordering, and hash-code implementations provided automatically.  
+
+The code-generation will work with either `struct` or `class` cases.  The base-type of the case can either be an `interface` or an `abstract class`.  If an `abstract class` is used then the type will gain operators for equality and ordering.
 
 **Example 1**
 
@@ -119,6 +121,21 @@ public interface Maybe<A>
     Maybe<A> Nothing();
 }
 ```
+
+**Example 3**
+
+```c#
+[Union]
+public abstract partial class Shape<NumA, A> where NumA : struct, Num<A>
+{
+    public abstract Shape<NumA, A> Rectangle(A width, A length);
+    public abstract Shape<NumA, A> Circle(A radius);
+    public abstract Shape<NumA, A> Prism(A width, A height);
+}
+```
+
+_TODO: More documentation and example of generated code_
+
 ## Reader monad
 
 _DOC-WIP: Document auto-generation of a Reader monad that has a fixed environment_
