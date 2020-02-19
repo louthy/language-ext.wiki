@@ -17,13 +17,17 @@ To use the code-generation features of language-ext (which are totally optional 
 To make the reference **build and design time only** (i.e. your project doesn't gain an additional dependencies because of the code-generator), open up your `csproj` and set the `PrivateAssets` attribute to `all`:
 ```xml
 <ItemGroup>
-  <PackageReference Include="LanguageExt.CodeGen" Version="3.4.0"
-                    OutputItemType="CodeGenerationRoslynPlugin"
-                    PrivateAssets="all" />
-  <PackageReference Include="CodeGeneration.Roslyn.BuildTime" 
-                    Version="0.7.5-alpha" 
-                    PrivateAssets="all" />
-  <DotNetCliToolReference Include="dotnet-codegen" Version="0.7.5-alpha" /></ItemGroup>
+    <PackageReference Include="LanguageExt.Core" Version="3.4.9" />
+
+    <PackageReference Include="LanguageExt.CodeGen" Version="3.4.9"
+                      PrivateAssets="all" />
+
+    <PackageReference Include="CodeGeneration.Roslyn.BuildTime"
+                      Version="0.6.1"
+                      PrivateAssets="all" />
+
+    <DotNetCliToolReference Include="dotnet-codegen" Version="0.6.1" />
+</ItemGroup>
 ```
 
 > Obviously, update the `Version` attributes to the appropriate values.  Also note that you will probably need the latest VS2019+ for this to work.  Even early versions of VS2019 seem to have problems.
