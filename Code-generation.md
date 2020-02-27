@@ -206,9 +206,11 @@ The `[Union]` code-generator provides the following features:
 
 ## Free monads
 
-The `[Free]` code-gen takes a functor (a type that supports `Map(M<A>, Func<A, M<B>>)`) and gives you a monad _for free_.
+The `[Free]` code-gen takes a functor - a type that supports `Map(M<A>, Func<A, M<B>>)` - and gives you a monad _for free_.
 
-Below, is a the classic example of a `Maybe` type (also known as `Option`, but we're using the Haskell naming parlance here).  It works in a similar way to the [discriminate-union](#discriminated-union--sum-types) code-gen, in that it creates _case classes_ for each method-declaration in the `interface`, and a `static class` (without the generic arguments) for constructor functions and various extension methods.
+It works in a similar way to the [discriminated-union](#discriminated-union--sum-types) code-gen, in that it creates _case classes_ for each method-declaration in the `interface`, and a `static class` (without the generic arguments) for constructor functions and various extension methods.
+
+Below, is a the classic example of a `Maybe` type (also known as `Option`, we're using the Haskell naming parlance here). 
 ```c#
 [Free]
 public interface Maybe<A>
@@ -246,7 +248,7 @@ var r2 = from a in ma
 ```
 And so, in 11 lines of code, we have created a `Maybe` monad that captures the short-cutting behaviour of `Nothing`.
 
-Like, the discriminated-unions, the `[Free]` types allow for deconstructing the values when pattern-maching:
+As with the discriminated-unions, `[Free]` types allow for deconstructing the values when pattern-maching:
 ```c#
 var txt = r1 switch
 {
@@ -254,7 +256,7 @@ var txt = r1 switch
     _                 => "No value"
 };
 ```
-The type behind a free monad (in Haskell or Scala for example) usually has one of two cases:
+The type 'behind' a free monad (in Haskell or Scala for example) usually has one of two cases:
 
 * `Pure`
 * `Free`  
@@ -264,7 +266,9 @@ The type behind a free monad (in Haskell or Scala for example) usually has one o
 [Pure] A Just(A value);
 [Pure] Unit Nothing();
 ```
-They can be considered _terminal values_.  i.e. just raw data, nothing else.  However, if the `[Pure]` attribute is left off the method-declaration then we gain an extra field in the generated case type: `Next`.  `Next` is a `Func<*, M<A>>` - the `*` will be the return type of the method-declaration.
+They can be considered _terminal values_.  i.e. just raw data, nothing else.  However, if the `[Pure]` attribute is left off the method-declaration then we gain an extra field in the generated case type: `Next`.  
+
+`Next` is a `Func<*, M<A>>` - the `*` will be the return type of the method-declaration.
 
 For example:
 ```c#
@@ -329,7 +333,7 @@ Which we can then run:
 var result = Interpret(dsl);
 ```
 Notice how the result type of the interpreter is `Either`. We can use any result type we like, for example we could make the interpreter asynchronous:
-```
+```c#
 public static async Task<A> InterpretAsync<A>(FreeIO<A> ma) => ma switch
 {
     Pure<A> (var value)                            => value,
@@ -342,12 +346,13 @@ Which can be run:
 ```c#
 var res = await InterpretAsync(dsl);
 ```
-And so, the implementation of the interpreter is up to you.  It can also take extra arguments so that state can be carried through the operations.  Another trick is to create a _mock_ interpreter for unit-testing code that uses IO without having to ever do real IO.  The logic gets tested, which is what is often the most important aspects of unit tests.
+And so, the implementation of the interpreter is up to you.  It can also take extra arguments so that state can be carried through the operations.  Another trick is to create a _mock_ interpreter for unit-testing code that uses IO without having to ever do real IO.  The logic gets tested, which is what is often the most important aspect of unit testing.
 
 Some caveats though:
-* The recursive nature of the interpreter means large operations could blow the stack
-* Although it's the perfect abstraction of IO, it does come with some additional performance costs.  Generating the DSL before interpreting it is obviously not as efficient as directly calling the IO functions.  
+* The recursive nature of the interpreter means large operations could blow the stack.  This can be dealt with using a functional co-routines/trampolining trick, but that's beyond the scope of this doc.
+* Although it's the perfect abstraction for IO, it does come with some additional performance costs.  Generating the DSL before interpreting it is obviously not as efficient as directly calling the IO functions.  
 
+Caveats aside, the free-monad allows for complete abstraction from side-effects, and makes all operations pure.  This is incredibly powerful. 
 
 ## Reader monad
 
