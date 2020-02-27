@@ -262,7 +262,7 @@ public interface Maybe<A>
     [Pure] A Nothing();
 }
 ```
-If you don't need to capture bespoke rules in the `Map` function, then the you can just let the code-gen build it for you.
+If you don't need to capture bespoke rules in the `Map` function, the code-gen will build it for you.
 
 A monad, a functor, and a discriminated union in 6 lines of code.  Nice.
 
