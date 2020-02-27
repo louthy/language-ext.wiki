@@ -3,6 +3,7 @@ Language-ext provides a number of code generation features to help make working 
 * [Setup](#setup)
 * [Records / Product-types](#record--product-types)
 * [Discriminated unions / Sum-types](#discriminated-union--sum-types)
+* [`Free` monads](#free-monads)
 * [`Reader` monad](#reader-monad)
 * [`RWS` monad](#rws-monad)
 * [Transformation of Immutable Types](#transformation-of-immutable-types)
@@ -202,6 +203,150 @@ The `[Union]` code-generator provides the following features:
       * Provides lower-case variants to the fields/properties that are lenses
       * Lenses allow composition of property/field transformation so that nested immutable types can be transformed easily
       * So the field `public readonly string Surname` will get a lens field: `public static Lens<Person, string> surname`
+
+## Free monad
+
+The `[Free]` code-gen takes a functor (a type that supports `Map(M<A>, Func<A, M<B>>)`) and gives you a monad _for free_.
+
+Below, is a the classic example of a `Maybe` type (also known as `Option`, but we're using the Haskell naming parlance here).  It works in a similar way to the [discriminate-union](#discriminated-union--sum-types) code-gen, in that it creates _case classes_ for each method-declaration in the `interface`, and a `static class` (without the generic arguments) for constructor functions and various extension methods.
+```c#
+[Free]
+public interface Maybe<A>
+{
+    [Pure] A Just(A value);
+    [Pure] Unit Nothing();
+
+    public static Maybe<B> Map<B>(Maybe<A> ma, Func<A, B> f) => ma switch
+    {
+        Just<A>(var x) => Maybe.Just(f(x)),
+        _              => Maybe.Nothing<B>()
+    };
+}
+```
+The difference between the `[Union]` code-gen and this is that:
+
+* Every case construction function has its return type changed `M<A>` where `M` is the free type. So `Unit Nothing()` becomes `Maybe<A> Nothing()`
+* A monadic `Bind` function is provided which uses the provided `Map` to provide monadic binding
+* Additional extension methods for: `Map`, `Select`, `SelectMany`, and `Flatten` 
+
+All of this means that the code above enables:
+```c#
+var ma = Maybe.Just(10);
+var mb = Maybe.Just(20);
+var mn = Maybe.Nothing<int>();
+
+var r1 = from a in ma
+         from b in mb
+         select a + b;  // Just(30)
+
+var r2 = from a in ma
+         from b in mb
+         from _ in mn
+         select a + b;  // Nothing
+```
+And so, in 11 lines of code, we have created a `Maybe` monad that captures the short-cutting behaviour of `Nothing`.
+
+Like, the discriminated-unions, the `[Free]` types allow for deconstructing the values when pattern-maching:
+```c#
+var txt = r1 switch
+{
+    Just<int> (var x) => $"Value is {x}",
+    _                 => "No value"
+};
+```
+The type behind a free monad (in Haskell or Scala for example) usually has one of two cases:
+
+* `Pure`
+* `Free`  
+
+`Pure` is what we've used so far, and that's why `Just` and `Nothing` had the `Pure` attribute before them:
+```c#
+[Pure] A Just(A value);
+[Pure] Unit Nothing();
+```
+They can be considered _terminal values_.  i.e. just raw data, nothing else.  However, if the `[Pure]` attribute is left off the method-declaration then we gain an extra field in the generated case type: `Next`.  `Next` is a `Func<*, M<A>>` - the `*` will be the return type of the method-declaration.
+
+For example:
+```c#
+[Free]
+public interface FreeIO<T>
+{
+    [Pure] T Pure(T value);
+    [Pure] T Fail(Error error);
+    string ReadAllText(string path);
+    Unit WriteAllText(string path, string text);
+}
+```
+Note that now we're not providing a `Map` function.  We _can_, but one will be provided by default if you don't need any special rules (like the short-cutting behaviour of `Maybe`).
+
+If we look at the generated code for `ReadAllText` (which doesn't have a `[Pure]` attribute), then we see that the return type of `string` has now been injected into this additional `Next` function which is provided as the last argument.
+```c#
+    public sealed class ReadAllText<T> : FreeIO<T>, System.IEquata...
+    {
+        public readonly string Path;
+        public readonly System.Func<string, FreeIO<T>> Next;
+        public ReadAllText(string Path, System.Func<string, FreeIO<T>> Next)
+        {
+            this.Path = Path;
+            this.Next = Next;
+        }
+```
+Why is all this important?  Well, it allows for actions to be chained together into a DSL. 
+```c#
+var dsl = new ReadAllText<Unit>("I:\\temp\\test.txt", 
+              txt => new WriteAllText<Unit>("I:\\temp\\test2.txt", txt, 
+                  _ => new Pure<Unit>(unit)));
+```
+You should be able to see now why the `[Pure]` types are _terminal values_.  They are used at the end of the chain of DSL values to signify a result.
+
+But that's all quite ugly, so we can leverage the monadic aspect of the type:
+```c#
+var dsl = from t in FreeIO.ReadAllText("I:\\temp\\test.txt")
+          from _ in FreeIO.WriteAllText("I:\\temp\\test2.txt", t)
+          select unit;
+```
+The DSL itself doesn't _do_ anything, it's just a pure data-structure representing the actions of the DSL.  And so, we need an interpreter to run it (which you write).  This is a simple example:
+```c#
+public static Either<Error, A> Interpret<A>(FreeIO<A> ma) => ma switch
+{
+    Pure<A> (var value)                            => value,
+    Fail<A> (var error)                            => error,  
+    ReadAllText<A> (var path, var next)            => Interpret(next(Read(path))),
+    WriteAllText<A> (var path, var text, var next) => Interpret(next(Write(path, text))),
+};
+
+static string Read(string path) => 
+    File.ReadAllText(path);
+
+static Unit Write(string path, string text)
+{
+    File.WriteAllText(path, text);
+    return unit;
+}
+```
+Which we can then run:
+```c#
+var result = Interpret(dsl);
+```
+Notice how the result type of the interpreter is `Either`. We can use any result type we like, for example we could make the interpreter asynchronous:
+```
+public static async Task<A> InterpretAsync<A>(FreeIO<A> ma) => ma switch
+{
+    Pure<A> (var value)                            => value,
+    Fail<A> (var error)                            => await Task.FromException<A>(error),  
+    ReadAllText<A> (var path, var next)            => await InterpretAsync(next(await File.ReadAllTextAsync(path))),
+    WriteAllText<A> (var path, var text, var next) => await InterpretAsync(next(await File.WriteAllTextAsync(path, text).ToUnit())),
+};
+```
+Which can be run:
+```c#
+var res = await InterpretAsync(dsl);
+```
+And so, the implementation of the interpreter is up to you.  It can also take extra arguments so that state can be carried through the operations.  Another trick is to create a _mock_ interpreter for unit-testing code that uses IO without having to ever do real IO.  The logic gets tested, which is what is often the most important aspects of unit tests.
+
+Some caveats though:
+* The recursive nature of the interpreter means large operations could blow the stack
+* Although it's the perfect abstraction of IO, it does come with some additional performance costs.  Generating the DSL before interpreting it is obviously not as efficient as directly calling the IO functions.  
 
 
 ## Reader monad
