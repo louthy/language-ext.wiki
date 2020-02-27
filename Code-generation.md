@@ -206,7 +206,7 @@ The `[Union]` code-generator provides the following features:
 
 ## Free monads
 
-The `[Free]` code-gen takes a functor - a type that supports `Map(M<A>, Func<A, M<B>>)` - and gives you a monad _for free_.
+The `[Free]` code-gen takes a functor - a type that supports `Map(M<A>, Func<A, M<B>>)` - and gives you a _monad for free_.
 
 It works in a similar way to the [discriminated-union](#discriminated-union--sum-types) code-gen, in that it creates _case classes_ for each method-declaration in the `interface`, and a `static class` (without the generic arguments) for constructor functions and various extension methods.
 
@@ -225,7 +225,9 @@ public interface Maybe<A>
     };
 }
 ```
-The difference between the `[Union]` code-gen and this is that:
+[Click here to see the generated code](https://gist.github.com/louthy/a76bc757f5c850789be83538464f7aef)
+
+The difference between the`[Free]` and the  `[Union]` code-gen and is:
 
 * Every case construction function has its return type changed `M<A>` where `M` is the free type. So `Unit Nothing()` becomes `Maybe<A> Nothing()`
 * A monadic `Bind` function is provided which uses the provided `Map` to provide monadic binding
@@ -248,9 +250,21 @@ var r2 = from a in ma
 ```
 And so, in 11 lines of code, we have created a `Maybe` monad that captures the short-cutting behaviour of `Nothing`.
 
+But, actually, it's possible to do this in fewer lines of code.  If you don't need to capture specific rules in the functor `Map` function, then the code-gen can also create the `Map` function for you.  And so, this is the same as the code above:
+
+```c#
+[Free]
+public interface Maybe<A>
+{
+    [Pure] A Just(A value);
+    [Pure] Unit Nothing();
+}
+```
+A monad, a functor, and a discriminated union in 6 lines of code.  Nice.
+
 As with the discriminated-unions, `[Free]` types allow for deconstructing the values when pattern-maching:
 ```c#
-var txt = r1 switch
+var txt = ma switch
 {
     Just<int> (var x) => $"Value is {x}",
     _                 => "No value"
@@ -266,7 +280,7 @@ The type 'behind' a free monad (in Haskell or Scala for example) usually has one
 [Pure] A Just(A value);
 [Pure] Unit Nothing();
 ```
-They can be considered _terminal values_.  i.e. just raw data, nothing else.  However, if the `[Pure]` attribute is left off the method-declaration then we gain an extra field in the generated case type: `Next`.  
+They can be considered _terminal values_.  i.e. just raw data, nothing else.  The code generated works in exactly the same way as the common types in language-ext, like `Option`, `Either`, etc.  However, if the `[Pure]` attribute is left off the method-declaration then we gain an extra field in the generated case type: `Next`.  
 
 `Next` is a `Func<*, M<A>>` - the `*` will be the return type of the method-declaration.
 
@@ -281,9 +295,9 @@ public interface FreeIO<T>
     Unit WriteAllText(string path, string text);
 }
 ```
-Note that now we're not providing a `Map` function.  We _can_, but one will be provided by default if you don't need any special rules (like the short-cutting behaviour of `Maybe`).
+[Click here to see the generated code]()https://gist.github.com/louthy/574b70bda8fb4fd4cd922e7fb840ffb6
 
-If we look at the generated code for `ReadAllText` (which doesn't have a `[Pure]` attribute), then we see that the return type of `string` has now been injected into this additional `Next` function which is provided as the last argument.
+If we look at the generated code for the `ReadAllText` case (which doesn't have a `[Pure]` attribute), then we see that the return type of `string` has now been injected into this additional `Next` function which is provided as the last argument.
 ```c#
     public sealed class ReadAllText<T> : FreeIO<T>, System.IEquata...
     {
@@ -295,13 +309,13 @@ If we look at the generated code for `ReadAllText` (which doesn't have a `[Pure]
             this.Next = Next;
         }
 ```
-Why is all this important?  Well, it allows for actions to be chained together into a DSL. 
+Why is all this important?  Well, it allows for actions to be chained together into a continuations style structure. This is useful for building a sequence of actions, very handy for building DSLs.
 ```c#
 var dsl = new ReadAllText<Unit>("I:\\temp\\test.txt", 
               txt => new WriteAllText<Unit>("I:\\temp\\test2.txt", txt, 
                   _ => new Pure<Unit>(unit)));
 ```
-You should be able to see now why the `[Pure]` types are _terminal values_.  They are used at the end of the chain of DSL values to signify a result.
+You should be able to see now why the `[Pure]` types are _terminal values_.  They are used at the end of the chain of continuations to signify a result.
 
 But that's all quite ugly, so we can leverage the monadic aspect of the type:
 ```c#
@@ -309,7 +323,7 @@ var dsl = from t in FreeIO.ReadAllText("I:\\temp\\test.txt")
           from _ in FreeIO.WriteAllText("I:\\temp\\test2.txt", t)
           select unit;
 ```
-The DSL itself doesn't _do_ anything, it's just a pure data-structure representing the actions of the DSL.  And so, we need an interpreter to run it (which you write).  This is a simple example:
+The continuation itself doesn't _do_ anything, it's just a pure data-structure representing the actions of the DSL.  And so, we need an interpreter to run it (which you write).  This is a simple example:
 ```c#
 public static Either<Error, A> Interpret<A>(FreeIO<A> ma) => ma switch
 {
@@ -328,7 +342,7 @@ static Unit Write(string path, string text)
     return unit;
 }
 ```
-Which we can then run:
+We can then run it by passing it the `FreeIO<A>` value:
 ```c#
 var result = Interpret(dsl);
 ```
@@ -342,11 +356,13 @@ public static async Task<A> InterpretAsync<A>(FreeIO<A> ma) => ma switch
     WriteAllText<A> (var path, var text, var next) => await InterpretAsync(next(await File.WriteAllTextAsync(path, text).ToUnit())),
 };
 ```
-Which can be run:
+Which can be run in a similar way, but asynchronously:
 ```c#
 var res = await InterpretAsync(dsl);
 ```
-And so, the implementation of the interpreter is up to you.  It can also take extra arguments so that state can be carried through the operations.  Another trick is to create a _mock_ interpreter for unit-testing code that uses IO without having to ever do real IO.  The logic gets tested, which is what is often the most important aspect of unit testing.
+And so, the implementation of the interpreter is _up to you_.  It can also take extra arguments so that state can be carried through the operations.  In fact it's very easy to use the interpreter to bury all the messy stuff of your application (the IO, maybe some ugly state management, etc.) in one place.  This then allows the code itself (that works with the free-monad to be referentialy transparent.
+
+Another trick is to create a _mock_ interpreter for unit-testing code that uses IO without having to ever do real IO.  The logic gets tested, which is what is often the most important aspect of unit testing, but not real IO occurs.  The arguments to the interpreter can be the mocked state.  
 
 Some caveats though:
 * The recursive nature of the interpreter means large operations could blow the stack.  This can be dealt with using a functional co-routines/trampolining trick, but that's beyond the scope of this doc.
