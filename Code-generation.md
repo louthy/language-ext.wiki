@@ -204,7 +204,7 @@ The `[Union]` code-generator provides the following features:
       * Lenses allow composition of property/field transformation so that nested immutable types can be transformed easily
       * So the field `public readonly string Surname` will get a lens field: `public static Lens<Person, string> surname`
 
-## Free monad
+## Free monads
 
 The `[Free]` code-gen takes a functor (a type that supports `Map(M<A>, Func<A, M<B>>)`) and gives you a monad _for free_.
 
