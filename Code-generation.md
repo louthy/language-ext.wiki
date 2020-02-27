@@ -251,8 +251,7 @@ var r2 = from a in ma
 ```
 And so, in 11 lines of code, we have created a `Maybe` monad that captures the short-cutting behaviour of `Nothing`.
 
-But, actually, it's possible to do this in fewer lines of code.  If you don't need to capture specific rules in the functor `Map` function, then the code-gen can also create the `Map` function for you.  And so, this is the same as the code above:
-
+But, actually, it's possible to do this in fewer lines of code:
 ```c#
 [Free]
 public interface Maybe<A>
@@ -261,6 +260,8 @@ public interface Maybe<A>
     [Pure] A Nothing();
 }
 ```
+If you don't need to capture bespoke rules in the `Map` function, then the you can just let the code-gen build it for you.
+
 A monad, a functor, and a discriminated union in 6 lines of code.  Nice.
 
 As with the discriminated-unions, `[Free]` types allow for deconstructing the values when pattern-maching:
@@ -279,7 +280,7 @@ The type 'behind' a free monad (in Haskell or Scala for example) usually has one
 `Pure` is what we've used so far, and that's why `Just` and `Nothing` had the `Pure` attribute before them:
 ```c#
 [Pure] A Just(A value);
-[Pure] Unit Nothing();
+[Pure] A Nothing();
 ```
 They can be considered _terminal values_.  i.e. just raw data, nothing else.  The code generated works in exactly the same way as the common types in language-ext, like `Option`, `Either`, etc.  However, if the `[Pure]` attribute is left off the method-declaration then we gain an extra field in the generated case type: `Next`.  
 
