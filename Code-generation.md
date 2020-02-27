@@ -297,7 +297,7 @@ public interface FreeIO<T>
     Unit WriteAllText(string path, string text);
 }
 ```
-[Click here to see the generated code]()https://gist.github.com/louthy/574b70bda8fb4fd4cd922e7fb840ffb6
+[Click here to see the generated code](https://gist.github.com/louthy/574b70bda8fb4fd4cd922e7fb840ffb6)
 
 If we look at the generated code for the `ReadAllText` case (which doesn't have a `[Pure]` attribute), then we see that the return type of `string` has now been injected into this additional `Next` function which is provided as the last argument.
 ```c#
