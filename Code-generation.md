@@ -216,7 +216,7 @@ Below, is a the classic example of a `Maybe` type (also known as `Option`, we're
 public interface Maybe<A>
 {
     [Pure] A Just(A value);
-    [Pure] Unit Nothing();
+    [Pure] A Nothing();
 
     public static Maybe<B> Map<B>(Maybe<A> ma, Func<A, B> f) => ma switch
     {
@@ -229,7 +229,7 @@ public interface Maybe<A>
 
 The difference between the`[Free]` and the  `[Union]` code-gen and is:
 
-* Every case construction function has its return type changed `M<A>` where `M` is the free type. So `Unit Nothing()` becomes `Maybe<A> Nothing()`
+* Every case construction function has its return type changed `M<A>` where `M` is the free type. So `A Nothing()` becomes `Maybe<A> Nothing()`
 * A monadic `Bind` function is provided which uses the provided `Map` to provide monadic binding
 * Additional extension methods for: `Map`, `Select`, `SelectMany`, and `Flatten` 
 
@@ -257,7 +257,7 @@ But, actually, it's possible to do this in fewer lines of code.  If you don't ne
 public interface Maybe<A>
 {
     [Pure] A Just(A value);
-    [Pure] Unit Nothing();
+    [Pure] A Nothing();
 }
 ```
 A monad, a functor, and a discriminated union in 6 lines of code.  Nice.
