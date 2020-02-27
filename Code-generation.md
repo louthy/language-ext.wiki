@@ -1,5 +1,7 @@
 Language-ext provides a number of code generation features to help make working with the functional paradigm easier in C#.
 
+> "Code is a liability but also an asset, reduce the code for the same results and we reduce the liabilities but keep the assets" - Paul Louth
+
 * [Setup](#setup)
 * [Records / Product-types](#record--product-types)
 * [Discriminated unions / Sum-types](#discriminated-union--sum-types)
