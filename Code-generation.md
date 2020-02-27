@@ -362,7 +362,7 @@ Which can be run in a similar way, but asynchronously:
 ```c#
 var res = await InterpretAsync(dsl);
 ```
-And so, the implementation of the interpreter is _up to you_.  It can also take extra arguments so that state can be carried through the operations.  In fact it's very easy to use the interpreter to bury all the messy stuff of your application (the IO, maybe some ugly state management, etc.) in one place.  This then allows the code itself (that works with the free-monad to be referentialy transparent.
+And so, the implementation of the interpreter is _up to you_.  It can also take extra arguments so that state can be carried through the operations.  In fact it's very easy to use the interpreter to bury all the messy stuff of your application (the IO, maybe some ugly state management, etc.) in one place.  This then allows the code itself (that works with the free-monad) to be referentialy transparent.
 
 Another trick is to create a _mock_ interpreter for unit-testing code that uses IO without having to ever do real IO.  The logic gets tested, which is what is often the most important aspect of unit testing, but not real IO occurs.  The arguments to the interpreter can be the mocked state.  
 
