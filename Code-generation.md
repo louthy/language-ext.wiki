@@ -212,8 +212,6 @@ Free monads allow the programmer to take a functor and turn it into a _monad for
 
 The `[Free]` code-gen attribute provides this functionality in C#.
 
-It works in a similar way to the [discriminated-union](#discriminated-union--sum-types) code-gen, in that it creates _case classes_ for each method-declaration in the `interface`, and a `static class` (without the generic arguments) for constructor functions and various extension methods.
-
 Below, is a the classic example of a `Maybe` type (also known as `Option`, here we're using the Haskell naming parlance to avoid confusion with the language-ext type).
 ```c#
 [Free]
