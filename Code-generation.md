@@ -229,14 +229,8 @@ public interface Maybe<A>
 ```
 [Click here to see the generated code](https://gist.github.com/louthy/a76bc757f5c850789be83538464f7aef)
 
-The difference between the`[Free]` and the  `[Union]` code-gen and is:
+The `Maybe<A>` type can then be used as a monad:
 
-* Every case construction function in the generated `Maybe` static class has its return type changed to `Maybe<A>` where. So `A Nothing()` becomes `Maybe<A> Nothing()`
-* A monadic `Bind` function is provided which uses the provided `Map` function to turn the `Maybe<A>` data-type into a `Maybe<A>` monad.
- * This is enabled by the requirement of at least one `[Pure]` function that takes a single argument of type `A` and returns an `A`.  In this case it's the `Just` function.
-* Additional extension methods for: `Map`, `Select`, `SelectMany`, and `Flatten` completing the set of basic methods to make the type work with LINQ.
-
-All of this means that the code above enables:
 ```c#
 var ma = Maybe.Just(10);
 var mb = Maybe.Just(20);
