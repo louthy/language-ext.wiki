@@ -275,3 +275,37 @@ This is where the use of traits makes this a bit easier to manage.  Instead of i
 ```
 We could quite easily build a test version of these behaviours, and a `TestRuntime` for unit-testing.
 
+How can we use those functions?
+```c#
+    // Define a runtime agnostic file copying function
+    public static Eff<RT, Unit> CopyFile<RT>(string source, string dest) 
+        where RT : struct, HasFile<RT> =>
+            from lines in default(RT).FileEff.Map(rt => rt.ReadAllLines(source))
+            from _     in default(RT).FileEff.Map(rt => rt.WriteAllLines(dest, lines))
+            select unit;
+
+    // Try it
+    var result = CopyFile<LiveRuntime>(src, dest);
+    result.RunIO(new LiveRuntime());
+```
+Urggh!  That's not an improvement, that `default(RT).FileEff.Map` nonsense is ugly and hard to read.  We're not declarative here.  So we wrap them in `static` functions
+```c#
+    public static class File<RT>
+        where RT : struct, HasFile<RT>
+    {
+        public static string[] readAllLines(string path) =>
+            default(RT).FileEff.Map(rt => rt.ReadAllLines(path));
+
+        public static Unit writeAllLines(string path, string[] lines) =>
+            default(RT).FileEff.Map(rt => rt.WriteAllLines(path, lines));
+    }
+```
+Now we can write the `CopyFile` function like this:
+```c#
+    // Define a runtime agnostic file copying function
+    public static Eff<RT, Unit> CopyFile<RT>(string source, string dest) 
+        where RT : struct, HasFile<RT> =>
+            from lines in File<RT>.readAllLines(source)
+            from _     in File<RT>.writeAllLines(dest, lines)
+            select unit;
+```
