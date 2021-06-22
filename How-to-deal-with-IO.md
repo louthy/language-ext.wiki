@@ -60,7 +60,7 @@ The `Func<A>` is a data structure that captures the invocation, it captures the 
 
 Instead of using `Func<A>` we could instead define a `delegate`:
 ```c#
-    public delegate Fin<A> IO<A>();
+    public delegate Either<Error, A> IO<A>();
 ```
 Then update our `readAllText` and add a `writeAllText` function:
 ```c#
