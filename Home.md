@@ -11,6 +11,7 @@
 * [Does C# Dream of Electric Monads?](https://github.com/louthy/language-ext/wiki/Does-C%23-Dream-Of-Electric-Monads%3F)
 * [Cond & Subj](https://github.com/louthy/language-ext/wiki/Cond-&-Subj) - Conditional types
 * [What are Discriminated Unions?](https://github.com/louthy/language-ext/wiki/What-are-Discriminated-Unions%3F)
+* [How to deal with IO]()
 
 ## related projects
 
