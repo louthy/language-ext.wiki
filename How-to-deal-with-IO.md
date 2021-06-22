@@ -39,7 +39,7 @@ To deal with the real-world _`World`_, we need to somehow capture _actions_ on t
 What is a pure data representation of side-effect?  The simplest is a lambda:
 
 ```c#
-    static Func<Option<string>> readAllLines(string path) =>
+    static Func<Option<string[]>> readAllLines(string path) =>
         () => 
         {
             try
@@ -62,11 +62,11 @@ Instead of using `Func<A>` we could instead define a `delegate`:
 ```
 Then update our `readAllLines` and add a `writeAllLines` function:
 ```c#
-    static IO<string> readAllLines(string path) =>
+    static IO<string[]> readAllLines(string path) =>
         () => File.ReadAllLines(path);
 
     static IO<string> writeAllLines(string path, string[] lines) =>
-        () => File.WriteAllLines(path, lines);
+        () => { File.WriteAllLines(path, lines); return unit; }
 ```
 And some supporting functions:
 ```c#
@@ -89,9 +89,9 @@ And some supporting functions:
             f(ma());
 
         public IO<B> SelectMany<A, B>(this IO<A> ma, Func<A, IO<B>> f) => () =>
-            f(ma());
+            f(ma())();
 
-        public IO<C> SelectMany<A, B, C>(this IO<A> ma, Func<A, IO<B>> bind, Func<A, B, C> project) => () =>
+        public IO<C> SelectMany<A, B, C>(this IO<A> ma, Func<A, IO<B>> bind, Func<A, B, C> project) => 
             ma.SelectMany(a => bind(a).Select(b => project(a, b)));
     }
 ```
@@ -118,6 +118,84 @@ What can't we do?
     * Running the computation is a bit of a black box
 
 ## `Reader<Env, A>`
+
+Let's try to solve the injection of mocked IO.  How would we do that?  Using a DI framework is not an option, we want to do this in a purely functional way.  If we extend the `IO<A>` type to have an _environment_, then we could thread the environment through the computation.  You could think of the _enviroment_ like the `World` type mentioned ealier:
+
+```c#
+    public delegate Either<Error, A> IO<Env, A>(Env env);
+```
+We've extended the IO `delegate` to have an additional parameter of `Env`.  It can be anything we want.  But importantly, we don't return an environment, and so it's fixed.  Let's change the implementation:
+
+```c#
+    public static class IOExtensions
+    {
+        // Wrap up the error handling
+        public Either<Error, A> Run<Env, A>(this IO<A> ma, Env env)
+        {
+            try
+            {
+                 return ma(env);
+            }
+            catch(Exception e)
+            {
+                 return Error.New("IO error", e);
+            }
+        }
+
+        public IO<Env, B> Select<Env, A, B>(this IO<Env, A> ma, Func<A, B> f) => env =>
+            f(ma(env));
+
+        public IO<Env, B> SelectMany<Env, A, B>(this IO<Env, A> ma, Func<A, IO<Env, B>> f) => env =>
+            f(ma(env))(env);
+
+        public IO<Env, C> SelectMany<Env, A, B, C>(this IO<Env, A> ma, Func<A, IO<Env, B>> bind, Func<A, B, C> project) =>
+            ma.SelectMany(a => bind(a).Select(b => project(a, b)));
+    }
+```
+Then update our `readAllLines` and add a `writeAllLines` function:
+```c#
+    public interface FileIO
+    {
+        string[] ReadAllLines(string path);
+        Unit WriteAllLines(string path, string[] lines);
+    }
+
+    static IO<Env, string[]> readAllLines<Env>(string path) 
+        where Env : FileIO =>
+            env => env.ReadAllLines(path);
+
+    static IO<Env, string> writeAllLines<Env>(string path, string[] lines)
+        where Env : FileIO =>
+            env => env.WriteAllLines(path, lines);
+```
+We have now defined an interface called `FileIO` and added constraints to the `Env` that is passed to `readAllLines` and `writeAllLines`.  That means we can inject our own defintions of `readAllLines` and `writeAllLines`.
+
+```c#
+
+    public class LiveEnv : FileIO
+    {
+        public string[] ReadAllLines(string path) => File.ReadAllLines(path);
+        public Unit WriteAllLines(string path, string[] lines) => { File.WriteAllLines(path, lines); return unit; }
+    }
+
+    // Create the application environment (we do this once at app startup)
+    var appEnv = new LiveEnv();
+
+    // Create the pure computation
+    var computation = from lines in readAllLines<LiveEnv>(inpath)
+                      from _     in writeAllLines<LiveEnv>(outpath, lines)
+                      select unit;
+
+    // Run the computation with the environment:
+    Either<Error, Unit> result = computation.Run(appEnv);
+```
+
+What have we gained?  
+* The construction of `computation` is pure
+* All side-effects are now encapsulated and run in a single function `Run`
+* Exceptions are elegantly handled, returning a type that we can work with: `Either<Error, A>`
+* We have completely abstracted away from the side-effecting operations
+    * We can inject our own effects, which makes testing easier
 
 
 ## `Aff` and `Eff` monad
