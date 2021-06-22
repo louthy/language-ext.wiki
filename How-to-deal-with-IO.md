@@ -196,6 +196,11 @@ What have we gained?
 * Exceptions are elegantly handled, returning a type that we can work with: `Either<Error, A>`
 * We have completely abstracted away from the side-effecting operations
     * We can inject our own effects, which makes testing easier
+* As well as injectable behaviours, we can use the `Env` to pass through configuration data, which also abstracts away from global configuration state.
+
+We have captured some of the original `HandleEvent` example from the beginning of this document.  The main difference is we don't return a new `Env`, because we're modifying the real world.
+
+This new definition of `IO<Env, A>` is the `Reader<Env, A>` from language-ext.  So think of the `Reader` as a way of threading a static world through the computation.
 
 
 ## `Aff` and `Eff` monad
