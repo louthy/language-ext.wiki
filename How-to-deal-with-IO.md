@@ -6,6 +6,7 @@
 * [`Reader<A>`](#readerenv-a)
 * [`Aff` and `Eff` monad](#aff-and-eff-monad)
    * [Building a runtime](#building-a-runtime)
+   * [Building a test runtime](#building-a-test-runtime)
 
 ## Introduction
 
