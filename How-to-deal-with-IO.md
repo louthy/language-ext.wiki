@@ -40,12 +40,12 @@ To deal with the real-world _`World`_, we need to somehow capture _actions_ on t
 What is a pure data representation of side-effect?  The simplest is a lambda:
 
 ```c#
-    static Func<Option<string[]>> readAllLines(string path) =>
+    static Func<Option<string>> readAllText(string path) =>
         () => 
         {
             try
             {
-                return File.ReadAllLines(path);
+                return File.ReadAllText(path);
             }
             catch
             {
@@ -61,13 +61,13 @@ Instead of using `Func<A>` we could instead define a `delegate`:
 ```c#
     public delegate Fin<A> IO<A>();
 ```
-Then update our `readAllLines` and add a `writeAllLines` function:
+Then update our `readAllText` and add a `writeAllText` function:
 ```c#
-    static IO<string[]> readAllLines(string path) =>
-        () => File.ReadAllLines(path);
+    static IO<string> readAllText(string path) =>
+        () => File.ReadAllText(path);
 
-    static IO<string> writeAllLines(string path, string[] lines) =>
-        () => { File.WriteAllLines(path, lines); return unit; }
+    static IO<string> writeAllText(string path, string text) =>
+        () => { File.WriteAllText(path, text); return unit; }
 ```
 And some supporting functions:
 ```c#
@@ -98,8 +98,8 @@ And some supporting functions:
 ```
 We can now compose our IO:
 ```c#
-    var computation = from lines in readAllLines(inpath)
-                      from _     in writeAllLines(outpath, lines)
+    var computation = from text in readAllText(inpath)
+                      from _     in writeAllText(outpath, text)
                       select unit;
 ```
 This gives us a pure data representation of the IO, we can then safely invoke it:
@@ -153,38 +153,38 @@ We've extended the IO `delegate` to have an additional parameter of `Env`.  It c
             ma.SelectMany(a => bind(a).Select(b => project(a, b)));
     }
 ```
-Then update our `readAllLines` and add a `writeAllLines` function:
+Then update our `readAllText` and add a `writeAllText` function:
 ```c#
     public interface FileIO
     {
-        string[] ReadAllLines(string path);
-        Unit WriteAllLines(string path, string[] lines);
+        string ReadAllText(string path);
+        Unit WriteAllText(string path, string text);
     }
 
-    static IO<Env, string[]> readAllLines<Env>(string path) 
+    static IO<Env, string> readAllText<Env>(string path) 
         where Env : FileIO =>
-            env => env.ReadAllLines(path);
+            env => env.ReadAllText(path);
 
-    static IO<Env, string> writeAllLines<Env>(string path, string[] lines)
+    static IO<Env, string> writeAllText<Env>(string path, string text)
         where Env : FileIO =>
-            env => env.WriteAllLines(path, lines);
+            env => env.WriteAllText(path, text);
 ```
-We have now defined an interface called `FileIO` and added constraints to the `Env` that is passed to `readAllLines` and `writeAllLines`.  That means we can inject our own defintions of `readAllLines` and `writeAllLines`.  It also means we're declaring upfront (via the constraints) the expected IO operations in the function.
+We have now defined an interface called `FileIO` and added constraints to the `Env` that is passed to `readAllText` and `writeAllText`.  That means we can inject our own defintions of `readAllText` and `writeAllText`.  It also means we're declaring upfront (via the constraints) the expected IO operations in the function.
 
 ```c#
 
     public class LiveEnv : FileIO
     {
-        public string[] ReadAllLines(string path) => File.ReadAllLines(path);
-        public Unit WriteAllLines(string path, string[] lines) => { File.WriteAllLines(path, lines); return unit; }
+        public string ReadAllText(string path) => File.ReadAllText(path);
+        public Unit WriteAllText(string path, string text) => { File.WriteAllText(path, text); return unit; }
     }
 
     // Create the application environment (we do this once at app startup)
     var appEnv = new LiveEnv();
 
     // Create the pure computation
-    var computation = from lines in readAllLines<LiveEnv>(inpath)
-                      from _     in writeAllLines<LiveEnv>(outpath, lines)
+    var computation = from text in readAllText<LiveEnv>(inpath)
+                      from _    in writeAllText<LiveEnv>(outpath, text)
                       select unit;
 
     // Run the computation with the environment:
@@ -232,8 +232,8 @@ The key aspect of this opinionated approach is less about the monadic types them
 ```c#
     public interface FileIO
     {
-        string[] ReadAllLines(string path);
-        Unit WriteAllLines(string path, string[] lines);
+        string ReadAllText(string path);
+        Unit WriteAllText(string path, string text);
     }
 ```
 It's the same.  The difference is how this makes it into the runtime, we don't derive our runtime-type from `FileIO`, instead we create a _trait_ interface.  By convention we will prefix the trait interface name with `Has`, where we state the runtime 'Has file IO' for example:
@@ -250,9 +250,9 @@ It is important to follow the constraint convention too.  We're saying the runti
 Now let's build a runtime:
 
 ```c#
-    public struct LiveRuntime : HasFile<Runtime>
+    public struct LiveRuntime : HasFile<LiveRuntime>
     {
-        public Eff<RT, FileIO> FileEff => SuccessEff(LiveFileIO.Default);
+        public Eff<LiveRuntime, FileIO> FileEff => SuccessEff(LiveFileIO.Default);
     }
 ```
 
@@ -263,12 +263,12 @@ This is where the use of traits makes this a bit easier to manage.  Instead of i
     {
         public static readonly FileIO Default = new LiveFileIO();
 
-        public string[] readAllLines(string path) =>
-            File.ReadAllLines(path);
+        public string readAllText(string path) =>
+            File.ReadAllText(path);
 
-        public string writeAllLines(string path, string[] lines)
+        public string writeAllText(string path, string text)
         {
-            File.WriteAllLines(path, lines); 
+            File.WriteAllText(path, text); 
             return unit; 
         }
     }
@@ -280,8 +280,8 @@ How can we use those functions?
     // Define a runtime agnostic file copying function
     public static Eff<RT, Unit> CopyFile<RT>(string source, string dest) 
         where RT : struct, HasFile<RT> =>
-            from lines in default(RT).FileEff.Map(rt => rt.ReadAllLines(source))
-            from _     in default(RT).FileEff.Map(rt => rt.WriteAllLines(dest, lines))
+            from text in default(RT).FileEff.Map(rt => rt.ReadAllText(source))
+            from _    in default(RT).FileEff.Map(rt => rt.WriteAllText(dest, text))
             select unit;
 
     // Try it
@@ -293,11 +293,11 @@ Urggh!  That's not an improvement, that `default(RT).FileEff.Map` nonsense is ug
     public static class File<RT>
         where RT : struct, HasFile<RT>
     {
-        public static string[] readAllLines(string path) =>
-            default(RT).FileEff.Map(rt => rt.ReadAllLines(path));
+        public static string readAllText(string path) =>
+            default(RT).FileEff.Map(rt => rt.ReadAllText(path));
 
-        public static Unit writeAllLines(string path, string[] lines) =>
-            default(RT).FileEff.Map(rt => rt.WriteAllLines(path, lines));
+        public static Unit writeAllText(string path, string text) =>
+            default(RT).FileEff.Map(rt => rt.WriteAllText(path, text));
     }
 ```
 Now we can write the `CopyFile` function like this:
@@ -305,9 +305,92 @@ Now we can write the `CopyFile` function like this:
     // Define a runtime agnostic file copying function
     public static Eff<RT, Unit> CopyFile<RT>(string source, string dest) 
         where RT : struct, HasFile<RT> =>
-            from lines in File<RT>.readAllLines(source)
-            from _     in File<RT>.writeAllLines(dest, lines)
+            from text in File<RT>.readAllText(source)
+            from _    in File<RT>.writeAllText(dest, text)
             select unit;
 ```
 
 > This may seem like a lot of effort to define the IO operations: building an interface, building a trait-interface, and building a static class to run them.  But we do this once for each type of IO we do.  We build our runtime behaviours once as well.  Once the IO behaviours are built, we just use them like we use `System.IO.File.ReadAllText`, it's baked in.  Luckily, a lot of this is built into language-ext, so you only need to build your own runtime and supplement with any bespoke IO you have.
+
+## Building a test runtime
+
+How would we mock the file-system?  There are two approaches:
+
+  1. Build a bespoke runtime type for each unit-test
+  2. Build a single _test runtime_ that can accept mocked data
+
+I believe the second option is simplest and easier to work with:
+
+First let's define the `FileIO` implementation:
+
+```c#
+    public struct TestFileIO : FileIO
+    {
+        readonly Dictionary<string, string> files;
+
+        public TestFileIO(Dictionary<string, string> files) =>
+
+        public string readAllText(string path) =>
+            files.ContainsKey(path)
+                ? files[path]
+                : throw new FileNotFoundException(path);
+
+        public string writeAllText(string path, string text)
+        {
+            if(files.ContainsKey(path))
+            {
+                files[path] = text;
+            } 
+            else
+            {
+                files.Add(text);
+            }
+            return unit;
+        }
+    }
+```
+You might be shocked to see the use of `Dictionary` as its a mutable data-structure, and flies in the face of everything we believe as functional programmers.  But remember we're trying to replicate a mutable file-system.  So this is fine.  It's a slightly naïve implementation, we're not necessarily replicating the exceptions properly for example, but it shows that we could have an in-memory file-system.
+
+Now we can implement the test-runtime:
+```c#
+    public record TestRuntimeEnv(Dictionary<string, string> Files);
+ 
+    public struct TestRuntime : HasFile<TestRuntime>
+    {
+        readonly TestRuntimeEnv Env;
+
+        public TestRuntime(TestRuntimeEnv env) => 
+            Env = env;
+
+        public Eff<TestRuntime, FileIO> FileEff => 
+            Eff<TestRuntime, FileIO>(rt => new TestFileIO(rt.Env.Files));
+    }
+```
+The major difference from before is that the `TestRuntime` takes its own environment called `TestRuntimeEnv`.  This isn't a requirement, but because `TestRuntime` is a struct, the more fields we have, or field-backed properties, the less efficient it will be.  So, for the environmental state we want to create a simple record type that we'll pass through.  In that enviroment is a `Dictionary` of files, this will be what we will use to mock the file-system.
+
+The other difference is the implementation of `FileEff`.  We're not working with a stateless `FileIO` derived class any more, and so it needs to be initialised from the state within the runtime.  Remember the implementation of the static functions:
+
+```c#
+    public static class File<RT>
+        where RT : struct, HasFile<RT>
+    {
+        public static string readAllText(string path) =>
+            default(RT).FileEff.Map(rt => rt.ReadAllText(path));
+
+        public static Unit writeAllText(string path, string text) =>
+            default(RT).FileEff.Map(rt => rt.WriteAllText(path, text));
+    }
+```
+
+They use `default(RT)`.  And so we won't have any state if we simple wrote:
+```c#
+    // This will fail
+    public Eff<LiveRuntime, FileIO> FileEff => SuccessEff(Env.Files);
+```
+The environmental state will be available when the computation runs, it isn't available when the pure computation is being built.  And so, we create an 'inline effect', that will be run when the computation runs:
+
+```c#
+    // This will work
+    Eff<TestRuntime, FileIO>(rt => new TestFileIO(rt.Env.Files));
+```
+`rt` is the real _stateful_ runtime, and so we can access the members to initialise the stateful `TestFileIO`.
