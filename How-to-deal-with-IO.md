@@ -130,7 +130,7 @@ We've extended the IO `delegate` to have an additional parameter of `Env`.  It c
     public static class IOExtensions
     {
         // Wrap up the error handling
-        public Either<Error, A> Run<Env, A>(this IO<A> ma, Env env)
+        public Either<Error, A> Run<Env, A>(this IO<Env, A> ma, Env env)
         {
             try
             {
@@ -168,7 +168,7 @@ Then update our `readAllLines` and add a `writeAllLines` function:
         where Env : FileIO =>
             env => env.WriteAllLines(path, lines);
 ```
-We have now defined an interface called `FileIO` and added constraints to the `Env` that is passed to `readAllLines` and `writeAllLines`.  That means we can inject our own defintions of `readAllLines` and `writeAllLines`.
+We have now defined an interface called `FileIO` and added constraints to the `Env` that is passed to `readAllLines` and `writeAllLines`.  That means we can inject our own defintions of `readAllLines` and `writeAllLines`.  It also means we're declaring upfront (via the constraints) the expected IO operations in the function.
 
 ```c#
 
@@ -194,6 +194,7 @@ What have we gained?
 * The construction of `computation` is pure
 * All side-effects are now encapsulated and run in a single function `Run`
 * Exceptions are elegantly handled, returning a type that we can work with: `Either<Error, A>`
+* More declarative functions (constraints)
 * We have completely abstracted away from the side-effecting operations
     * We can inject our own effects, which makes testing easier
 * As well as injectable behaviours, we can use the `Env` to pass through configuration data, which also abstracts away from global configuration state.
@@ -202,5 +203,27 @@ We have captured some of the original `HandleEvent` example from the beginning o
 
 This new definition of `IO<Env, A>` is the `Reader<Env, A>` from language-ext.  So think of the `Reader` as a way of threading a static world through the computation.
 
+What haven't we gained?
+
+* An opinionated way to build `Reader` environments, or any infrastructure around `Reader` to deal with common IO or the real-world async/sync mismatch.  
 
 ## `Aff` and `Eff` monad
+
+I have lost count of how many times I've been asked about how to do IO in functional programming, as you can see above there are several approaches.  I figured it would be valuable for this library to have an _opinionated_ approach, with infrastructure built around those opinions.  This is where the `Aff` and `Eff` monads come in:
+
+| Type | Behaviour |
+| --- | --- |
+|  `Eff<A>` | A synchronous effect - equivalent to `Try<A>` |
+| `Aff<A>` | An asynchronous effect - equivalent to `TryAsync<A>` |
+| `Eff<RT, A>` | A synchronous effect with an injectable _runtime_ environment - equivalent to `Reader<RT, A>` |
+| `Aff<RT, A>` | An asynchronous effect with an injectable _runtime_ environment - no current equivalent |
+
+These types have all been designed to work seamlessly with each other, and so can be combined in the same LINQ expression for example.  `Eff<A>` and `Aff<A>` are explicitly for capturing side-effects that don't need to reference an external environment.  `Eff<RT, A>` and `Aff<RT, A>` are there to allow external injection of 'global' configuration and behaviour, like `Reader`.
+
+They have also been highly optimised to minimise allocations and to stop repeated lazy invocation (memoisation).  They're structs which reduces heap-allocation, and internally [the asynchronous types] use `ValueTask`, which again is a struct and is much more optimal than `Task`.
+
+Finally, there are built-in wrappers for the existing IO behaviours in the .NET BCL.  With support for building an extensible _runtime_.
+
+## Building a runtime
+
+Building a runtime
