@@ -309,3 +309,5 @@ Now we can write the `CopyFile` function like this:
             from _     in File<RT>.writeAllLines(dest, lines)
             select unit;
 ```
+
+> This may seem like a lot of effort to define the IO operations: building an interface, building a trait-interface, and building a static class to run them.  But we do this once for each type of IO we do.  We build our runtime behaviours once as well.  Once the IO behaviours are built, we just use them like we use `System.IO.File.ReadAllText`, it's baked in.  Luckily, a lot of this is built into language-ext, so you only need to build your own runtime and supplement with any bespoke IO you have.
