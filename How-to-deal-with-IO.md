@@ -1,1 +1,123 @@
-# How to deal with IO
+## Contents
+
+* [Introduction](#introduction)
+* [Pure World](#pure-world)
+* [`Try<A>`](#trya)
+* [`Reader<A>`](#readerenv-a)
+* [`Aff` and `Eff` monad](#aff-and-eff-monad)
+
+## Introduction
+
+One of the main tenets of functional programming is to have no side-effects.  We do this by writing _pure_ functions.  
+
+What are _pure_ functions? 
+
+* Functions depend entirely on the arguments passed to them
+* Functions don't cause side-effects (i.e. writing to a log, writing to a database, writing to a global variable, ...)
+* Functions don't use external sources of global state (i.e. reading from a database, reading from a global variable, ...)
+* Functions shouldn't throw exceptions
+
+This clearly limits somewhat the ability to write useful programs.  Programs tend to need to update the state of the world to be considered viable.  So, how do we define this?
+
+## Pure World
+
+The most pure way to do this (don't do this, it's just an example of the principle), is to contain all 'global' state in a _world_, and then fold over it.
+
+Imagine a single _pure_ `HandleEvent` function which took the entire state of the `World` as an argument, an event instance, and then returned a new state of the `World`:
+
+```c#
+    World HandleEvent(World world, Event event) => ...;
+```
+Now, we could fold over a series of events to have an entirely pure application:
+```c#
+    events.Fold(initialWorldState, HandleEvent);
+```
+This works, but it requires all global state to be in-memory, in a type called `World`.  This isn't practical for all but the simplest applications.  It certainly doesn't support a file-system, a 3rd-party database, etc.
+
+To deal with the real-world _`World`_, we need to somehow capture _actions_ on the world as pure data, so that we can have a controlled _fold-like_ operation on the real-world.  
+
+What is a pure data representation of side-effect?  The simplest is a lambda:
+
+```c#
+    static Func<Option<string>> readAllLines(string path) =>
+        () => 
+        {
+            try
+            {
+                return File.ReadAllLines(path);
+            }
+            catch
+            {
+                return None;
+            }
+        };
+```
+The `Func<A>` is a data structure that captures the invocation, it captures the exception, and can be run on-demand.  So, if you collected a sequence of `Func` then you could force them to invoke in-sequence, or build in whatever constraints you need.  
+
+## `Try<A>`
+
+Instead of using `Func<A>` we could instead define a `delegate`:
+```c#
+    public delegate Fin<A> IO<A>();
+```
+Then update our `readAllLines` and add a `writeAllLines` function:
+```c#
+    static IO<string> readAllLines(string path) =>
+        () => File.ReadAllLines(path);
+
+    static IO<string> writeAllLines(string path, string[] lines) =>
+        () => File.WriteAllLines(path, lines);
+```
+And some supporting functions:
+```c#
+    public static class IOExtensions
+    {
+        // Wrap up the error handling
+        public Either<Error, A> Run<A>(this IO<A> ma)
+        {
+            try
+            {
+                 return ma();
+            }
+            catch(Exception e)
+            {
+                 return Error.New("IO error", e);
+            }
+        }
+
+        public IO<B> Select<A, B>(this IO<A> ma, Func<A, B> f) => () =>
+            f(ma());
+
+        public IO<B> SelectMany<A, B>(this IO<A> ma, Func<A, IO<B>> f) => () =>
+            f(ma());
+
+        public IO<C> SelectMany<A, B, C>(this IO<A> ma, Func<A, IO<B>> bind, Func<A, B, C> project) => () =>
+            ma.SelectMany(a => bind(a).Select(b => project(a, b)));
+    }
+```
+We can now compose our IO:
+```c#
+    var computation = from lines in readAllLines(inpath)
+                      from _     in writeAllLines(outpath, lines)
+                      select unit;
+```
+This gives us a pure data representation of the IO, we can then safely invoke it:
+```c#
+    Either<Error, Unit> result = computation.Run();
+```
+What have we gained?  
+* The construction of `computation` is pure
+* All side-effects are now encapsulated and run in a single function `Run`
+* Exceptions are elegantly handled, returning a type that we can work with: `Either<Error, A>`
+
+This is pretty good, we're some way along the journey of capturing side-effects.  For experienced users of this library `IO<A>` may be familiar to you in its behaviour: it's `Try<A>`.  
+
+What can't we do?
+* Abstract away from the IO calls themselves:
+    * We can't inject mocked IO calls
+    * Running the computation is a bit of a black box
+
+## `Reader<Env, A>`
+
+
+## `Aff` and `Eff` monad
