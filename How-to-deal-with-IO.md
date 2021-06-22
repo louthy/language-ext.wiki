@@ -227,4 +227,51 @@ Finally, there are built-in wrappers for the existing IO behaviours in the .NET 
 
 ## Building a runtime
 
-Building a runtime
+The key aspect of this opinionated approach is less about the monadic types themselves, and more about how we build a runtime environment for our application.  We use an ad-hoc polymorphic technique to make this work.  Let's define our `FileIO` from before.
+
+```c#
+    public interface FileIO
+    {
+        string[] ReadAllLines(string path);
+        Unit WriteAllLines(string path, string[] lines);
+    }
+```
+It's the same.  The difference is how this makes it into the runtime, we don't derive our runtime-type from `FileIO`, instead we create a _trait_ interface.  By convention we will prefix the trait interface name with `Has`, where we state the runtime 'Has file IO' for example:
+
+```c#
+    public interface HasFileIO<RT> 
+        where RT : struct, HasFileIO<RT>
+    {
+        Eff<RT, FileIO> FileEff { get; }
+    }
+```
+It is important to follow the constraint convention too.  We're saying the runtime must be a struct, and must be derived from `HasFileIO<RT>`
+
+Now let's build a runtime:
+
+```c#
+    public struct LiveRuntime : HasFile<Runtime>
+    {
+        public Eff<RT, FileIO> FileEff => SuccessEff(LiveFileIO.Default);
+    }
+```
+
+This is where the use of traits makes this a bit easier to manage.  Instead of including all of the functions of `FileIO` in our runtime, we have a single property that redirects to our live `FileIO` implementation.  Let's create it:
+
+```c#
+    public struct LiveFileIO : FileIO
+    {
+        public static readonly FileIO Default = new LiveFileIO();
+
+        public string[] readAllLines(string path) =>
+            File.ReadAllLines(path);
+
+        public string writeAllLines(string path, string[] lines)
+        {
+            File.WriteAllLines(path, lines); 
+            return unit; 
+        }
+    }
+```
+We could quite easily build a test version of these behaviours, and a `TestRuntime` for unit-testing.
+
