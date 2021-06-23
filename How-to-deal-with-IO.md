@@ -23,9 +23,7 @@ This clearly limits somewhat the ability to write useful programs.  Programs ten
 
 ## Pure World
 
-The most pure way to do this is to contain all 'global' state in a _world_, and then fold over it.
-
-Imagine a single _pure_ `HandleEvent` function which took the entire state of the `World` as an argument, an event instance, and then returned a new state of the `World`:
+The most pure way to do this is to contain all 'global' state in a _world_, and then fold over it.  Imagine a single, _pure_, `HandleEvent` function which took the entire state of the `World` as an argument, an event instance, and then returned a new state of the `World`:
 
 ```c#
     World HandleEvent(World world, Event event) => ...;
