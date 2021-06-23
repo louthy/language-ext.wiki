@@ -299,10 +299,10 @@ Urggh!  That's not an improvement, that `default(RT).FileEff.Map` nonsense is ug
     public static class File<RT>
         where RT : struct, HasFile<RT>
     {
-        public static string readAllText(string path) =>
+        public static Eff<RT, string> readAllText(string path) =>
             default(RT).FileEff.Map(rt => rt.ReadAllText(path));
 
-        public static Unit writeAllText(string path, string text) =>
+        public static Eff<RT, Unit> writeAllText(string path, string text) =>
             default(RT).FileEff.Map(rt => rt.WriteAllText(path, text));
     }
 ```
@@ -380,10 +380,10 @@ The other difference is the implementation of `FileEff`.  We're not working with
     public static class File<RT>
         where RT : struct, HasFile<RT>
     {
-        public static string readAllText(string path) =>
+        public static Eff<RT, string> readAllText(string path) =>
             default(RT).FileEff.Map(rt => rt.ReadAllText(path));
 
-        public static Unit writeAllText(string path, string text) =>
+        public static Eff<RT, Unit> writeAllText(string path, string text) =>
             default(RT).FileEff.Map(rt => rt.WriteAllText(path, text));
     }
 ```
