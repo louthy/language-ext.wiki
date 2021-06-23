@@ -269,12 +269,12 @@ This is where the use of traits makes this a bit easier to manage.  Instead of i
     {
         public static readonly FileIO Default = new LiveFileIO();
 
-        public string readAllText(string path) =>
-            File.ReadAllText(path);
+        public string ReadAllText(string path) =>
+            System.IO.File.ReadAllText(path);
 
-        public string writeAllText(string path, string text)
+        public Unit WriteAllText(string path, string text)
         {
-            File.WriteAllText(path, text); 
+            System.IO.File.WriteAllText(path, text); 
             return unit; 
         }
     }
@@ -335,13 +335,14 @@ First let's define the `FileIO` implementation:
         readonly Dictionary<string, string> files;
 
         public TestFileIO(Dictionary<string, string> files) =>
+            this.files = files;
 
-        public string readAllText(string path) =>
+        public string ReadAllText(string path) =>
             files.ContainsKey(path)
                 ? files[path]
                 : throw new FileNotFoundException(path);
 
-        public string writeAllText(string path, string text)
+        public Unit WriteAllText(string path, string text)
         {
             if(files.ContainsKey(path))
             {
@@ -349,7 +350,7 @@ First let's define the `FileIO` implementation:
             } 
             else
             {
-                files.Add(text);
+                files.Add(path, text);
             }
             return unit;
         }
@@ -369,7 +370,7 @@ Now we can implement the test-runtime:
             Env = env;
 
         public Eff<TestRuntime, FileIO> FileEff => 
-            Eff<TestRuntime, FileIO>(rt => new TestFileIO(rt.Env.Files));
+            Eff<TestRuntime, FileIO>(static rt => new TestFileIO(rt.Env.Files));
     }
 ```
 The major difference from before is that the `TestRuntime` takes its own environment called `TestRuntimeEnv`.  This isn't a requirement, but because `TestRuntime` is a struct, the more fields we have, or field-backed properties, the less efficient it will be.  So, for the environmental state we want to create a simple record type that we'll pass through.  In that enviroment is a `Dictionary` of files, this will be what we will use to mock the file-system.
@@ -399,6 +400,6 @@ The environmental state will be available when the computation runs, it isn't av
 ```c#
     // This will work
     public Eff<TestRuntime, FileIO> FileEff => 
-        Eff<TestRuntime, FileIO>(rt => new TestFileIO(rt.Env.Files));
+        Eff<TestRuntime, FileIO>(static rt => new TestFileIO(rt.Env.Files));
 ```
 `rt` is the real _stateful_ runtime, and so we can access the members to initialise the stateful `TestFileIO`.
