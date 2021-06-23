@@ -391,14 +391,14 @@ The other difference is the implementation of `FileEff`.  We're not working with
 They use `default(RT)`.  And so we won't have any state if we simply wrote:
 ```c#
     // This will fail
-    public Eff<LiveRuntime, FileIO> FileEff => 
+    public Eff<TestRuntime, FileIO> FileEff => 
         SuccessEff(Env.Files);
 ```
 The environmental state will be available when the computation runs, it isn't available when the pure computation is being built.  And so, we create an 'inline effect', that will be run when the computation runs:
 
 ```c#
     // This will work
-    public Eff<LiveRuntime, FileIO> FileEff => 
+    public Eff<TestRuntime, FileIO> FileEff => 
         Eff<TestRuntime, FileIO>(rt => new TestFileIO(rt.Env.Files));
 ```
 `rt` is the real _stateful_ runtime, and so we can access the members to initialise the stateful `TestFileIO`.
