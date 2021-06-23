@@ -245,13 +245,13 @@ The key aspect of this opinionated approach is less about the monadic types them
 It's the same.  The difference is how this makes it into the runtime, we don't derive our runtime-type from `FileIO`, instead we create a _trait_ interface.  By convention we will prefix the trait interface name with `Has`, where we state the runtime 'Has file IO' for example:
 
 ```c#
-    public interface HasFileIO<RT> 
-        where RT : struct, HasFileIO<RT>
+    public interface HasFile<RT> 
+        where RT : struct, HasFile<RT>
     {
         Eff<RT, FileIO> FileEff { get; }
     }
 ```
-It is important to follow the constraint convention too.  We're saying the runtime must be a struct, and must be derived from `HasFileIO<RT>`
+It is important to follow the constraint convention too.  We're saying the runtime must be a struct, and must be derived from `HasFile<RT>`
 
 Now let's build a runtime:
 
@@ -388,15 +388,17 @@ The other difference is the implementation of `FileEff`.  We're not working with
     }
 ```
 
-They use `default(RT)`.  And so we won't have any state if we simple wrote:
+They use `default(RT)`.  And so we won't have any state if we simply wrote:
 ```c#
     // This will fail
-    public Eff<LiveRuntime, FileIO> FileEff => SuccessEff(Env.Files);
+    public Eff<LiveRuntime, FileIO> FileEff => 
+        SuccessEff(Env.Files);
 ```
 The environmental state will be available when the computation runs, it isn't available when the pure computation is being built.  And so, we create an 'inline effect', that will be run when the computation runs:
 
 ```c#
     // This will work
-    Eff<TestRuntime, FileIO>(rt => new TestFileIO(rt.Env.Files));
+    public Eff<LiveRuntime, FileIO> FileEff => 
+        Eff<TestRuntime, FileIO>(rt => new TestFileIO(rt.Env.Files));
 ```
 `rt` is the real _stateful_ runtime, and so we can access the members to initialise the stateful `TestFileIO`.
