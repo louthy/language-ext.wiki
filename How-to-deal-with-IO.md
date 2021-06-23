@@ -89,12 +89,15 @@ And some supporting functions:
             }
         }
 
+        // Functor map
         public IO<B> Select<A, B>(this IO<A> ma, Func<A, B> f) => () =>
             f(ma());
 
+        // Monadic bind
         public IO<B> SelectMany<A, B>(this IO<A> ma, Func<A, IO<B>> f) => () =>
             f(ma())();
 
+        // Monadic bind + projection
         public IO<C> SelectMany<A, B, C>(this IO<A> ma, Func<A, IO<B>> bind, Func<A, B, C> project) => 
             ma.SelectMany(a => bind(a).Select(b => project(a, b)));
     }
