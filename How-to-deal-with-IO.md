@@ -279,7 +279,7 @@ This is where the use of traits makes this a bit easier to manage.  Instead of i
         }
     }
 ```
-We could quite easily build a test version of these behaviours, and a `TestRuntime` for unit-testing.
+> We could quite easily build a test version of these behaviours, and a `TestRuntime` for unit-testing.  More on that later.
 
 How can we use those functions?
 ```c#
