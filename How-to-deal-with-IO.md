@@ -72,6 +72,10 @@ And some supporting functions:
 ```c#
     public static class IOExtensions
     {
+        // Allows us to lift pure values into the IO domain
+        public static IO<A> Pure(A value) => 
+            () => value;
+
         // Wrap up the error handling
         public Either<Error, A> Run<A>(this IO<A> ma)
         {
@@ -98,7 +102,7 @@ And some supporting functions:
 We can now compose our IO:
 ```c#
     var computation = from text in readAllText(inpath)
-                      from _     in writeAllText(outpath, text)
+                      from _    in writeAllText(outpath, text)
                       select unit;
 ```
 This gives us a pure data representation of the IO, we can then safely invoke it:
