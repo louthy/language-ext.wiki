@@ -443,4 +443,11 @@ The environmental state will be available when the computation runs, it isn't av
 
 * `use`
 
+## Structuring your program
+
+[**TODO**]
+
+* `Run` once in `Main`
+* `Run` on each web-request
+
 > WIP -- more to come
