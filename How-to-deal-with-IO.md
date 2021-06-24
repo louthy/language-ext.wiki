@@ -404,4 +404,43 @@ The environmental state will be available when the computation runs, it isn't av
 ```
 `rt` is the real _stateful_ runtime, and so we can access the members to initialise the stateful `TestFileIO`.
 
+## Built-in functionality
+
+[**TODO**]
+
+* `LanguageExt.Sys`
+* `LanguageExt.Sys.Live.Runtime`
+* `LanguageExt.Sys.Test.Runtime`
+
+## Constructing `Aff` and `Eff` on the fly
+
+[**TODO**]
+
+* `AffMaybe(..)`
+* `Aff(..)`
+* `EffMaybe(..)`
+* `Eff(..)`
+* `SuccessEff(..)`
+* `FailEff(..)`
+
+## Asynchrony
+
+[**TODO**]
+
+* How `Aff` and `Eff` work together
+* Parallel processing
+* Infinite folds
+
+## Composition
+
+[**TODO**]
+
+* Using LINQ and the `||` operation
+
+## Resource managment
+
+[**TODO**]
+
+* `use`
+
 > WIP -- more to come
