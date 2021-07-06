@@ -202,7 +202,7 @@ We've extended the IO `delegate` to have an additional parameter of `Env`.  It c
     public static class IO
     {
         // Allows us to lift pure values into the IO domain
-        public static IO<A> Pure<Env>(A value) => 
+        public static IO<Env, A> Pure<Env>(A value) => 
             (Env env) => value;
 
         // Wrap up the error handling
