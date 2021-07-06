@@ -68,9 +68,9 @@ Then update our `readAllText` and add a `writeAllText` function:
     static IO<string> writeAllText(string path, string text) =>
         () => { File.WriteAllText(path, text); return unit; }
 ```
-And some supporting functions:
+And some supporting functions that make `IO<A>` into a functor and a monad:
 ```c#
-    public static class IOExtensions
+    public static class IO
     {
         // Allows us to lift pure values into the IO domain
         public static IO<A> Pure(A value) => 
@@ -93,9 +93,17 @@ And some supporting functions:
         public IO<B> Select<A, B>(this IO<A> ma, Func<A, B> f) => () =>
             f(ma());
 
+        // Functor map
+        public IO<B> Map<A, B>(this IO<A> ma, Func<A, B> f) => () =>
+            Select(ma, f);
+
         // Monadic bind
         public IO<B> SelectMany<A, B>(this IO<A> ma, Func<A, IO<B>> f) => () =>
             f(ma())();
+
+        // Monadic bind
+        public IO<B> Bind<A, B>(this IO<A> ma, Func<A, IO<B>> f) => () =>
+            SelectMany(ma, f);
 
         // Monadic bind + projection
         public IO<C> SelectMany<A, B, C>(this IO<A> ma, Func<A, IO<B>> bind, Func<A, B, C> project) => 
@@ -117,16 +125,73 @@ What have we gained?
 * All side-effects are now encapsulated and run in a single function `Run`
 * Exceptions are elegantly handled, returning a type that we can work with: `Either<Error, A>`
 
-This is pretty good, we're some way along the journey of capturing side-effects.  For experienced users of this library `IO<A>` may be familiar to you in its behaviour: it's `Try<A>`.  
+What about our pure functions? How are they used with `IO<A>`?  We _lift_ them into the IO monad:
+
+```c#
+    // A pure function for turning all lower-case characters into upper-case characters
+    static string Capitalise(string text) => 
+        new string(text.Map(x => Char.IsLower(x) ? Char.ToUpper(x) : x).ToArray());
+
+    // Use it in the IO context
+    var computation = from text  in readAllText(inpath)
+                      from ntext in IO.Pure(Capitalise(text))
+                      from _     in writeAllText(outpath, ntext )
+                      select unit;
+```
+That's great, we can now elevate pure functions into the IO monad.  A slightly more elegant way would be:
+```c#
+    var computation = from ntext in readAllText(inpath).Map(Capitalise)
+                      from _     in writeAllText(outpath, ntext)
+                      select unit;
+```
+Or even:
+```c#
+    var computation = from text  in readAllText(inpath)
+                      let ntext = Capitalise(text)
+                      from _     in writeAllText(outpath, text)
+                      select unit;
+```
+All approaches are valid and have the effect of lifting the context of pure functions into the IO domain.  You can always go up to a higher level, i.e. from pure `A` to `IO<A>`, but you should never go back down: i.e. by calling `computation.Run()` - once you go back down, you're back into the land of uncontrolled/interleaved side-effects.  And so our goal is to never call `Run`, except once:
+
+```c#
+    class Program
+    {
+        public static void Main(string[] args)
+        {
+            MainIO(args).Run();
+        }
+
+        static IO<Unit> MainIO(string[] args) =>
+           // ... build your entire application here
+    }
+```
+If you think about it, that makes sense, we want the side-effects to be at the outer edges of everything, and then everything within to be pure.  Remember the `IO<A>` monad is a _pure data representation_, and so it's only realised concretely when `Run` is called.
+
+There are some edge-cases here though, because C# doesn't have any native support for an IO monad, we often have to work with other frameworks like ASP.NET which are loaded with side-effects.  A place you may want to explicitly call `Run` might be in a request/response handler - clearly you're going to need the concrete value to respond to a client, so getting the value out of the computation requires `Run`.  
+
+In theory you could build your own web-server framework that sat entirely in an IO monad, but that's waaaay to much effort in C#-land.  Another approach is to wrap (lift) an existing framework in `IO<A>` (as I showed above with `File.ReadAllText` and `File.WriteAllText`).  This is a good approach, but sometimes pragmatism needs to prevail.  If you only have a few places in your app where `Run` is called, then you are already winning.  If you have lots of `Run` invocations, you're losing.
+
+> You should always think that "If I'm in an IO monad, I can't get out".  
+
+If you look at every Haskell project, you'll see its main function declared like so:
+
+```haskell
+main :: IO ()
+main = -- build your entire application here
+```
+
+`IO ()` is the equivalent to `IO<Unit>` in C#.  And so this is a function that takes no arguments and returns an IO monad of `Unit`.  The Haskell runtime will do the difficult work of actually running the real-world IO.  And so, this is why Haskell is known as a pure language, because its side-effects are pushed right outside of your application.
+
+Ok, this is pretty good, we're some way along the journey of capturing side-effects.  For experienced users of this library `IO<A>` may be familiar to you in its behaviour: it's `Try<A>`.  
 
 What can't we do?
-* Abstract away from the IO calls themselves:
+* Abstract away from the IO implementations themselves:
     * We can't inject mocked IO calls
-    * Running the computation is a bit of a black box
+    * Running the computation is a bit of a 'black box'
 
 ## `Reader<Env, A>`
 
-Let's try to solve the injection of mocked IO.  How would we do that?  Using a DI framework is not an option, we want to do this in a purely functional way.  If we extend the `IO<A>` type to have an _environment_, then we could thread the environment through the computation.  You could think of the _enviroment_ like the `World` type mentioned ealier:
+Let's try to solve the injection of mocked IO.  How would we do that?  Using a DI framework is not an option, we want to do this in a purely functional way.  If we extend the `IO<A>` type to have an _environment_, then we could thread the environment through the computation.  You could think of the _enviroment_ like the `World` type mentioned earlier:
 
 ```c#
     public delegate Either<Error, A> IO<Env, A>(Env env);
@@ -134,8 +199,12 @@ Let's try to solve the injection of mocked IO.  How would we do that?  Using a D
 We've extended the IO `delegate` to have an additional parameter of `Env`.  It can be anything we want.  But importantly, we don't return an environment, and so it's fixed.  Let's change the implementation:
 
 ```c#
-    public static class IOExtensions
+    public static class IO
     {
+        // Allows us to lift pure values into the IO domain
+        public static IO<A> Pure(A value) => 
+            (Env env) => value;
+
         // Wrap up the error handling
         public Either<Error, A> Run<Env, A>(this IO<Env, A> ma, Env env)
         {
@@ -152,8 +221,14 @@ We've extended the IO `delegate` to have an additional parameter of `Env`.  It c
         public IO<Env, B> Select<Env, A, B>(this IO<Env, A> ma, Func<A, B> f) => env =>
             f(ma(env));
 
+        public IO<Env, B> Map<Env, A, B>(this IO<Env, A> ma, Func<A, B> f) => 
+            Select(ma, f);
+
         public IO<Env, B> SelectMany<Env, A, B>(this IO<Env, A> ma, Func<A, IO<Env, B>> f) => env =>
             f(ma(env))(env);
+
+        public IO<Env, B> Bind<Env, A, B>(this IO<Env, A> ma, Func<A, IO<Env, B>> f) => 
+            SelectMany(ma, f);
 
         public IO<Env, C> SelectMany<Env, A, B, C>(this IO<Env, A> ma, Func<A, IO<Env, B>> bind, Func<A, B, C> project) =>
             ma.SelectMany(a => bind(a).Select(b => project(a, b)));
@@ -175,7 +250,7 @@ Then update our `readAllText` and add a `writeAllText` function:
         where Env : FileIO =>
             env => env.WriteAllText(path, text);
 ```
-We have now defined an interface called `FileIO` and added constraints to the `Env` that is passed to `readAllText` and `writeAllText`.  That means we can inject our own defintions of `readAllText` and `writeAllText`.  It also means we're declaring upfront (via the constraints) the expected IO operations in the function.
+We have now defined an interface called `FileIO` and added constraints to the `Env` that is passed to `readAllText` and `writeAllText`.  That means we can inject our own definitions of `readAllText` and `writeAllText`.  It also means we're declaring upfront (via the constraints) the expected IO operations in the function.
 
 ```c#
 
