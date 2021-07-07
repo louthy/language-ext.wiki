@@ -509,7 +509,11 @@ At the time of writing [the following traits exist](https://github.com/louthy/la
 * `HasEnvironment` - provides an interface to `System.Environment`
     * The test implementation is entirely in-memory, and can be initialised from the machine's real environment but then updated with mocked data
 
-As well as the traits, the live, and test implementations, there's also the [`static` wrapper functions](https://github.com/louthy/language-ext/blob/main/LanguageExt.Sys/Sys) to make use easy.  Here's a simple example of reading a line from the console and writing it back out:
+As well as the traits, the live, and test implementations, there's also the [`static` wrapper functions](https://github.com/louthy/language-ext/blob/main/LanguageExt.Sys/Sys) to make use easy.  
+
+## Some examples
+
+Here's a simple example of reading a line from the console and writing it back out
 ```c#
 using LanguageExt;
 using LanguageExt.Sys;
@@ -558,7 +562,11 @@ namespace SimpleExample
     }
 }
 ```
-Now `Main<RT>()` is unit testable.  And in fact there's a [unit-test that looks just like this](https://github.com/louthy/language-ext/blob/main/LanguageExt.Tests/MemoryConsoleTests.cs#L39) in the language-ext unit-tests, it uses mocked data to pretend a user is writing the text.
+It's starting to look like the Haskell `main`! That is intentional. But now `Main<RT>()` is also unit testable, by providing a test-runtime as the `RT` parameter.  And in fact there's a [unit-test that looks just like this](https://github.com/louthy/language-ext/blob/main/LanguageExt.Tests/MemoryConsoleTests.cs#L39) in the language-ext unit-tests, it uses mocked data to pretend a user is writing the text.
+
+One other interesting part of this is the [`repeat`](https://github.com/louthy/language-ext/blob/main/LanguageExt.Core/Effects/Eff.Prelude.repeat.cs) function.  It will continually re-run the `Eff` or `Aff` computation until it fails.  In our case it simply loops: waiting for user input, printing it to the console, then going back around again.  
+
+[There are many support functions for `Aff` and `Eff`](https://github.com/louthy/language-ext/tree/main/LanguageExt.Core/Effects) that are explicitly in-place to support effectful operations.  This is what I meant by being more opinionated about an approach.  The other IO like monadic types are more general, the `Aff` and `Eff` types are being built for the sole reason of representing effects, and mostly IO effects.  
 
 > The `LanguageExt.Sys` nu-get package will expand over the coming years to cover as much of the .NET BCL as possible, to help functional programmers get a head-start with handling side-effects.  Each trait will have both a 'live' and a 'test' implementation provided by default.  
 
