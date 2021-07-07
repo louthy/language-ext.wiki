@@ -493,7 +493,7 @@ You can use these without having to build your own runtimes, but you will be lim
 
 > Purists may argue that having progressively more constrained runtimes might help, especially across domain boundaries.  This makes sense, but note you will need to map to those more constrained runtimes, and I'm not sure it's really necessary for the vast majority of use-cases.  The main way to constrain what sub-systems do is to constrain the functions in your application to only use the `Has..` traits that they need.
 
-At the time of writing the following traits exist:
+At the time of writing [the following traits exist](https://github.com/louthy/language-ext/tree/v3.5.34-beta/LanguageExt.Sys/Sys):
 
 * `HasCancel` - provides a cancellation token for asynchronous operations - this is a requirement for all `Aff` usage
 * `HasConsole` - provides an interface to `System.Console`
