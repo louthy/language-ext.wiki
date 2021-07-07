@@ -9,6 +9,8 @@
    * [Building a test runtime](#building-a-test-runtime)
    * [Built in features](#built-in-functionality)
    * [Some examples](#some-examples)
+   * [Lifting pure functions into the `Aff` and `Eff`](#lifting-pure-functions-into-the-Aff-and-eff)
+   * [Working with other monads within an `Aff` or `Eff` context](#working-with-other-monads-within-an-aff-or-Eff-context)
 
 ## Introduction
 
@@ -577,6 +579,45 @@ One other interesting part of this is the [`repeat`](https://github.com/louthy/l
 [There are many support functions for `Aff` and `Eff`](https://github.com/louthy/language-ext/tree/main/LanguageExt.Core/Effects) that are explicitly in-place to support effectful operations.  This is what I meant by being more opinionated about an approach.  The other IO like monadic types are more general, the `Aff` and `Eff` types are being built for the sole reason of representing effects, and mostly IO effects.  
 
 > The `LanguageExt.Sys` nu-get package will expand over the coming years to cover as much of the .NET BCL as possible, to help functional programmers get a head-start with handling side-effects.  Each trait will have both a 'live' and a 'test' implementation provided by default.  I would also expect users of this library to start building their own libraries that wrap around (lift) common projects that have side-effects into the `Aff` and `Eff` space.
+
+## Lifting pure functions into the `Aff` and `Eff`
+
+One aspect of using the `Aff` and `Eff` monads (with a runtime) is that we're forced to declare the traits we need upfront in function and method constraints.  This might seem quite annoying to use, especially as it's more effort for every side-effecting function you will write.  To a certain extent this is intentional.  The idea is to encourage you to partition your application properly: split out the pure functionality from your side-effecting functionality. 
+
+If we try to reproduce the lifting of the, pure, `Capitalise` function from earlier we would do this:
+```c#
+static Eff<RT, Unit> Main<RT>() 
+    where RT : struct, HasConsole<RT> =>
+        repeat(from l in Console<RT>.readLine
+               from u in SuccessEff(Capitalise(l))
+               from _ in Console<RT>.writeLine(u)
+               select unit);
+
+// A pure function for turning all lower-case characters into upper-case characters
+static string Capitalise(string text) => 
+    new string(text.Map(x => Char.IsLower(x) ? Char.ToUpper(x) : x).ToArray());
+```
+The `Capitalise` function doesn't need a runtime, it doesn't need any constraints, it is pure.  
+
+> Some of the awkwardness of the `Aff` and `Eff` monads will hopefully take you down a much more principled software development route.  
+
+## Working with other monads within an `Aff` or `Eff` context
+
+One of the core values of this library is to make an ecosystem that 'just works'.  Each monadic type has a `ToEff` or `ToAff` (where appropriate) which does a natural transformation between the types.  For example:
+```c#
+static Eff<RT, Unit> Main<RT>() 
+    where RT : struct, HasConsole<RT> =>
+        repeat(from l in Console<RT>.readLine
+               from v in readInteger(l)
+               from _ in Console<RT>.writeLine($"{v}")
+               select unit);
+
+static Eff<int> readInteger(string line) =>
+    parseInt(line)
+       .ToEff(Error.New("Integers only please"));
+```
+Here we take the `parseInt` function from the language-ext Prelude.  It returns an `Option<int>`.  We use `ToEff` with a default error value to transform it into a non-runtime `Eff`.  The non-runtime `Eff` and `Aff` types are there to represent pure values and pure functions that are lifted into the effectful space.
+
 
 ## Constructing `Aff` and `Eff` on the fly
 
