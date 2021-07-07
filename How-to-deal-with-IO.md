@@ -640,11 +640,13 @@ static Eff<RT, Unit> Main<RT>()
 ```
 Here we're testing if the user typed anything, if they didn't we fail with `"user exited"`.  The `FailEff` is using a `Unit` bound-type, and so we can use the built-in `unitEff`, which is an `Eff` that always successfully returns a `Unit` value (there's also `trueEff` and `falseEff`) - that means, continue processing because we have a value.
 
+> And so this allows us to shortcut out of the computation, like `None` in `Option`, or `Left` in `Either`.
+
 ## How to catch errors from `Aff` or `Eff` sub-expressions
 
-Clearly we won't want the entire application to end every time we get an error.  We need strategies for dealing with errors in sub-expressions, something like `catch`, but functional"
+Clearly we won't want the entire application to end every time we get an error.  We need strategies for dealing with errors in sub-expressions, something like `catch`, but functional:
 
-First approach is the `|` operator, which will lazily coalesce.  
+First approach is the `|` operator, which will lazily coalesce:  
 ```c#
 static Eff<RT, Unit> Main<RT>()
     where RT : struct, HasConsole<RT> =>
@@ -659,21 +661,19 @@ static Eff<RT, Unit> AskUser<RT>()
                from _ in Console<RT>.writeLine($"{l}")
                select unit);
 ```
-Here we've slightly changes the implementation, we've renamed the `Main` function to `AskUser` and added a new `Main` function.  The new `Main` function now expects the user to enter two empty lines before really failing.
-
-> And so this allows us to shortcut out of the computation, like `None` in `Option`, or `Left` in `Either`.
+Here we've slightly changed the implementation, we've renamed the `Main` function to `AskUser` and added a new `Main` function.  The new `Main` function now expects the user to enter two empty lines before really failing.
 
 We could use `SuccessEff` to catch any errors and provide a default value if necessary:
 ```c#
     AskUser<RT>() | AskUser<RT>() | SuccessEff(unit);
 ```
-That provides a default value of `unit`, and will stop the real entry `Main` function from throwing an exception.  Obviously, you can use any default value you like as long as the types align with the other operands in the `|` expression.
+That provides a default value of `unit`, and will stop the real _entry_ `Main` function from throwing an exception.  Obviously, you can use any default value you like as long as the types align with the other operands in the `|` expression.
 
 The above can also be written:
 ```c#
     AskUser<RT>() | AskUser<RT>() | unitEff;
 ```
-This approach is very useful, but other monadic types allow you to use various combinations of `Match`, `IfFail`, `IfLeft`, etc. to get a concrete value out of them.  `Aff` and `Eff` have a similar set of functions for handling the two cases: `Succ` and `Fail`, however they won't give a concrete value, they themselves will return an `Aff` or an `Eff`:
+This approach is very useful, but other monadic types allow you to use various combinations of `Match`, `IfFail`, `IfLeft`, etc. to get a concrete value out of them (and deal with errors).  `Aff` and `Eff` have a similar set of functions for handling the two cases: `Succ` and `Fail`, however they won't give a concrete value, they themselves will return an `Aff` or an `Eff`:
 ```c#
 static Eff<RT, Unit> Main<RT>()
     where RT : struct, HasConsole<RT> =>
@@ -683,15 +683,22 @@ static Eff<RT, Unit> Main<RT>()
         select unit;
 
 ```
-Here we map both the success and error values to a string, we then continue.
+Here we map both the success and error values to a string, we then continue.  The `Console<RT>.writeLine(r)` will run with the value of `r`.
 
+It is also possible to run sub-expressions in the `Match` cases.  They will themselves return `Aff` or `Eff` and so you should call `Flatten()` after the `Match` to turn an `Aff<RT, Aff<RT, A>>` into an `Aff<RT, A>`.
 ```c#
 static Eff<RT, Unit> Main<RT>()
     where RT : struct, HasConsole<RT> =>
     AskUser<RT>().Match(Succ: x => Console<RT>.writeLine($"success"),
-                        Fail: e => Console<RT>.writeLine($"success"))
+                        Fail: e => Console<RT>.writeLine($"failure"))
                  .Flatten();
-
+```
+However, there are some additional helper overloads for `Match` that allow direct usage of an `Aff` or `Eff`:
+```c#
+static Eff<RT, Unit> Main<RT>()
+    where RT : struct, HasConsole<RT> =>
+    AskUser<RT>().Match(Succ: Console<RT>.writeLine($"success"),
+                        Fail: Console<RT>.writeLine($"failure"));
 ```
 
 [WIP]
