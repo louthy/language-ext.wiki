@@ -603,7 +603,7 @@ The `Capitalise` function doesn't need a runtime, it doesn't need any constraint
 
 ## Working with other monads within an `Aff` or `Eff` context
 
-One of the core values of this library is to make an ecosystem that 'just works'.  Each monadic type has a `ToEff` or `ToAff` (where appropriate) which does a natural transformation between the types.  For example:
+One of the core values of this library is to make an ecosystem that _just works_.  Each monadic type has a `ToEff` or `ToAff` (where appropriate) which does a natural transformation between the types.  For example:
 ```c#
 static Eff<RT, Unit> Main<RT>() 
     where RT : struct, HasConsole<RT> =>
@@ -616,8 +616,9 @@ static Eff<int> readInteger(string line) =>
     parseInt(line)
        .ToEff(Error.New("Integers only please"));
 ```
-Here we take the `parseInt` function from the language-ext Prelude.  It returns an `Option<int>`.  We use `ToEff` with a default error value to transform it into a non-runtime `Eff`.  The non-runtime `Eff` and `Aff` types are there to represent pure values and pure functions that are lifted into the effectful space.
+Here we take the `parseInt` function from the language-ext Prelude.  It returns an `Option<int>`.  We use `ToEff` with a default error value to transform it into a non-runtime `Eff`.  This example will continue running whilst the user types integer values, and will fail with `"Integers only please"` when a non-integer string is typed.
 
+> The non-runtime `Eff` and `Aff` types are there to represent pure values and pure functions that are lifted into the effectful space.  You can use them to wrap side-effects too, but then they're acting like `Try<A>` or the first `IO<A>` defined in this post: they're not easily unit testable.  So it's better to use them to lift pure values and functions only.
 
 ## Constructing `Aff` and `Eff` on the fly
 
