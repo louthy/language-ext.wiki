@@ -486,14 +486,14 @@ The `LanguageExt.Sys` nu-get package is where all of the built-in traits, bar `H
 
 On top of the implementations of the traits, there are two pre-built runtimes:
 
-* [LanguageExt.Sys/Live/Runtime.cs](https://github.com/louthy/language-ext/blob/v3.5.34-beta/LanguageExt.Sys/Live/Runtime.cs)
-* [LanguageExt.Sys/Test/Runtime.cs](https://github.com/louthy/language-ext/blob/v3.5.34-beta/LanguageExt.Sys/Test/Runtime.cs)
+* [LanguageExt.Sys/Live/Runtime.cs](https://github.com/louthy/language-ext/blob/main/LanguageExt.Sys/Live/Runtime.cs)
+* [LanguageExt.Sys/Test/Runtime.cs](https://github.com/louthy/language-ext/blob/main/LanguageExt.Sys/Test/Runtime.cs)
 
 You can use these without having to build your own runtimes, but you will be limited to only the IO functionality that language-ext provides out-of-the-box.  Instead you should copy these as the basis for your own application-runtime, and supplement them with any additional IO functionality you need.  You should only need one runtime for any application (and a test runtime, for unit-tests), remember we're trying to describe the real-world, and there's only one of those.  
 
 > Purists may argue that having progressively more constrained runtimes might help, especially across domain boundaries.  This makes sense, but note you will need to map to those more constrained runtimes, and I'm not sure it's really necessary for the vast majority of use-cases.  The main way to constrain what sub-systems do is to constrain the functions in your application to only use the `Has..` traits that they need.
 
-At the time of writing [the following traits exist](https://github.com/louthy/language-ext/tree/v3.5.34-beta/LanguageExt.Sys/Sys):
+At the time of writing [the following traits exist](https://github.com/louthy/language-ext/blob/main/LanguageExt.Sys/Traits):
 
 * `HasCancel` - provides a cancellation token for asynchronous operations - this is a requirement for all `Aff` usage
 * `HasConsole` - provides an interface to `System.Console`
@@ -508,6 +508,57 @@ At the time of writing [the following traits exist](https://github.com/louthy/la
     * The test implementation allows time to stop completely, or run from a fixed point in time
 * `HasEnvironment` - provides an interface to `System.Environment`
     * The test implementation is entirely in-memory, and can be initialised from the machine's real environment but then updated with mocked data
+
+As well as the traits, the live, and test implementations, there's also the [`static` wrapper functions](https://github.com/louthy/language-ext/blob/main/LanguageExt.Sys/Sys) to make use easy.  Here's a simple example of reading a line from the console and writing it back out:
+```c#
+using LanguageExt;
+using LanguageExt.Sys;
+using LanguageExt.Sys.Live;
+using static LanguageExt.Prelude;
+using static LanguageExt.Sys.Console<LanguageExt.Sys.Live.Runtime>;
+
+namespace SimpleExample
+{
+    internal class Program
+    {
+        public static void Main(string[] args) =>
+            Main().Run(Runtime.New())
+                  .ThrowIfFail();
+        
+        static Eff<Runtime, Unit> Main() =>
+            repeat(from l in readLine
+                   from _ in writeLine(l)
+                   select unit);
+    }
+}
+```
+Note, how I've baked the `Runtime` in with a `using static` for access to `Sys.Console`.  This test application isn't really supporting any injectable IO., but it is abstracting away from side-effects.  
+
+The `using static` technique is quite useful when building unit-tests, because you know you're always going to be using the test-runtime.  For the main application to make it fully unit-testable, you want to do something like this:
+```c#
+using LanguageExt;
+using LanguageExt.Sys;
+using LanguageExt.Sys.Live;
+using LanguageExt.Sys.Traits;
+using static LanguageExt.Prelude;
+
+namespace SimpleExample
+{
+    class Program
+    {
+        public static void Main(string[] args) =>
+            Main<Runtime>().Run(Runtime.New())
+                           .ThrowIfFail();
+        
+        static Eff<RT, Unit> Main<RT>() 
+            where RT : struct, HasConsole<RT> =>
+                repeat(from l in Console<RT>.readLine
+                       from _ in Console<RT>.writeLine(l)
+                       select unit);
+    }
+}
+```
+Now `Main<RT>()` is unit testable.  And in fact there's a [unit-test that looks just like this](https://github.com/louthy/language-ext/blob/main/LanguageExt.Tests/MemoryConsoleTests.cs#L39) in the language-ext unit-tests, it uses mocked data to pretend a user is writing the text.
 
 > The `LanguageExt.Sys` nu-get package will expand over the coming years to cover as much of the .NET BCL as possible, to help functional programmers get a head-start with handling side-effects.  Each trait will have both a 'live' and a 'test' implementation provided by default.  
 
