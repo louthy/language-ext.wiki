@@ -482,16 +482,16 @@ The environmental state will be available when the computation runs, it isn't av
 
 ## Built-in functionality
 
-LanguageExt comes with two pre-built runtimes:
+The `LanguageExt.Sys` nu-get package is where all of the built-in traits, bar `HasCancel`, are defined (`HasCancel` is the only trait in `LanguageExt.Core`).  It also includes live and test implementations of those traits.
+
+On top of the implementations of the traits, there are two pre-built runtimes:
 
 * [LanguageExt.Sys/Live/Runtime.cs](https://github.com/louthy/language-ext/blob/v3.5.34-beta/LanguageExt.Sys/Live/Runtime.cs)
 * [LanguageExt.Sys/Test/Runtime.cs](https://github.com/louthy/language-ext/blob/v3.5.34-beta/LanguageExt.Sys/Test/Runtime.cs)
 
-You can use these without having to build your own runtimes, but you will be limited to only the IO functionality that language-ext provides out-of-the-box.  Instead you should copy these as the basis for your own application runtime, and supplement them with any additional IO functionality you need.  You should only need one runtime for any application (and a test runtime for unit-tests), remember we're trying to describe the real-world, and there's only one of those.  
+You can use these without having to build your own runtimes, but you will be limited to only the IO functionality that language-ext provides out-of-the-box.  Instead you should copy these as the basis for your own application-runtime, and supplement them with any additional IO functionality you need.  You should only need one runtime for any application (and a test runtime, for unit-tests), remember we're trying to describe the real-world, and there's only one of those.  
 
 > Purists may argue that having progressively more constrained runtimes might help, especially across domain boundaries.  This makes sense, but note you will need to map to those more constrained runtimes, and I'm not sure it's really necessary for the vast majority of use-cases.  The main way to constrain what sub-systems do is to constrain the functions in your application to only use the `Has..` traits that they need.
-
-The `LanguageExt.Sys` nu-get package will expand over the coming years to cover as much of the .NET BCL as possible, to help functional programmers get a head-start with handling side-effects.  Each trait will have both a 'live' and a 'test' implementation provided.  
 
 At the time of writing the following traits exist:
 
@@ -502,12 +502,14 @@ At the time of writing the following traits exist:
    * The test implementation is a fully in-memory file-system
 * `HasDirectory` - provides an interface to `System.IO.Directory`
    * The test implementation is a fully in-memory file-system
-* `HasEncoding` - threads a text-encoding through the computation
+* `HasEncoding` - threads a text-encoding configuration through the computation
 * `HasTextRead` - provides an interface to `System.IO.TextReader`
 * `HasTime` - provides an interface to `DateTime.Now`, `DateTime.UtcNow`, `Task.Delay`, etc.  
     * The test implementation allows time to stop completely, or run from a fixed point in time
 * `HasEnvironment` - provides an interface to `System.Environment`
     * The test implementation is entirely in-memory, and can be initialised from the machine's real environment but then updated with mocked data
+
+> The `LanguageExt.Sys` nu-get package will expand over the coming years to cover as much of the .NET BCL as possible, to help functional programmers get a head-start with handling side-effects.  Each trait will have both a 'live' and a 'test' implementation provided by default.  
 
 ## Constructing `Aff` and `Eff` on the fly
 
