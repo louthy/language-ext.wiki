@@ -35,7 +35,7 @@ The most pure way to do this is to contain all 'global' state in a _world_, and 
 ```
 Now, we could fold over a series of events to have an entirely pure application:
 ```c#
-    events.Fold(initialWorldState, HandleEvent);
+    eventualWorldState = events.Fold(initialWorldState, HandleEvent);
 ```
 This works, but it requires all global state to be in-memory, in a type called `World`.  This isn't practical for all but the simplest applications.  It certainly doesn't support a file-system, a 3rd-party database, etc.
 
