@@ -537,7 +537,7 @@ namespace SimpleExample
     }
 }
 ```
-Note, how I've baked the `Runtime` in with a `using static` for access to `Sys.Console`.  This test application isn't really supporting any injectable IO., but it is abstracting away from side-effects.  
+Note, how I've baked the `Runtime` in with a `using static` for access to `Sys.Console`.  This simple application isn't really supporting any injectable IO., but it is abstracting away from side-effects.  
 
 The `using static` technique is quite useful when building unit-tests, because you know you're always going to be using the test-runtime.  For the main application to make it fully unit-testable, you want to do something like this:
 ```c#
