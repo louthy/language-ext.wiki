@@ -708,7 +708,7 @@ Finally, if we want to deal with just the error case:
 ```c#
 static Eff<RT, Unit> Main<RT>()
     where RT : struct, HasConsole<RT> =>
-        AskUser<RT>().FailEff(e => Console<RT>.writeLine($"{e}"));
+        AskUser<RT>().IfFailEff(e => Console<RT>.writeLine($"{e}"));
 ```
 This just prints the error to the console and then continues on without ending the computation.
 
