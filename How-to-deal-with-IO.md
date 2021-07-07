@@ -685,24 +685,32 @@ static Eff<RT, Unit> Main<RT>()
 ```
 Here we map both the success and error values to a string, we then continue.  The `Console<RT>.writeLine(r)` will run with the value of `r`.
 
-It is also possible to run sub-expressions in the `Match` cases.  They will themselves return `Aff` or `Eff` and so you should call `Flatten()` after the `Match` to turn an `Aff<RT, Aff<RT, A>>` into an `Aff<RT, A>`.
+It is also possible to run sub-expressions in the `Match` cases (using `MatchEff` and `MatchAff`):  
 ```c#
 static Eff<RT, Unit> Main<RT>()
     where RT : struct, HasConsole<RT> =>
-    AskUser<RT>().Match(Succ: x => Console<RT>.writeLine($"success"),
-                        Fail: e => Console<RT>.writeLine($"failure"))
-                 .Flatten();
+        AskUser<RT>().MatchEff(Succ: x => Console<RT>.writeLine($"{x}"),
+                               Fail: e => Console<RT>.writeLine($"{e}"));
 ```
-However, there are some additional helper overloads for `Match` that allow direct usage of an `Aff` or `Eff`:
+This allows for branching based on the success or failure state, and recovery from error if required.
+
+There are lots of additional helper overloads for `MatchEff` and `MatchAff`.  For example, if we didn't care about the values of the match and just want to branch:
+
 ```c#
 static Eff<RT, Unit> Main<RT>()
     where RT : struct, HasConsole<RT> =>
-    AskUser<RT>().Match(Succ: Console<RT>.writeLine($"success"),
-                        Fail: Console<RT>.writeLine($"failure"));
+        AskUser<RT>().MatchEff(Succ: Console<RT>.writeLine($"success"),
+                               Fail: Console<RT>.writeLine($"failure"));
 ```
 
-[WIP]
+Finally, if we want to deal with just the error case:
 
+```c#
+static Eff<RT, Unit> Main<RT>()
+    where RT : struct, HasConsole<RT> =>
+        AskUser<RT>().FailEff(e => Console<RT>.writeLine($"{e}"));
+```
+This just prints the error to the console and then continues on without ending the computation.
 
 ## Constructing `Aff` and `Eff` on the fly
 
