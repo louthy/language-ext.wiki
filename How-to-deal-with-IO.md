@@ -7,6 +7,7 @@
 * [`Aff` and `Eff` monad](#aff-and-eff-monad)
    * [Building a runtime](#building-a-runtime)
    * [Building a test runtime](#building-a-test-runtime)
+   * [Built in features](#built-in-functionality)
 
 ## Introduction
 
