@@ -481,11 +481,30 @@ The environmental state will be available when the computation runs, it isn't av
 
 ## Built-in functionality
 
-[**TODO**]
+LanguageExt comes with two pre-built runtimes:
 
-* `LanguageExt.Sys`
-* `LanguageExt.Sys.Live.Runtime`
-* `LanguageExt.Sys.Test.Runtime`
+* [LanguageExt.Sys/Live/Runtime.cs](https://github.com/louthy/language-ext/blob/v3.5.34-beta/LanguageExt.Sys/Live/Runtime.cs)
+* [LanguageExt.Sys/Test/Runtime.cs](https://github.com/louthy/language-ext/blob/v3.5.34-beta/LanguageExt.Sys/Test/Runtime.cs)
+
+You can use these without having to build your own runtimes, but you will be limited to only the IO functionality that language-ext provides out-of-the-box.  Instead you should copy these as the basis for your own application runtime, and supplement them with any additional IO functionality you need.
+
+The `LanguageExt.Sys` nu-get package will expand over the coming years to cover as much of the .NET BCL as possible, to help functional programmers get a head-start with handling side-effects.  Each trait will have both a 'live' and a 'test' implementation provided.  
+
+At the time of writing the following traits exist:
+
+* `HasCancel` - provides a cancellation token for asynchronous operations - this is a requirement for all `Aff` usage
+* `HasConsole` - provides an interface to `System.Console`
+   * The test implementation is a fully in-memory console, with the ability to iterate over what's in the console feed and write mocked key-presses
+* `HasFile` - provides an interface to `System.IO.File`
+   * The test implementation is a fully in-memory file-system
+* `HasDirectory` - provides an interface to `System.IO.Directory`
+   * The test implementation is a fully in-memory file-system
+* `HasEncoding` - threads a text-encoding through the computation
+* `HasTextRead` - provides an interface to `System.IO.TextReader`
+* `HasTime` - provides an interface to `DateTime.Now`, `DateTime.UtcNow`, `Task.Delay`, etc.  
+    * The test implementation allows time to stop completely, or run from a fixed point in time
+* `HasEnvironment` - provides an interface to `System.Environment`
+    * The test implementation is entirely in-memory, and can be initialised from the machine's real environment but then updated with mocked data
 
 ## Constructing `Aff` and `Eff` on the fly
 
