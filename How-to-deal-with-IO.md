@@ -731,7 +731,7 @@ This just prints the error to the console and then continues on without ending t
 * Parallel processing
 * Infinite folds
 
-## Observables
+## Events and Observables
 
 [**TODO**]
 
