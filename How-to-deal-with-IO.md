@@ -673,8 +673,7 @@ The above can also be written:
 ```c#
     AskUser<RT>() | AskUser<RT>() | unitEff;
 ```
-This approach is very useful, but other monadic types allow you to use various combinations of `Match`, `IfFail`, `IfLeft`, etc. to get a concrete value out of them.  `Aff` and `Eff` have a similar set of functions for handling the two cases: `Succ` and `Fail`, however they won't give a concrete value, they themselves will return an `Aff` or an `Eff`.
-
+This approach is very useful, but other monadic types allow you to use various combinations of `Match`, `IfFail`, `IfLeft`, etc. to get a concrete value out of them.  `Aff` and `Eff` have a similar set of functions for handling the two cases: `Succ` and `Fail`, however they won't give a concrete value, they themselves will return an `Aff` or an `Eff`:
 ```c#
 static Eff<RT, Unit> Main<RT>()
     where RT : struct, HasConsole<RT> =>
@@ -682,6 +681,16 @@ static Eff<RT, Unit> Main<RT>()
                                       Fail: e => "failure")
         from _ in Console<RT>.writeLine(r)
         select unit;
+
+```
+Here we map both the success and error values to a string, we then continue.
+
+```c#
+static Eff<RT, Unit> Main<RT>()
+    where RT : struct, HasConsole<RT> =>
+    AskUser<RT>().Match(Succ: x => Console<RT>.writeLine($"success"),
+                        Fail: e => Console<RT>.writeLine($"success"))
+                 .Flatten();
 
 ```
 
