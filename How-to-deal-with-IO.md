@@ -638,7 +638,54 @@ static Eff<RT, Unit> Main<RT>()
                from _ in Console<RT>.writeLine($"{l}")
                select unit);
 ```
-Here we're testing if the user typed anything, if they didn't we fail with "user exited".  The `FailEff` is using a `Unit` bound-type, and so we can use the built-in `unitEff`, which is an `Eff` that always successfully returns a `Unit` value (there's also `trueEff` and `falseEff`) - that means, continue processing because we have a value.
+Here we're testing if the user typed anything, if they didn't we fail with `"user exited"`.  The `FailEff` is using a `Unit` bound-type, and so we can use the built-in `unitEff`, which is an `Eff` that always successfully returns a `Unit` value (there's also `trueEff` and `falseEff`) - that means, continue processing because we have a value.
+
+## How to catch errors from `Aff` or `Eff` sub-expressions
+
+Clearly we won't want the entire application to end every time we get an error.  We need strategies for dealing with errors in sub-expressions, something like `catch`, but functional"
+
+First approach is the `|` operator, which will lazily coalesce.  
+```c#
+static Eff<RT, Unit> Main<RT>()
+    where RT : struct, HasConsole<RT> =>
+    AskUser<RT>() | AskUser<RT>() | FailEff<Unit>(Error.New("user really exited"));
+
+static Eff<RT, Unit> AskUser<RT>() 
+    where RT : struct, HasConsole<RT> =>
+        repeat(from l in Console<RT>.readLine
+               from d in l == "" 
+                             ? FailEff<Unit>(Error.New("user exited"))
+                             : unitEff
+               from _ in Console<RT>.writeLine($"{l}")
+               select unit);
+```
+Here we've slightly changes the implementation, we've renamed the `Main` function to `AskUser` and added a new `Main` function.  The new `Main` function now expects the user to enter two empty lines before really failing.
+
+> And so this allows us to shortcut out of the computation, like `None` in `Option`, or `Left` in `Either`.
+
+We could use `SuccessEff` to catch any errors and provide a default value if necessary:
+```c#
+    AskUser<RT>() | AskUser<RT>() | SuccessEff(unit);
+```
+That provides a default value of `unit`, and will stop the real entry `Main` function from throwing an exception.  Obviously, you can use any default value you like as long as the types align with the other operands in the `|` expression.
+
+The above can also be written:
+```c#
+    AskUser<RT>() | AskUser<RT>() | unitEff;
+```
+This approach is very useful, but other monadic types allow you to use various combinations of `Match`, `IfFail`, `IfLeft`, etc. to get a concrete value out of them.  `Aff` and `Eff` have a similar set of functions for handling the two cases: `Succ` and `Fail`, however they won't give a concrete value, they themselves will return an `Aff` or an `Eff`.
+
+```c#
+static Eff<RT, Unit> Main<RT>()
+    where RT : struct, HasConsole<RT> =>
+        from r in AskUser<RT>().Match(Succ: x => "success",
+                                      Fail: e => "failure")
+        from _ in Console<RT>.writeLine(r)
+        select unit;
+
+```
+
+[WIP]
 
 
 ## Constructing `Aff` and `Eff` on the fly
