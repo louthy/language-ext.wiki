@@ -576,7 +576,7 @@ One other interesting part of this is the [`repeat`](https://github.com/louthy/l
 
 [There are many support functions for `Aff` and `Eff`](https://github.com/louthy/language-ext/tree/main/LanguageExt.Core/Effects) that are explicitly in-place to support effectful operations.  This is what I meant by being more opinionated about an approach.  The other IO like monadic types are more general, the `Aff` and `Eff` types are being built for the sole reason of representing effects, and mostly IO effects.  
 
-> The `LanguageExt.Sys` nu-get package will expand over the coming years to cover as much of the .NET BCL as possible, to help functional programmers get a head-start with handling side-effects.  Each trait will have both a 'live' and a 'test' implementation provided by default.  
+> The `LanguageExt.Sys` nu-get package will expand over the coming years to cover as much of the .NET BCL as possible, to help functional programmers get a head-start with handling side-effects.  Each trait will have both a 'live' and a 'test' implementation provided by default.  I would also expect users of this library to start building their own libraries that wrap around (lift) common projects that have side-effects into the `Aff` and `Eff` space.
 
 ## Constructing `Aff` and `Eff` on the fly
 
