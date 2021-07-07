@@ -731,6 +731,10 @@ This just prints the error to the console and then continues on without ending t
 * Parallel processing
 * Infinite folds
 
+## Observables
+
+[**TODO**]
+
 ## Composition
 
 [**TODO**]
