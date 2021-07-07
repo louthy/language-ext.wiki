@@ -11,6 +11,7 @@
    * [Some examples](#some-examples)
    * [Lifting pure functions into the `Aff` and `Eff`](#lifting-pure-functions-into-the-Aff-and-eff)
    * [Working with other monads within an `Aff` or `Eff` context](#working-with-other-monads-within-an-aff-or-Eff-context)
+   * [How to fail within an `Aff` or `Eff` context](#how-to-fail-within-an-aff-or-eff-context)
 
 ## Introduction
 
@@ -619,6 +620,26 @@ static Eff<int> readInteger(string line) =>
 Here we take the `parseInt` function from the language-ext Prelude.  It returns an `Option<int>`.  We use `ToEff` with a default error value to transform it into a non-runtime `Eff`.  This example will continue running whilst the user types integer values, and will fail with `"Integers only please"` when a non-integer string is typed.
 
 > The non-runtime `Eff` and `Aff` types are there to represent pure values and pure functions that are lifted into the effectful space.  You can use them to wrap side-effects too, but then they're acting like `Try<A>` or the first `IO<A>` defined in this post: they're not easily unit testable.  So it's better to use them to lift pure values and functions only.
+
+## How to fail within an `Aff` or `Eff` context
+
+Sometimes we will want a computation to end.  We don't want to throw exceptions (although those will be caught automatically by the `Eff` and `Aff` monad); exceptions should be for exceptional events, often failure is expected.
+
+When the `Aff` and `Eff` monads run, they result in a [`Fin<A>`](https://github.com/louthy/language-ext/blob/main/LanguageExt.Core/DataTypes/Fin/Fin.cs).  The `Fin` monad is equivalent to `Either<Error, A`>, i.e. it can either be an `Error` or an `A`.  This is how success or failure is made concrete when a pure `Aff` or `Eff` is run.
+
+And so to fail, we need to propagate an `Error`.  This is done with `FailEff` or `FailAff`:
+```c#
+static Eff<RT, Unit> Main<RT>() 
+    where RT : struct, HasConsole<RT> =>
+        repeat(from l in Console<RT>.readLine
+               from d in l == "" 
+                             ? FailEff<Unit>(Error.New("user exited"))
+                             : unitEff
+               from _ in Console<RT>.writeLine($"{l}")
+               select unit);
+```
+Here we're testing if the user typed anything, if they didn't we fail with "user exited".  The `FailEff` is using a `Unit` bound-type, and so we can use the built-in `unitEff`, which is an `Eff` that always successfully returns a `Unit` value (there's also `trueEff` and `falseEff`) - that means, continue processing because we have a value.
+
 
 ## Constructing `Aff` and `Eff` on the fly
 
