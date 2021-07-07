@@ -4,10 +4,11 @@
 * [Pure World](#pure-world)
 * [`Try<A>`](#trya)
 * [`Reader<A>`](#readerenv-a)
-* [`Aff` and `Eff` monad](#aff-and-eff-monad)
+* [`Aff` and `Eff` monads](#aff-and-eff-monad)
    * [Building a runtime](#building-a-runtime)
    * [Building a test runtime](#building-a-test-runtime)
    * [Built in features](#built-in-functionality)
+   * [Some examples](#some-examples)
 
 ## Introduction
 
