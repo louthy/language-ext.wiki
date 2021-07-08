@@ -90,7 +90,27 @@ This is obviously less convenient than the terse declarations in Haskell, and so
         Maybe<A> Nothing();
     }
 ```
-> NOTE: The big caveat here is that C# can't do completeness checking when using union-types with pattern-matching
+> NOTE: The big caveat here is that C# can't do completeness checking when using union-types with C# pattern-matching.  However, the code-gen generates a `Match` function that _does_ allow completeness checking.
+
+Another way, which is slightly less powerful than the code-gen solutionm is to use C# records (available from C# 9):
+```c#
+    public abstract record Maybe<A>();
+    public record Just<A>(A value) : Maybe<A>();
+    public record Nothing<A>() : Maybe<A>();
+```
+This is also nice and terse, but also suffers from the lack of completeness checking, but you could add your own `Match` function:
+```c#
+    public abstract record Maybe<A>()
+    {
+        public B Match<B>(Func<Just<A>, B> Just, Func<Nothing<A>, B> Nothing) =>
+            this switch
+            {
+                Just<A> j    => Just(j),
+                Nothing<A> j => Nothing(j),
+                _            => throw new NotSupportedException()
+            };
+    }
+```
 
 So, what are they useful for?  Well, the key idea is that they represent a finite set of states, and the mapping of that finite set to another (via pattern matching) is more powerful and easier to reason about than the abstract/extend everything approach of the OO-world.  Most programming is actually working on more concrete concepts than we're lead to believe by the OOP purists, and so creating a data model that more closely represents the number of states your application can be in is a good thing.
 
