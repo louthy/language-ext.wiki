@@ -68,7 +68,7 @@ You could do one for `Seq<A>`:
             Empty;
     }
 ``` 
-And so by doing this for any type you retrospectively give types like `Option` and `Seq` (which are just data-types) additional traits.  In this case the trait of being a monad.  This is known as _ad-hoc polymorphism_ (because you're defining aspects of the type _after-the-fact_), and works differently to inheritance and parametric polymorphism.  By filling in the contract of a type-class the data-type gains _features_.
+And so by doing this for any type you retrospectively give types like `Option` and `Seq` (which are just data-types) additional traits.  In this case the trait of being a monad.  This is known as _ad-hoc polymorphism_ (because we're defining aspects of the type _after-the-fact_), and works differently to inheritance and parametric polymorphism.  By filling in the contract of a type-class the data-type gains _features_.
 
 Continuing with our imaginary version of C#, we could then write a function:
 ```c#
@@ -87,7 +87,7 @@ In practice this isn't such a big problem, especially for most development - it 
 
 ## LINQ
 
-`Select` and `SelectMany` allow you to give a data-type the traits of being a monad.  Which then allows it to be used in LINQ expressions.  What's interesting is how similar LINQ is to _do notation_ (which is the convenient way of working with monads in Haskell).
+`Select` and `SelectMany` allow you to give a data-type the trait of being a monad.  Which then allows it to be used in LINQ expressions.  What's interesting is how similar LINQ is to _do notation_ (which is the convenient way of working with monads in Haskell).
 
 First the LINQ way:
 ```c#
@@ -101,7 +101,7 @@ Next the Haskell way:
    b <- optionB
    return (a + b)
 ```
-What may start to clear in your head is that `a` is _in_ `optionA` and `b` is _in_ `optionB`.  The `in` and `<-` operators are very clearly saying _"get the value out of the thing on the right an put it into the var on the left"_.
+What may start to clear in your head is that `a` is _in_ `optionA` and `b` is _in_ `optionB`.  The `in` and `<-` operators are very clearly saying _"get the value out of the thing on the right and put it into the variable on the left"_.
 
 Another interesting fact is that `select` in LINQ is `return` in Haskell.  Remember the original definition of a Haskell monad:
 
@@ -166,7 +166,45 @@ Now that can be called with any monad that has a bound type of `int`:
 ```
 And so it can be done.  And it can be type-safe and without hacks.  But it can't be used with LINQ.  It's also quite ugly to look at... if you squint at the `Add` function implementation you can see the two `Bind` lines are the `from ... in ...` parts and the `Return` line is the `select` part.
 
-It's really not worth going the super generic route unless it's going to seriously save some typing and result in more robust code.  It's not easy to read or follow and will confuse most C# devs.  Hopefully we'll see higher-kinds in C# proper one day, but in the mean-time stick with bespoke monads that use `Select` and `SelectMany` and work with LINQ.  
+As an aside, the `+` operator here is also a limiting factor, if we could specify something addable, or numeric, then we could make something that worked with a generic value rather than just `int`:
+```c#
+    // Numeric type-class/trait
+    public interface Num<A>
+    {
+        A Add(A x, A y);
+        A Subtract(A x, A y);
+        A Multiply(A x, A y);
+        A Divide(A x, A y);
+    }
+
+    // Numeric instance for int
+    public struct Num<int>
+    {
+        public int Add(int x, int y) => x + y;
+        public int Subtract(int x, int y) => x - y;
+        public int Multiply(int x, int y) => x * y;
+        public int Divide(int x, int y) => x / y;
+    }
+
+    // Numeric instance for double
+    public struct Num<double>
+    {
+        public double Add(double x, double y) => x + y;
+        public double Subtract(double x, double y) => x - y;
+        public double Multiply(double x, double y) => x * y;
+        public double Divide(double x, double y) => x / y;
+    }
+```
+Now we can rewrite the generic `Add` function to be even more generic:
+```c#
+   MA Add<MNumA, NumA, MA, A>(MA ma, MA mb) 
+       where MNumA : struct, Monad<MA, A> 
+             NumA : struct, Num<A> =>
+       default(MNumA).Bind(ma, a => 
+       default(MNumA).Bind(mb, b => 
+       default(MNumA).Return(default(NumA).Add(a, b))));
+```
+This is now a generic add function that takes any monadic-types as long as their bound value is numeric.  This is very powerful but, it's really not worth going the super generic route unless it's going to seriously save some typing and result in more robust code.  It's not easy to read or follow and will confuse most C# devs.  Hopefully we'll see higher-kinds in C# proper one day, but in the mean-time stick with bespoke monads that use `Select` and `SelectMany` and work with LINQ.  
 
 > To see the above technique in-use, check out the definition of the [Monad type-class interface](https://github.com/louthy/language-ext/blob/master/LanguageExt.Core/TypeClasses/Monad/Monad.cs#L29) and some of the [Monad _class-instances_](https://github.com/louthy/language-ext/tree/master/LanguageExt.Core/ClassInstances/Monad).  There's example usage in the [unit tests](https://github.com/louthy/language-ext/blob/master/LanguageExt.Tests/TypeClassMonad.cs). Again, it must be made clear that this approach isn't necessary the vast majority of the time.
 
