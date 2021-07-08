@@ -1,6 +1,6 @@
-This is a discussion about what 'monad' means in the C# world.  This makes some assumptions about the reader in that this isn't [_Yet Another Monad Tutorial_](https://www.google.com/search?q=yet+another+monad+tutorial&oq=yet+another+monad+tutorial&aqs=chrome..69i57.1142j0j7&sourceid=chrome&ie=UTF-8), it's coming from the point-of-view that you've used `Option`, `Seq`, `Either`, etc. and you used them with LINQ, and you kind of get that this is all to do with monads and the `Bind` function (and `Select`, `SelectMany`), but you're not quite sure how real this is in _C# world_.  And is using LINQ for this purpose a hack?
+This is a discussion about what 'monad' means in the C# world.  This makes some assumptions about the reader in that this isn't [_Yet Another Monad Tutorial_](https://www.google.com/search?q=yet+another+monad+tutorial&oq=yet+another+monad+tutorial&aqs=chrome..69i57.1142j0j7&sourceid=chrome&ie=UTF-8), it's coming from the point-of-view that you've used `Option`, `Seq`, `Either`, etc. and you used them with LINQ, and you kind of get that this is all to do with monads and the `Bind` function (along with `Select` and `SelectMany`), but you're not quite sure how real this is in _C# world_.  Is using LINQ for this purpose a hack?
 
-So, to start this off, it's worth looking at Haskell, which is a language built around monads.  They're used to partition off side-effects, as well as simplify common tasks like control flow, carrying state contexts through the stack, etc.
+So, to start this off, it's worth looking at Haskell, which is a language built around monads.  They're used to partition side-effects, as well as simplify common tasks like control flow, carrying state contexts through the stack, etc.
 
 If you look at the definition of the [monad type-class](https://hackage.haskell.org/package/base-4.12.0.0/docs/Control-Monad.html#t:Monad), you'll see something like this:
 ```haskell
@@ -9,24 +9,20 @@ If you look at the definition of the [monad type-class](https://hackage.haskell.
         return      :: a -> m a
         fail        :: String -> m a
 ```
-I've stripped out a lot of the unnecessary stuff to leave us with the core defintion.
+I've stripped out a lot of the unnecessary stuff to leave us with the core definition.
 
-`(>>=)` is the _bind operator_, so we'll call that the `bind` function from now on.
+`(>>=)` is the _bind operator_; we'll call that the `bind` function from now on.
 
 If you've never spent any time with Haskell, then this might not make a lot of sense.  An imaginary C# version might look like this:
 ```c#
     public interface Monad<M<A>>
     {
         static M<B> Bind<B>(M<A> ma, Func<A, M<B>> f);
-        
         static M<A> Return(A value);
-
         static M<A> Fail(string error);
     }
 ```
-The reason I say "imaginary" is because the monad _type-class_ requires higher-kinded types, which C# does not have.  The `M<A>` isn't possible, because it's only possible to parameterise the lower kind: `A`, the `M` part - the higher kind - can't be parameterised.  
-
-Also, interfaces can't define `static` members.  `return` is used to construct monads, but that's not possible with C# interfaces.
+The reason I say _imaginary_ is because the monad _type-class_ requires higher-kinded types, which C# does not have.  `M<A>` isn't possible, because it's only possible to parameterise the lower kind: `A`, the `M` part - the higher kind - can't be parameterised.  
 
 Regardless, let's imagine what _could_ happen if C# did support those features:
 ```c#
@@ -42,7 +38,7 @@ Regardless, let's imagine what _could_ happen if C# did support those features:
             None;
     }
 ``` 
-Without filling in the implementation, you could see how the `M` becomes `Option`, the `A` stays parametric.  And so this would create an _implementation_ of `Monad` for `Option`.  
+Filling in the implementation, you can see how the `M` becomes `Option`, the `A` stays parametric.  And so this would create an _implementation_ of `Monad` for `Option`.  
 
 You could do one for `Seq<A>`:
 
