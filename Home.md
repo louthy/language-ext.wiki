@@ -10,7 +10,7 @@
   * [Does C# Dream of Electric Monads?](https://github.com/louthy/language-ext/wiki/Does-C%23-Dream-Of-Electric-Monads%3F)
 
 * How Tos
-  * [How to deal with side-effects](https://github.com/louthy/language-ext/wiki/How-to-deal-with-IO) - How can we write pure functional code that interacts with the real world?
+  * [How to deal with side-effects](https://github.com/louthy/language-ext/wiki/How-to-deal-with-side-effects) - How can we write pure functional code that interacts with the real world?
   * [Code-gen](https://github.com/louthy/language-ext/wiki/Code-generation) - Features of the `LanguageExt.CodeGen` package.
   * [Concurrency](https://github.com/louthy/language-ext/wiki/Concurrency) - shared, synchronous state, without locks.
   * [What are Discriminated Unions?](https://github.com/louthy/language-ext/wiki/What-are-Discriminated-Unions%3F)
