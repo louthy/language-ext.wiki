@@ -178,7 +178,7 @@ As an aside, the `+` operator here is also a limiting factor, if we could specif
     }
 
     // Numeric instance for int
-    public struct Num<int>
+    public struct NumInt : Num<int>
     {
         public int Add(int x, int y) => x + y;
         public int Subtract(int x, int y) => x - y;
@@ -187,7 +187,7 @@ As an aside, the `+` operator here is also a limiting factor, if we could specif
     }
 
     // Numeric instance for double
-    public struct Num<double>
+    public struct NumDouble : Num<double>
     {
         public double Add(double x, double y) => x + y;
         public double Subtract(double x, double y) => x - y;
