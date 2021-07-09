@@ -70,7 +70,7 @@ Then update our `readAllText` and add a `writeAllText` function:
     static IO<string> readAllText(string path) =>
         () => File.ReadAllText(path);
 
-    static IO<string> writeAllText(string path, string text) =>
+    static IO<Unit> writeAllText(string path, string text) =>
         () => { File.WriteAllText(path, text); return unit; }
 ```
 And some supporting functions that make `IO<A>` into a functor and a monad:
@@ -251,7 +251,7 @@ Then update our `readAllText` and add a `writeAllText` function:
         where Env : FileIO =>
             env => env.ReadAllText(path);
 
-    static IO<Env, string> writeAllText<Env>(string path, string text)
+    static IO<Env, Unit> writeAllText<Env>(string path, string text)
         where Env : FileIO =>
             env => env.WriteAllText(path, text);
 ```
