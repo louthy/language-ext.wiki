@@ -12,6 +12,7 @@
    * [Lifting pure functions into the `Aff` and `Eff`](#lifting-pure-functions-into-the-Aff-and-eff)
    * [Working with other monads within an `Aff` or `Eff` context](#working-with-other-monads-within-an-aff-or-Eff-context)
    * [How to fail within an `Aff` or `Eff` context](#how-to-fail-within-an-aff-or-eff-context)
+   * [How to catch errors](#how-to-catch-errors-from-aff-or-eff-sub-expressions)
 
 ## Introduction
 
