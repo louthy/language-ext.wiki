@@ -745,7 +745,6 @@ public class AffTests<RT>
     
     public static Eff<RT, Unit> main =>
         from _1 in askUser
-                      | @catch(UserExited, unit)
                       | @catch(ex => ex is SystemException, Console<RT>.writeLine("system error"))
                       | @catch(SafeError)
         from _2 in Console<RT>.writeLine("goodbye")
@@ -757,7 +756,8 @@ public class AffTests<RT>
                from _2 in notguard(ln == "sys", () => throw new SystemException())
                from _3 in notguard(ln == "err", () => throw new Exception())
                from _4 in Console<RT>.writeLine(ln)
-               select unit);
+               select unit)
+             | @catch(UserExited, unit);
 }
 ```
 There are a few other things to note here:
@@ -765,16 +765,16 @@ There are a few other things to note here:
    * By predefining our errors, we can use them to match upon
    * By using error codes, the matching will be done using just those codes, not the text
        * Useful if localising error messages
+* In the `main` computation we're using `@catch` to match on the type of error resulting from `askUser`:
+   * The first one matches on an exceptional error of `SystemException`, if it matches it logs a message to the console, this flips the error into a `SuccessEff(unit)` (because `Console.writeLine` will always succeed)
+   * The second one matches on any error and will change it to `SafeError`
+      * This can be useful when you don't want to leak sensitive error information across a domain boundary.
+      * It is also functionally equivalent to the earlier example of `AskUser<RT>() | FailEff<Unit>(SafeError)`
 * The `askUser` computation now has three guards in it:
    * One to test for the user pressing enter, which produces a non-exceptional error
    * One to test if the user typed `"sys"` and if so, throw a `SystemException`
    * One to test if the user typed `"err"` and if so, throw an `Exception`
-* In the `main` computation we're using `@catch` to match on the type of error resulting from `askUser`:
-   * The first one matches on the `UserExited` error, and if so, flips the error into a `SuccessEff(unit)`
-   * The second one matches on an exceptional error of `SystemException`, if it matches it logs a message to the console, and also flips the error into a `SuccessEff(unit)` (because `Console.writeLine` will succeed)
-   * The third one matches on any error and will change it to `SafeError`
-      * This can be useful when you don't want to leak sensitive error information across a domain boundary.
-      * It is also functionally equivalent to the earlier example of `AskUser<RT>() | FailEff<Unit>(SafeError)`
+   * It also has a `@catch` in there.  We know that `repeat` will only stop repeating when the inner computation is in an errored state.  And so, we catch the error we expect (`UserExited`) and flip it to be a `SuccessEff(unit)`.  
 
 The result of running this is that if the user presses enter on an empty line, they will see the message `"goodbye"` shown in the console.  If they type `"sys"` they will see `"system error"` on the screen, followed by `"goodbye"`; and if they type `"err"` the computation will end without printing `"goodbye"` and it will be in a failure state of `Error(200, "there was a problem")`.
 
