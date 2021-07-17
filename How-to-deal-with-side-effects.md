@@ -626,6 +626,8 @@ Here we take the `parseInt` function from the language-ext Prelude.  It returns 
 
 Sometimes we will want a computation to end.  We don't want to throw exceptions (although those will be caught automatically by the `Eff` and `Aff` monad); exceptions should be for exceptional events, often failure is expected.
 
+> Internally `Aff` and `Eff` uses the `LanguageExt.Common.Error` type.  This has support for exceptional and non-exceptional errors (through error code and messages).
+
 When the `Aff` and `Eff` monads run, they result in a [`Fin<A>`](https://github.com/louthy/language-ext/blob/main/LanguageExt.Core/DataTypes/Fin/Fin.cs).  The `Fin` monad is equivalent to `Either<Error, A`>, i.e. it can either be an `Error` or an `A`.  This is how success or failure is made concrete when a pure `Aff` or `Eff` is run.
 
 And so to fail, we need to propagate an `Error`.  This is done with `FailEff` or `FailAff`:
@@ -636,10 +638,26 @@ static Eff<RT, Unit> Main<RT>()
                from d in l == "" 
                              ? FailEff<Unit>(Error.New("user exited"))
                              : unitEff
-               from _ in Console<RT>.writeLine($"{l}")
+               from _ in Console<RT>.writeLine(l)
                select unit);
 ```
 Here we're testing if the user typed anything, if they didn't we fail with `"user exited"`.  The `FailEff` is using a `Unit` bound-type, and so we can use the built-in `unitEff`, which is an `Eff` that always successfully returns a `Unit` value (there's also `trueEff` and `falseEff`) - that means, continue processing because we have a value.
+
+This pattern of testing a predicate and then choosing `SuccessEff<Unit>` or `FailEff<Unit>` looks a lot like a `where` operation, and it is very similar, except `where` can't provide an alternative value (the error).   This pattern is so common that there is a built in way to do this: `guard`:
+
+```c#
+repeat(from l in Console<RT>.readLine
+       from f in guard(l != "", Error.New("user exited"))
+       from _ in Console<RT>.writeLine(l)
+       select unit);
+```
+`guard` will only allow the computation to continue if the predicate value is `true`, otherwise it fails with the error value.  `notguard` is the same but only allows the computation to continue if the predicate value is `false`:
+```c#
+repeat(from l in Console<RT>.readLine
+       from f in notguard(l == "", Error.New("user exited"))
+       from _ in Console<RT>.writeLine(l)
+       select unit);
+```
 
 > And so this allows us to shortcut out of the computation, like `None` in `Option`, or `Left` in `Either`.
 
@@ -656,10 +674,8 @@ static Eff<RT, Unit> Main<RT>()
 static Eff<RT, Unit> AskUser<RT>() 
     where RT : struct, HasConsole<RT> =>
         repeat(from l in Console<RT>.readLine
-               from d in l == "" 
-                             ? FailEff<Unit>(Error.New("user exited"))
-                             : unitEff
-               from _ in Console<RT>.writeLine($"{l}")
+               from f in notguard(l == "", Error.New("user exited"))
+               from _ in Console<RT>.writeLine(l)
                select unit);
 ```
 Here we've slightly changed the implementation, we've renamed the `Main` function to `AskUser` and added a new `Main` function.  The new `Main` function now expects the user to enter two empty lines before really failing.
@@ -704,7 +720,7 @@ static Eff<RT, Unit> Main<RT>()
                                Fail: Console<RT>.writeLine($"failure"));
 ```
 
-Finally, if we want to deal with just the error case:
+Or, if we want to deal with just the error case:
 
 ```c#
 static Eff<RT, Unit> Main<RT>()
@@ -712,6 +728,47 @@ static Eff<RT, Unit> Main<RT>()
         AskUser<RT>().IfFailEff(e => Console<RT>.writeLine($"{e}"));
 ```
 This just prints the error to the console and then continues on without ending the computation.
+
+### `@catch`
+
+Using `Match` or `IfFail` is a valid approach to dealing with errors, but in the real-world there's often different types of errors for any one sub-system, and we may want to deal with them differently.  We may, from the previous example, consider the user-exiting to be something we can safely ignore - but any exceptions we may want to log or bail out on.
+
+Here's a refactored version of the previous example.  I have moved the `RT` to the class definition, which simplifies the definitions of `Main` and `AskUser`: now they're properties that return an `Eff` computation:
+
+```c#
+public class AffTests<RT>
+    where RT : struct, HasConsole<RT>
+{
+    static readonly Error UserExited = Error.New(100, "user exited");
+    static readonly Error SafeError = Error.New(200, "there was a problem");
+    
+    public static Eff<RT, Unit> main =>
+        from _1 in askUser
+                      | @catch(UserExited, unit)
+                      | @catch(ex => ex is SystemException, Console<RT>.writeLine("system error"))
+                      | @catch(SafeError)
+        from _2 in Console<RT>.writeLine("goodbye")
+        select unit;
+
+    static Eff<RT, Unit> askUser =>
+        repeat(from l in Console<RT>.readLine
+               from d in guard(notEmpty(l), UserExited)
+               from s in notguard(l == "err", () => throw new SystemException())
+               from _ in Console<RT>.writeLine(l)
+               select unit);
+}
+```
+There are a few other things to note here:
+* Two error fields have been defined: `UserExited` and `SafeError`
+* The `askUser` computation now has two guards in it
+   * One to test for the user pressing enter
+   * One to test if the user typed `"err"` and if so, throw a `SystemException`
+* In the `main` computation we're using `@catch` to match on the type of error resulting from `askUser`:
+   * The first one matches on the `UserExited` error, and if so, flips the error into a `SuccessEff(unit)`
+   * The second one matches on an exceptional error of `SystemException`, if it matches it logs a message to the console, and also flips the error into a `SuccessEff(unit)` (because `Console.writeLine` will succeed)
+   * The third one matches on any error and will change it to `SafeError`
+      * This can be useful when you don't want to leak sensitive error information across a domain boundary.
+
 
 ## Constructing `Aff` and `Eff` on the fly
 
