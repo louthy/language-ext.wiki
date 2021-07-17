@@ -732,7 +732,7 @@ This just prints the error to the console and then continues on without ending t
 
 ### `@catch`
 
-Using `Match` or `IfFail` is a valid approach to dealing with errors, but in the real-world there's often different types of errors for any one sub-system, and we may want to deal with them differently.  We may, from the previous example, consider the user-exiting to be something we can safely ignore - but any exceptions we may want to log or bail out on.
+Using `Match` or `IfFail` is a valid approach to dealing with errors, but in the real-world there's often different types of errors for any one sub-system, and we may want to deal with them differently.  We may, from the previous example, consider the user-exiting to be something we can safely ignore - but any exceptions we may want to handle differently.
 
 Here's a refactored version of the previous example.  I have moved the `RT` to the class definition, which simplifies the definitions of `Main` and `AskUser`: now they're properties that return an `Eff` computation:
 
@@ -752,17 +752,22 @@ public class AffTests<RT>
         select unit;
 
     static Eff<RT, Unit> askUser =>
-        repeat(from l in Console<RT>.readLine
-               from d in guard(notEmpty(l), UserExited)
-               from s in notguard(l == "err", () => throw new SystemException())
-               from _ in Console<RT>.writeLine(l)
+        repeat(from ln in Console<RT>.readLine
+               from _1 in guard(notEmpty(ln), UserExited)
+               from _2 in notguard(ln == "sys", () => throw new SystemException())
+               from _3 in notguard(ln == "err", () => throw new Exception())
+               from _4 in Console<RT>.writeLine(ln)
                select unit);
 }
 ```
 There are a few other things to note here:
 * Two error fields have been defined: `UserExited` and `SafeError`
-* The `askUser` computation now has two guards in it
-   * One to test for the user pressing enter
+   * By predefining our errors, we can use them to match on
+   * By using error codes, the matching will be done using just those codes, not the text
+       * Useful if localising error messages
+* The `askUser` computation now has three guards in it
+   * One to test for the user pressing enter, which produces a non-exceptional error
+   * One to test if the user typed `"sys"` and if so, throw a `SystemException`
    * One to test if the user typed `"err"` and if so, throw a `SystemException`
 * In the `main` computation we're using `@catch` to match on the type of error resulting from `askUser`:
    * The first one matches on the `UserExited` error, and if so, flips the error into a `SuccessEff(unit)`
@@ -770,6 +775,9 @@ There are a few other things to note here:
    * The third one matches on any error and will change it to `SafeError`
       * This can be useful when you don't want to leak sensitive error information across a domain boundary.
 
+The result of running this is that if the user presses enter on an empty line, they will see the message `goodbye` shown in the console.  If they type `sys` they will see `system error` on the screen, followed by `goodbye`; and if they type `err` the computation will end without printing `goodbye` and it will be in a failure state of `Error(200, "there was a problem")`.
+
+`@catch` therefore is a very powerful way of matching on the exceptional and non-exceptional errors that come out of a side-effecting computation.  It allows for errors to be flipped to successes, and allows for errors to be sanitised or processed before being passed on.  It works, and feels, a lot like catching exceptions in imperative-land, but it's purely functional and has more power to work with non-exceptional errors.
 
 ## Constructing `Aff` and `Eff` on the fly
 
