@@ -4,7 +4,7 @@
 * [Pure World](#pure-world)
 * [`Try<A>`](#trya)
 * [`Reader<Env, A>`](#readerenv-a)
-* [`Aff` and `Eff` monads](#aff-and-eff-monad)
+* [`Aff` and `Eff` - monads built to capture side-effects](#aff-and-eff-monad)
    * [Building a runtime](#building-a-runtime)
    * [Building a test runtime](#building-a-test-runtime)
    * [Built in features](#built-in-functionality)
