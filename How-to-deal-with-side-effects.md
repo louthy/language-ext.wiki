@@ -13,7 +13,8 @@
    * [Working with other monads within an `Aff` or `Eff` context](#working-with-other-monads-within-an-aff-or-Eff-context)
    * [How to fail within an `Aff` or `Eff` context](#how-to-fail-within-an-aff-or-eff-context)
    * [How to catch errors](#how-to-catch-errors-from-aff-or-eff-sub-expressions)
-
+   * [`@catch`](#catch)
+ 
 ## Introduction
 
 One of the main tenets of functional programming is to have no side-effects.  We do this by writing _pure_ functions.  
