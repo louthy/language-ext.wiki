@@ -376,3 +376,7 @@ Or two lists:
     Assert.True(r2 == z);
 ```
 Or any two monads. They will follow the built in rules for the type, and produce concrete values efficiently and without any boxing or dynamic casting. 
+
+## Conclusion
+
+This is a very powerful technique, but can unfortunately result in less than elegant code.  There are legitimate uses though, and there are really times when you want traits and behaviours to be added to types and functions ad-hoc.  Currently not possible any other way.  This technique is used heavily by [the _runtimes_ for the `Aff<RT, A>` and `Eff<RT, A>` monads](https://github.com/louthy/language-ext/wiki/How-to-deal-with-side-effects#aff-and-eff-monad).  
