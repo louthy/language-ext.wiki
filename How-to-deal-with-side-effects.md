@@ -5,15 +5,19 @@
 * [`Try<A>`](#trya)
 * [`Reader<Env, A>`](#readerenv-a)
 * [`Aff` and `Eff` - monads built to capture side-effects](#aff-and-eff-monad)
-   * [Building a runtime](#building-a-runtime)
-   * [Building a test runtime](#building-a-test-runtime)
-   * [Built in features](#built-in-functionality)
-   * [Some examples](#some-examples)
-   * [Lifting pure functions into the `Aff` and `Eff`](#lifting-pure-functions-into-the-Aff-and-eff)
-   * [Working with other monads within an `Aff` or `Eff` context](#working-with-other-monads-within-an-aff-or-Eff-context)
-   * [How to fail within an `Aff` or `Eff` context](#how-to-fail-within-an-aff-or-eff-context)
-   * [How to catch errors](#how-to-catch-errors-from-aff-or-eff-sub-expressions)
-   * [`@catch`](#catch)
+   * Setting up your application to work with runtimes
+      * [Building a runtime](#building-a-runtime)
+      * [Building a test runtime](#building-a-test-runtime)
+   * Built-in
+      * [Built in features](#built-in-functionality)
+      * [Some examples](#some-examples)
+      * [Lifting pure functions into the `Aff` and `Eff`](#lifting-pure-functions-into-the-Aff-and-eff)
+      * [Working with other monads within an `Aff` or `Eff` context](#working-with-other-monads-within-an-aff-or-Eff-context)
+   * Error handling and filtering
+      * [How to fail within an `Aff` or `Eff` context](#how-to-fail-within-an-aff-or-eff-context)
+      * [Guards - a better `where`](#guards)
+      * [How to catch errors](#how-to-catch-errors-from-aff-or-eff-sub-expressions)
+      * [`@catch`](#catch)
  
 ## Introduction
 
