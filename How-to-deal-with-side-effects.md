@@ -19,7 +19,7 @@
  
 ## Introduction
 
-One of the main tenets of functional programming is to have no side-effects.  Code without side-effects is deterministic and doesn't [_code rot_](https://en.wikipedia.org/wiki/Software_rot).  This is especially valuable when writing large applications, it minimises technical debt and long-term maintenance costs.  
+One of the main tenets of functional programming is to have no side-effects.  Code without side-effects is deterministic and doesn't [_code rot_](https://en.wikipedia.org/wiki/Software_rot).  This is especially valuable when writing large applications, it minimises technical debt and long-term maintenance costs.  It is also cognitively much easier for the engineers working on the code to manage: composing code without side-effects leads to larger pieces of functionality that also don't have side-effects.
 
 The way to write code with no side-effects is to write _pure_ functions.
 
@@ -202,7 +202,7 @@ What can't we do?
 
 ## `IO<Env, A>`
 
-Let's try to solve the injection of mocked IO.  How would we do that?  Using a DI framework is not an option, we want to do this in a purely functional way.  If we extend the `IO<A>` type to have an _environment_, then we could thread the environment through the computation.  You could think of the _enviroment_ like the `World` type mentioned earlier:
+Let's try to solve the injection of mocked IO.  How would we do that?  Using a DI framework is not an option, we want to do this in a purely functional way.  If we extend the `IO<A>` type to have an _environment_, then we could thread the environment through the computation.  You could think of the _environment_ like the `World` type mentioned earlier:
 
 ```c#
     public delegate Either<Error, A> IO<Env, A>(Env env);
