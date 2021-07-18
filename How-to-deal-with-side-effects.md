@@ -21,7 +21,7 @@
 
 One of the main tenets of functional programming is to have no side-effects.  Code without side-effects is deterministic and doesn't [_code rot_](https://en.wikipedia.org/wiki/Software_rot).  This is especially valuable when writing large applications, it minimises technical debt and long-term maintenance costs.  It is also cognitively much easier for the engineers working on the code to manage: composing code without side-effects leads to larger pieces of functionality that also don't have side-effects.
 
-The way to write code with no side-effects is to write _pure_ functions.
+The way to write code without side-effects is to write _pure_ functions.
 
 What are _pure_ functions? 
 
