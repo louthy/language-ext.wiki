@@ -45,6 +45,8 @@ Now, we could fold over a series of events to have an entirely pure application:
 ```
 This works, but it requires all global state to be in-memory, in a type called `World`.  This isn't practical for all but the simplest applications.  It certainly doesn't support a file-system, a 3rd-party database, etc.
 
+> If you haven't come across `Fold` yet, it works like `Aggregate` in LINQ.  i.e. for the stream of `events` it will first call `HandleEvent` with `initialWorldState` and the first event in the stream.  `HandleEvent` will return a new `World` instance, which is then passed back to `HandleEvent` for the subsequent event in the stream.  This continues until the `events` stream is exhausted.  You can think of this as modelling time, with a history of `World` instances.  We the final `World` instance is returned from the `Fold` operation which represents _now_.
+
 To deal with the real-world _`World`_, we need to somehow capture _actions_ on the world as pure data, so that we can have a controlled _fold-like_ operation on the real-world.  
 
 What is a pure data representation of side-effect?  The simplest is a lambda:
