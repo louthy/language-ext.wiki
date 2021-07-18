@@ -6,8 +6,8 @@
    * [Setting up your application to work with runtimes](#setting-up-your-application-to-work-with-runtimes)
       * [Building a runtime](#building-a-runtime)
       * [Building a test runtime](#building-a-test-runtime)
-   * [Built-in](#built-in-functionality)
-      * [Built in features](#built-in-functionality)
+   * [Built-in features](#built-in-functionality)
+      * [`LanguageExt.Sys`](#languageext-sys)
       * [Some examples](#some-examples)
       * [Lifting pure functions into the `Aff` and `Eff`](#lifting-pure-functions-into-the-Aff-and-eff)
       * [Working with other monads within an `Aff` or `Eff` context](#working-with-other-monads-within-an-aff-or-Eff-context)
@@ -496,6 +496,8 @@ The environmental state will be available when the computation runs, it isn't av
 
 ## Built-in functionality
 
+### `LanguageExt.Sys`
+
 The `LanguageExt.Sys` nu-get package is where all of the built-in traits, bar `HasCancel`, are defined (`HasCancel` is the only trait in `LanguageExt.Core`).  It also includes live and test implementations of those traits.
 
 On top of the implementations of the traits, there are two pre-built runtimes:
@@ -654,7 +656,7 @@ static Eff<RT, Unit> Main<RT>()
 ```
 Here we're testing if the user typed anything, if they didn't we fail with `"user exited"`.  The `FailEff` is using a `Unit` bound-type, and so we can use the built-in `unitEff`, which is an `Eff` that always successfully returns a `Unit` value (there's also `trueEff` and `falseEff`) - that means, continue processing because we have a value.
 
-## Guards
+### Guards
 
 This pattern of testing a predicate and then choosing `SuccessEff<Unit>` or `FailEff<Unit>` looks a lot like a `where` operation, and it is very similar, except `where` can't provide an alternative value (the error).   This pattern is so common that there is a built in way to do this: `guard`:
 
@@ -674,7 +676,7 @@ repeat(from l in Console<RT>.readLine
 
 > And so this allows us to shortcut out of the computation, like `None` in `Option`, or `Left` in `Either`.
 
-## How to catch errors from `Aff` or `Eff` sub-expressions
+### How to catch errors from `Aff` or `Eff` sub-expressions
 
 Clearly we won't want the entire application to end every time we get an error.  We need strategies for dealing with errors in sub-expressions, something like `catch`, but functional:
 
