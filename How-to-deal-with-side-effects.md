@@ -323,7 +323,7 @@ Finally, there are built-in wrappers for the existing IO behaviours in the .NET 
 
 ### Building a runtime
 
-The key aspect of this opinionated approach is less about the monadic types themselves, and more about how we build a runtime environment for our application.  We use an ad-hoc polymorphic technique to make this work.  Let's define our `FileIO` from before.
+The key aspect of this opinionated approach is less about the monadic types themselves, and more about how we build a runtime environment for our application.  We use [ad-hoc polymorphism](https://en.wikipedia.org/wiki/Ad_hoc_polymorphism) to make this work.  Let's define our `FileIO` from before.
 
 ```c#
     public interface FileIO
@@ -332,7 +332,7 @@ The key aspect of this opinionated approach is less about the monadic types them
         Unit WriteAllText(string path, string text);
     }
 ```
-It's the same.  The difference is how this makes it into the runtime, we don't derive our runtime-type from `FileIO`, instead we create a _trait_ interface.  By convention we will prefix the trait interface name with `Has`, where we state the runtime 'Has file IO' for example:
+It's the same.  The difference is how this makes it into the runtime, we don't derive our runtime environment type from `FileIO`, instead we create a _trait_ interface.  By convention we will prefix the trait interface name with `Has`, where we state the runtime 'Has file IO' for example:
 
 ```c#
     public interface HasFile<RT> 
@@ -341,9 +341,9 @@ It's the same.  The difference is how this makes it into the runtime, we don't d
         Eff<RT, FileIO> FileEff { get; }
     }
 ```
-It is important to follow the constraint convention too.  We're saying the runtime must be a struct, and must be derived from `HasFile<RT>`
+It is important to follow the constraint convention too.  We're saying the runtime must be a `struct`, and must be derived from `HasFile<RT>`.  These constraints will help the C# type-checker to give us friendly errors when we mess up.  
 
-Now let's build a runtime:
+The `FileEff` property simply returns a `FileIO` implementation lifted into an `Eff`.  Let's see how that works in the runtime:
 
 ```c#
     public struct LiveRuntime : HasFile<LiveRuntime>
@@ -352,7 +352,9 @@ Now let's build a runtime:
     }
 ```
 
-This is where the use of traits makes this a bit easier to manage.  Instead of including all of the functions of `FileIO` in our runtime, we have a single property that redirects to our live `FileIO` implementation.  Let's create it:
+This is where the use of traits makes this a bit easier to manage.  Instead of including all of the functions of `FileIO` in our runtime environment, we have a single property that redirects to our live `FileIO` implementation.  This also allows us to _plug 'n' play_ existing implementations, making it easy for you or others to wrap up other side-effecting libraries and provide them as nu-get packages, we then simply add the trait to our runtime and we're ready to go.
+
+If we can't take an off-the-shelf library, then we can implement ourselves:
 
 ```c#
     public struct LiveFileIO : FileIO
@@ -369,9 +371,7 @@ This is where the use of traits makes this a bit easier to manage.  Instead of i
         }
     }
 ```
-> We could quite easily build a test version of these behaviours, and a `TestRuntime` for unit-testing.  More on that later.
-
-How can we use those functions?
+Now we have a simple runtime and an implementation of `FileIO`, let's try to use it for real:
 ```c#
     // Define a runtime agnostic file copying function
     public static Eff<RT, Unit> CopyFile<RT>(string source, string dest) 
@@ -384,7 +384,7 @@ How can we use those functions?
     var result = CopyFile<LiveRuntime>(src, dest);
     result.RunIO(new LiveRuntime());
 ```
-Urggh!  That's not an improvement, that `default(RT).FileEff.Map` nonsense is ugly and hard to read.  We're not declarative here.  So we wrap them in `static` functions
+Eurggh!  That's not an improvement, that `default(RT).FileEff.Map` nonsense is ugly and hard to read.  We're not declarative here.  So we wrap them in `static` functions
 ```c#
     public static class File<RT>
         where RT : struct, HasFile<RT>
@@ -406,7 +406,7 @@ Now we can write the `CopyFile` function like this:
             select unit;
 ```
 
-> This may seem like a lot of effort to define the IO operations: building an interface, building a trait-interface, and building a static class to run them.  But we do this once for each type of IO we do.  We build our runtime behaviours once as well.  Once the IO behaviours are built, we just use them like we use `System.IO.File.ReadAllText`, it's baked in.  Luckily, a lot of this is built into language-ext, so you only need to build your own runtime and supplement with any bespoke IO you have.
+> This may seem like a lot of effort to define the IO operations: building an interface, building a trait-interface, and building a static class to run them.  But we do this once for each type of IO we do.  We build our runtime behaviours once as well.  Once the IO behaviours are built, we just use them like we use `System.IO.File.ReadAllText`, it's baked in.  Luckily, a lot of this is built into language-ext, so you only need to build your own runtime and supplement with any bespoke IO you have.  I hope that others will start to build their own libraries that wrap access to SQL Server, ASP.NET Core, etc.
 
 ## Building a test runtime
 
