@@ -574,7 +574,7 @@ namespace SimpleExample
 ```
 It's starting to look like the Haskell `main`! That is intentional. But now `Main<RT>()` is also unit testable, by providing a test-runtime as the `RT` parameter.  And in fact there's a [unit-test that looks just like this](https://github.com/louthy/language-ext/blob/main/LanguageExt.Tests/MemoryConsoleTests.cs#L39) in the language-ext unit-tests, it uses mocked data to pretend a user is writing the text.
 
-One other interesting part of this is the [`repeat`](https://github.com/louthy/language-ext/blob/main/LanguageExt.Core/Effects/Eff.Prelude.repeat.cs) function.  It will continually re-run the `Eff` or `Aff` computation until it fails.  In our case it simply loops: waiting for user input, printing it to the console, then going back around again.  Note, there are fluent variants of all the functions, i.e.
+One other interesting part of this is the [`repeat`](https://github.com/louthy/language-ext/blob/main/LanguageExt.Core/Effects/Aff/Prelude/Aff.Prelude.repeat.cs) function.  It will continually re-run the `Eff` or `Aff` computation until it fails.  In our case it simply loops: waiting for user input, printing it to the console, then going back around again.  Note, there are fluent variants of all the functions, i.e.
 
 ```c#
 (from l in Console<RT>.readLine
