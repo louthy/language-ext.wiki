@@ -16,6 +16,17 @@
       * [Guards - a better `where`](#guards)
       * [How to catch errors](#how-to-catch-errors-from-aff-or-eff-sub-expressions)
       * [`@catch`](#catch)
+   * [API overview](#api-overview) - with examples
+      * [cancel][#cancel]
+      * [fold][#fold]
+      * [fork][#fold]
+      * [reduce][#reduce]
+      * [repeat][#repeat]
+      * [retry][#retry]
+      * [runtime][#runtime]
+      * [Sequence][#sequence]
+      * [timeout][#timeout]
+      * [use][#use]
  
 ## Introduction
 
@@ -794,7 +805,46 @@ The result of running this is that if the user presses enter on an empty line, t
 
 `@catch` therefore is a very powerful way of matching on the exceptional and non-exceptional errors that come out of a side-effecting computation.  It allows for errors to be flipped to successes, and allows for errors to be sanitised or processed before being passed on.  It works, and feels, a lot like catching exceptions in _'imperative-land'_, but it's purely functional and has power to work with non-exceptional errors in a way that throwing exceptions can never do.
 
-## 
+## API overview
+
+### `cancel`
+
+[**TODO**]
+
+### `fold`
+
+[**TODO**]
+
+### `fork`
+
+[**TODO**]
+
+### `reduce`
+
+[**TODO**]
+
+### `repeat`
+
+[**TODO**]
+
+### `retry`
+
+[**TODO**]
+
+### `runtime`
+
+[**TODO**]
+
+### `Sequence`
+
+[**TODO**]
+
+### `timeout`
+
+[**TODO**]
+
+### `use`
+
 
 
 ## Constructing `Aff` and `Eff` on the fly
