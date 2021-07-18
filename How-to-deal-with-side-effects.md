@@ -334,7 +334,7 @@ Finally, there are built-in wrappers for the existing IO behaviours in the .NET 
 
 ### Building a runtime
 
-The key aspect of this opinionated approach is less about the monadic types themselves, and more about how we build a runtime environment for our application.  We use [ad-hoc polymorphism](https://en.wikipedia.org/wiki/Ad_hoc_polymorphism) to make this work.  Let's define our `FileIO` from before.
+The key aspect of this opinionated approach is less about the monadic types themselves, and more about how we build a runtime environment for our application.  We use [ad-hoc polymorphism](https://github.com/louthy/language-ext/wiki/Ad-hoc-polymorphism) to make this work.  Let's define our `FileIO` from before.
 
 ```c#
     public interface FileIO
