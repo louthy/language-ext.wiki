@@ -14,7 +14,7 @@
   * [Code-gen](https://github.com/louthy/language-ext/wiki/Code-generation) - Features of the `LanguageExt.CodeGen` package.
   * [Concurrency](https://github.com/louthy/language-ext/wiki/Concurrency) - shared, synchronous state, without locks.
   * [What are Discriminated Unions?](https://github.com/louthy/language-ext/wiki/What-are-Discriminated-Unions%3F)
-  * [Cond & Subj](https://github.com/louthy/language-ext/wiki/Cond-&-Subj) - Conditional types
+  * [Ad-hoc polymorphism in C#]()
 
 ## related projects
 
