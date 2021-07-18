@@ -1,7 +1,7 @@
 * [Introduction](#introduction)
 * [Pure World](#pure-world)
-* [`Try<A>`](#trya)
-* [`Reader<Env, A>`](#readerenv-a)
+* [`IO<A>`](#ioa)
+* [`IO<Env, A>`](#ioenv-a)
 * [`Aff` and `Eff` - monads built to capture side-effects](#aff-and-eff-monad)
    * Setting up your application to work with runtimes
       * [Building a runtime](#building-a-runtime)
@@ -65,7 +65,7 @@ What is a pure data representation of side-effect?  The simplest is a lambda:
 ```
 The `Func<A>` is a data structure that captures the invocation, it captures the exception, and can be run on-demand.  So, if you collected a sequence of `Func` then you could force them to invoke in-sequence, or build in whatever constraints you need.  
 
-## `Try<A>`
+## `IO<A>`
 
 Instead of using `Func<A>` we could instead define a `delegate`:
 ```c#
@@ -200,7 +200,7 @@ What can't we do?
     * We can't inject mocked IO calls
     * Running the computation is a bit of a 'black box'
 
-## `Reader<Env, A>`
+## `IO<Env, A>`
 
 Let's try to solve the injection of mocked IO.  How would we do that?  Using a DI framework is not an option, we want to do this in a purely functional way.  If we extend the `IO<A>` type to have an _environment_, then we could thread the environment through the computation.  You could think of the _enviroment_ like the `World` type mentioned earlier:
 
