@@ -644,6 +644,8 @@ static Eff<RT, Unit> Main<RT>()
 ```
 Here we're testing if the user typed anything, if they didn't we fail with `"user exited"`.  The `FailEff` is using a `Unit` bound-type, and so we can use the built-in `unitEff`, which is an `Eff` that always successfully returns a `Unit` value (there's also `trueEff` and `falseEff`) - that means, continue processing because we have a value.
 
+## Guards
+
 This pattern of testing a predicate and then choosing `SuccessEff<Unit>` or `FailEff<Unit>` looks a lot like a `where` operation, and it is very similar, except `where` can't provide an alternative value (the error).   This pattern is so common that there is a built in way to do this: `guard`:
 
 ```c#
@@ -652,10 +654,10 @@ repeat(from l in Console<RT>.readLine
        from _ in Console<RT>.writeLine(l)
        select unit);
 ```
-`guard` will only allow the computation to continue if the predicate value is `true`, otherwise it fails with the error value.  `notguard` is the same but only allows the computation to continue if the predicate value is `false`:
+`guard` will only allow the computation to continue if the predicate value is `true`, otherwise it fails with the error value.  `guardnot` is the same but only allows the computation to continue if the predicate value is `false`:
 ```c#
 repeat(from l in Console<RT>.readLine
-       from f in notguard(l == "", Error.New("user exited"))
+       from f in guardnot(l == "", Error.New("user exited"))
        from _ in Console<RT>.writeLine(l)
        select unit);
 ```
@@ -675,7 +677,7 @@ static Eff<RT, Unit> Main<RT>()
 static Eff<RT, Unit> AskUser<RT>() 
     where RT : struct, HasConsole<RT> =>
         repeat(from l in Console<RT>.readLine
-               from f in notguard(l == "", Error.New("user exited"))
+               from f in guardnot(l == "", Error.New("user exited"))
                from _ in Console<RT>.writeLine(l)
                select unit);
 ```
@@ -753,8 +755,8 @@ public class AffTests<RT>
     static Eff<RT, Unit> askUser =>
         repeat(from ln in Console<RT>.readLine
                from _1 in guard(notEmpty(ln), UserExited)
-               from _2 in notguard(ln == "sys", () => throw new SystemException())
-               from _3 in notguard(ln == "err", () => throw new Exception())
+               from _2 in guardnot(ln == "sys", () => throw new SystemException())
+               from _3 in guardnot(ln == "err", () => throw new Exception())
                from _4 in Console<RT>.writeLine(ln)
                select unit)
              | @catch(UserExited, unit);
