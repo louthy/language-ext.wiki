@@ -1,5 +1,3 @@
-## Contents
-
 * [Introduction](#introduction)
 * [Pure World](#pure-world)
 * [`Try<A>`](#trya)
@@ -21,7 +19,9 @@
  
 ## Introduction
 
-One of the main tenets of functional programming is to have no side-effects.  We do this by writing _pure_ functions.  
+One of the main tenets of functional programming is to have no side-effects.  Code without side-effects is deterministic and doesn't [_code rot_](https://en.wikipedia.org/wiki/Software_rot).  This is especially valuable when writing large applications, it minimises technical debt and long-term maintenance costs.  
+
+The way to write code with no side-effects is to write _pure_ functions.
 
 What are _pure_ functions? 
 
