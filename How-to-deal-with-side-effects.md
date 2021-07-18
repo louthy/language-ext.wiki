@@ -7,7 +7,7 @@
       * [Building a runtime](#building-a-runtime)
       * [Building a test runtime](#building-a-test-runtime)
    * [Built-in features](#built-in-functionality)
-      * [`LanguageExt.Sys`](#languageext-sys)
+      * [`LanguageExt.Sys`](#languageextsys) - nu-get package that wraps up common BCL functions
       * [Some examples](#some-examples)
       * [Lifting pure functions into the `Aff` and `Eff`](#lifting-pure-functions-into-the-Aff-and-eff)
       * [Working with other monads within an `Aff` or `Eff` context](#working-with-other-monads-within-an-aff-or-Eff-context)
