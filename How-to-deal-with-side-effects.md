@@ -17,16 +17,16 @@
       * [How to catch errors](#how-to-catch-errors-from-aff-or-eff-sub-expressions)
       * [`@catch`](#catch)
    * [API overview](#api-overview) - with examples
-      * [cancel][#cancel]
-      * [fold][#fold]
-      * [fork][#fold]
-      * [reduce][#reduce]
-      * [repeat][#repeat]
-      * [retry][#retry]
-      * [runtime][#runtime]
-      * [Sequence][#sequence]
-      * [timeout][#timeout]
-      * [use][#use]
+      * [cancel](#cancel)
+      * [fold](#fold)
+      * [fork](#fold)
+      * [reduce](#reduce)
+      * [repeat](#repeat)
+      * [retry](#retry)
+      * [runtime](#runtime)
+      * [Sequence](#sequence)
+      * [timeout](#timeout)
+      * [use](#use)
  
 ## Introduction
 
