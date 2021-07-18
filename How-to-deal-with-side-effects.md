@@ -3,15 +3,15 @@
 * [`IO<A>`](#ioa)
 * [`IO<Env, A>`](#ioenv-a)
 * [`Aff` and `Eff` - monads built to capture side-effects](#aff-and-eff-monad)
-   * Setting up your application to work with runtimes
+   * [Setting up your application to work with runtimes](#setting-up-your-application-to-work-with-runtimes)
       * [Building a runtime](#building-a-runtime)
       * [Building a test runtime](#building-a-test-runtime)
-   * Built-in
+   * [Built-in](#built-in-functionality)
       * [Built in features](#built-in-functionality)
       * [Some examples](#some-examples)
       * [Lifting pure functions into the `Aff` and `Eff`](#lifting-pure-functions-into-the-Aff-and-eff)
       * [Working with other monads within an `Aff` or `Eff` context](#working-with-other-monads-within-an-aff-or-Eff-context)
-   * Error handling and filtering
+   * [Error handling and filtering](#error-handling-and-filtering)
       * [How to fail within an `Aff` or `Eff` context](#how-to-fail-within-an-aff-or-eff-context)
       * [Guards - a better `where`](#guards)
       * [How to catch errors](#how-to-catch-errors-from-aff-or-eff-sub-expressions)
@@ -319,7 +319,9 @@ They have also been highly optimised to minimise allocations and to stop repeate
 
 Finally, there are built-in wrappers for the existing IO behaviours in the .NET BCL.  With support for building an extensible _runtime_.
 
-## Building a runtime
+## Setting up your application to work with runtimes
+
+### Building a runtime
 
 The key aspect of this opinionated approach is less about the monadic types themselves, and more about how we build a runtime environment for our application.  We use an ad-hoc polymorphic technique to make this work.  Let's define our `FileIO` from before.
 
@@ -523,7 +525,7 @@ At the time of writing [the following traits exist](https://github.com/louthy/la
 
 As well as the traits, the live, and test implementations, there's also the [`static` wrapper functions](https://github.com/louthy/language-ext/blob/main/LanguageExt.Sys/Sys) to make use easy.  
 
-## Some examples
+### Some examples
 
 Here's a simple example of reading a line from the console and writing it back out
 ```c#
@@ -589,7 +591,7 @@ One other interesting part of this is the [`repeat`](https://github.com/louthy/l
 
 > The `LanguageExt.Sys` nu-get package will expand over the coming years to cover as much of the .NET BCL as possible, to help functional programmers get a head-start with handling side-effects.  Each trait will have both a 'live' and a 'test' implementation provided by default.  I would also expect users of this library to start building their own libraries that wrap around (lift) common projects that have side-effects into the `Aff` and `Eff` space.
 
-## Lifting pure functions into the `Aff` and `Eff`
+### Lifting pure functions into the `Aff` and `Eff`
 
 One aspect of using the `Aff` and `Eff` monads (with a runtime) is that we're forced to declare the traits we need upfront in function and method constraints.  This might seem quite annoying to use, especially as it's more effort for every side-effecting function you will write.  To a certain extent this is intentional.  The idea is to encourage you to partition your application properly: split out the pure functionality from your side-effecting functionality. 
 
@@ -610,7 +612,7 @@ The `Capitalise` function doesn't need a runtime, it doesn't need any constraint
 
 > Some of the awkwardness of the `Aff` and `Eff` monads will hopefully take you down a much more principled software development route.  
 
-## Working with other monads within an `Aff` or `Eff` context
+### Working with other monads within an `Aff` or `Eff` context
 
 One of the core values of this library is to make an ecosystem that _just works_.  Each monadic type has a `ToEff` or `ToAff` (where appropriate) which does a natural transformation between the types.  For example:
 ```c#
@@ -629,7 +631,9 @@ Here we take the `parseInt` function from the language-ext Prelude.  It returns 
 
 > The non-runtime `Eff` and `Aff` types are there to represent pure values and pure functions that are lifted into the effectful space.  You can use them to wrap side-effects too, but then they're acting like `Try<A>` or the first `IO<A>` defined in this post: they're not easily unit testable.  So it's better to use them to lift pure values and functions only.
 
-## How to fail within an `Aff` or `Eff` context
+## Error handling and filtering
+
+### How to fail within an `Aff` or `Eff` context
 
 Sometimes we will want a computation to end.  We don't want to throw exceptions (although those will be caught automatically by the `Eff` and `Aff` monad); exceptions should be for exceptional events, often failure is expected.
 
@@ -788,6 +792,9 @@ The result of running this is that if the user presses enter on an empty line, t
 
 `@catch` therefore is a very powerful way of matching on the exceptional and non-exceptional errors that come out of a side-effecting computation.  It allows for errors to be flipped to successes, and allows for errors to be sanitised or processed before being passed on.  It works, and feels, a lot like catching exceptions in _'imperative-land'_, but it's purely functional and has power to work with non-exceptional errors in a way that throwing exceptions can never do.
 
+## 
+
+
 ## Constructing `Aff` and `Eff` on the fly
 
 [**TODO**]
@@ -806,6 +813,10 @@ The result of running this is that if the user presses enter on an empty line, t
 * How `Aff` and `Eff` work together
 * Parallel processing
 * Infinite folds
+
+## Streams
+
+[**TODO**]
 
 ## Events and Observables
 
