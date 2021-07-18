@@ -498,7 +498,7 @@ The environmental state will be available when the computation runs, it isn't av
 
 ### `LanguageExt.Sys`
 
-The `LanguageExt.Sys` nu-get package is where all of the built-in traits, bar `HasCancel`, are defined (`HasCancel` is the only trait in `LanguageExt.Core`).  It also includes live and test implementations of those traits.
+The [`LanguageExt.Sys` nu-get package](https://www.nuget.org/packages/LanguageExt.Sys) is where all of the built-in traits, bar `HasCancel`, are defined (`HasCancel` is the only trait in `LanguageExt.Core`).  It also includes live and test implementations of those traits.
 
 On top of the implementations of the traits, there are two pre-built runtimes:
 
