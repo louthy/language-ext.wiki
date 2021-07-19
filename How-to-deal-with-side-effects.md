@@ -950,23 +950,23 @@ There's a `.Repeat` fluent variant that works with `Aff` instances
 
 #### Definitions
 ```c#
-Aff<A> repeat<A>(Aff<A> ma)
-Aff<A> repeat<A>(Schedule schedule, Aff<A> ma)
+Aff<A> repeat<A>(Aff<A> ma);
+Aff<A> repeat<A>(Schedule schedule, Aff<A> ma);
 
-Aff<RT, A> repeat<RT, A>(Aff<RT, A> ma)
-Aff<RT, A> repeat<RT, A>(Schedule schedule, Aff<RT, A> ma)
+Aff<RT, A> repeat<RT, A>(Aff<RT, A> ma);
+Aff<RT, A> repeat<RT, A>(Schedule schedule, Aff<RT, A> ma);
 
-Aff<A> repeatWhile<A>(Aff<A> ma, Func<A, bool> predicate)
-Aff<A> repeatWhile<A>(Schedule schedule, Aff<A> ma, Func<A, bool> predicate)
+Aff<A> repeatWhile<A>(Aff<A> ma, Func<A, bool> predicate);
+Aff<A> repeatWhile<A>(Schedule schedule, Aff<A> ma, Func<A, bool> predicate);
 
-Aff<RT, A> repeatWhile<RT, A>(Aff<RT, A> ma, Func<A, bool> predicate)
-Aff<RT, A> repeatWhile<RT, A>(Schedule schedule, Aff<RT, A> ma, Func<A, bool> predicate)
+Aff<RT, A> repeatWhile<RT, A>(Aff<RT, A> ma, Func<A, bool> predicate);
+Aff<RT, A> repeatWhile<RT, A>(Schedule schedule, Aff<RT, A> ma, Func<A, bool> predicate);
 
-Aff<A> repeatUntil<A>(Aff<A> ma, Func<A, bool> predicate)
-Aff<A> repeatUntil<A>(Schedule schedule, Aff<A> ma, Func<A, bool> predicate)
+Aff<A> repeatUntil<A>(Aff<A> ma, Func<A, bool> predicate);
+Aff<A> repeatUntil<A>(Schedule schedule, Aff<A> ma, Func<A, bool> predicate);
 
-Aff<RT, A> repeatUntil<RT, A>(Aff<RT, A> ma, Func<A, bool> predicate)
-Aff<RT, A> repeatUntil<RT, A>(Schedule schedule, Aff<RT, A> ma, Func<A, bool> predicate)
+Aff<RT, A> repeatUntil<RT, A>(Aff<RT, A> ma, Func<A, bool> predicate);
+Aff<RT, A> repeatUntil<RT, A>(Schedule schedule, Aff<RT, A> ma, Func<A, bool> predicate);
 ```
 
 #### Example
