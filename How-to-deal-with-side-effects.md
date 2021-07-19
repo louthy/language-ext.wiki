@@ -1057,21 +1057,27 @@ Eff<RT, A> retryUntil<RT, A>(Schedule schedule, Eff<RT, A> ma, Func<Error, bool>
 This example repeatedly writes the current time to the console.  Each loop there's a delay that grows using the fibonnaci sequence, and therefore gets larger and larger, it is clamped to a maximum delay of 10 seconds.  After 15 iterations the process ends.
 
 ```c#
+This example asks the user to say hello.  If they don't type `"hello"` then an error is raised.  This is caught by the `retry` and the question is asked again.  
+
+There's a `Schedule` that states we must retry at-most 5 times.  If the user doesn't answer with `"hello"` in 5 attempts then the error is propagated.
+
 public class RetryExample<RT>
     where RT : struct, 
     HasTime<RT>, 
     HasCancel<RT>, 
     HasConsole<RT>
 {
-    readonly static Error Failed = ("failed");
-    
+    readonly static Error Failed = ("I asked you to say hello, and you can't even do that?!");
+        
     public static Eff<RT, Unit> main =>
-        retry(from _ in Console<RT>.writeLine("Say hello")
+        retry(Schedule.Recurs(5),
+              from _ in Console<RT>.writeLine("Say hello")
               from t in Console<RT>.readLine
               from e in guard(t == "hello", Failed)  
               from m in Console<RT>.writeLine("Hi")
               select unit);
 }
+
 ```
 
 ### `runtime`
