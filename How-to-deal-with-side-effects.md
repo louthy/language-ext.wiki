@@ -20,7 +20,6 @@
       * [cancel](#cancel)
       * [fold](#fold)
       * [fork](#fork)
-      * [reduce](#reduce)
       * [repeat](#repeat)
       * [retry](#retry)
       * [runtime](#runtime)
@@ -848,7 +847,7 @@ Repeatedly calls the `ma` target effect to retrieve a _stream_ of `A` values.  E
 
 #### Fluent variant
 
-There's `.Fold`, `.FoldWhile`, and `.FoldUntil` fluent variants that work off `Aff` and `Eff` instances.
+There's `.Fold`, `.FoldWhile`, and `.FoldUntil` fluent variants that work with `Aff` and `Eff` instances.
 
 #### Definitions
 ```c#
@@ -893,7 +892,7 @@ The `Aff<RT, A>` version of this will return an `Eff<Unit>` as its bound value. 
 
 #### Fluent variant
 
-There's a `.Fork` fluent variant that work off `Aff` instances.
+There's a `.Fork` fluent variant that works with `Aff` instances
 
 #### Definitions
 ```c#
@@ -934,14 +933,60 @@ public class ForkCancelExample<RT>
         select one;
 }
 ```
-
-### `reduce`
-
-[**TODO**]
-
 ### `repeat`
 
-[**TODO**]
+#### Description
+
+Repeats the effect until:
+
+* An error occurs - the error is propagated
+* The `Schedule` expires - the last value from the effect is propagated
+* The `predicate` returns `false` for `repeatWhile` - the last value from the effect is propagated
+* The `predicate` returns `true` for `repeatUntil` - the last value from the effect is propagated
+
+#### Fluent variant
+
+There's a `.Repeat` fluent variant that works with `Aff` instances
+
+#### Definitions
+```c#
+Aff<A> repeat<A>(Aff<A> ma)
+Aff<A> repeat<A>(Schedule schedule, Aff<A> ma)
+
+Aff<RT, A> repeat<RT, A>(Aff<RT, A> ma)
+Aff<RT, A> repeat<RT, A>(Schedule schedule, Aff<RT, A> ma)
+
+Aff<A> repeatWhile<A>(Aff<A> ma, Func<A, bool> predicate)
+Aff<A> repeatWhile<A>(Schedule schedule, Aff<A> ma, Func<A, bool> predicate)
+
+Aff<RT, A> repeatWhile<RT, A>(Aff<RT, A> ma, Func<A, bool> predicate)
+Aff<RT, A> repeatWhile<RT, A>(Schedule schedule, Aff<RT, A> ma, Func<A, bool> predicate)
+
+Aff<A> repeatUntil<A>(Aff<A> ma, Func<A, bool> predicate)
+Aff<A> repeatUntil<A>(Schedule schedule, Aff<A> ma, Func<A, bool> predicate)
+
+Aff<RT, A> repeatUntil<RT, A>(Aff<RT, A> ma, Func<A, bool> predicate)
+Aff<RT, A> repeatUntil<RT, A>(Schedule schedule, Aff<RT, A> ma, Func<A, bool> predicate)
+```
+
+#### Example
+
+This example repeatedly writes the current time to the console.  Each loop there's a delay that grows using the fibonnaci sequence, and therefore gets larger and larger, it is clamped to a maximum delay of 10 seconds.  After 15 iterations the process ends.
+
+```c#
+public class TimeExample<RT>
+    where RT : struct, 
+    HasTime<RT>, 
+    HasCancel<RT>, 
+    HasConsole<RT>
+{
+    public static Eff<RT, Unit> main =>
+        repeat(Schedule.Spaced(10 * second) | Schedule.Recurs(15) | Schedule.Fibonacci(1*second),
+               from tm in Time<RT>.now
+               from _1 in Console<RT>.writeLine(tm.ToLongTimeString())
+               select unit);
+}
+```
 
 ### `retry`
 
