@@ -837,6 +837,10 @@ Aff<RT, A> cancel<RT>();
 
 ### `fold`
 
+#### Fluent variant
+
+There's `.Fold`, `.FoldWhile`, and `.FoldUntil` fluent variants that work off `Aff` and `Eff` instances.
+
 #### Description
 
 Repeatedly calls the `ma` target effect to retrieve a _stream_ of `A` values.  Each one is passed to the `fold` delegate, along with an aggregate state.  
@@ -881,7 +885,55 @@ Eff<RT, S> foldUntil<RT, S, A>(Eff<RT, A> ma, S state, Func<S, A, S> fold, Func<
 
 ### `fork`
 
-[**TODO**]
+#### Fluent variant
+
+There's a `.Fork` fluent variant that work off `Aff` instances.
+
+#### Description
+
+Causes the effect to run without being awaited.  This allows for many sub-tasks to be launched without stalling a parent task.
+
+The `Aff<RT, A>` version of this will return an `Eff<Unit>` as its bound value.  This `Eff<Unit>` can be used to cancel the running forked operation.  `Aff<A>` effects can't be cancelled and are effectively _fire and forget_.
+
+#### Definitions
+```c#
+Eff<RT, Eff<Unit>> fork<RT, A>(Aff<RT, A> ma)
+Eff<Unit> fork<A>(Aff<A> ma)
+```
+
+#### Example
+This example forks the `inner` effect, which loops over `digit` ten times, each with a delay of 1 second.  Each time it prints a `*` to the screen.  After ten iterations the sum of `1+1+1+1+1+1+1+1+1+1` is shown on the screen.
+
+The parent effect (that launched the forked operation) will immediately continue to the `readKey` stage, waiting for a key-press.  If the user presses a key before the 10 seconds is up, then `cancel` runs and forces the forked operation to quit - therefore not showing the total.
+
+```c#
+public class ForkCancelExample<RT>
+    where RT: struct, 
+    HasCancel<RT>, 
+    HasConsole<RT>, 
+    HasTime<RT>
+{
+    public static Aff<RT, Unit> main =>
+        from cancel  in fork(inner)
+        from key     in Console<RT>.readKey
+        from _1      in cancel 
+        from _2      in Console<RT>.writeLine("done")
+        select unit;
+
+    static Aff<RT, Unit> inner =>
+        from x in sum
+        from _ in Console<RT>.writeLine($"total: {x}")
+        select unit;
+    
+    static Aff<RT, int> sum =>
+        digit.Fold(Schedule.Recurs(10) | Schedule.Spaced(1*second), 0, (s, x) => s + x);
+
+    static Aff<RT, int> digit =>
+        from one in SuccessAff<RT, int>(1)
+        from _   in Console<RT>.writeLine("*")
+        select one;
+}
+```
 
 ### `reduce`
 
