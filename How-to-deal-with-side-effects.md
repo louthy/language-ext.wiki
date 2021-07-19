@@ -839,9 +839,12 @@ Aff<RT, A> cancel<RT>();
 
 #### Description
 
-Repeatedly calls the `ma` target effect and returns `S` and value by repeatedly calling the `fold` delegate with the `S` and the `A` returned from running `ma`.  This has the effect of creating an aggregate of the many calls.
+Repeatedly calls the `ma` target effect to retrieve a _stream_ of `A` values.  Each one is passed to the `fold` delegate, along with an aggregate state.  
 
-The fold operation will end when if an error is raised by the `ma` operation, or if the `Schedule` expires, or the predicate triggers (`true → false` for `foldWhile` and `false → true` for `foldUntil`
+* The fold operation will end when if an error is raised by the `ma` operation
+* If the `Schedule` expires, then the latest `S` state will be returned
+* Or, if the predicate triggers (`true → false` for `foldWhile` and `false → true` for `foldUntil`)
+   * This also returns the latest `S` state 
 
 #### Definitions
 ```c#
