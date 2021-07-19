@@ -815,7 +815,7 @@ Cancels the current running `Aff<RT, A>` and any forked processes by triggering 
 
 #### Definition
 ```c#
-Eff<RT, A> cancel<RT>();
+Aff<RT, A> cancel<RT>();
 ```
 
 #### Example
