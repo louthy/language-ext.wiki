@@ -815,7 +815,24 @@ Cancels the current running `Aff<RT, A>` and any forked processes by triggering 
 
 #### Definition
 ```c#
-Aff<RT, A> cancel<RT>();
+Eff<RT, A> cancel<RT>();
+```
+
+#### Example
+```c#
+    public class CancelExample<RT>
+        where RT: struct, 
+        HasCancel<RT>, 
+        HasConsole<RT>
+    {
+        public static Aff<RT, Unit> main =>
+            repeat(from k in Console<RT>.readKey
+                   from _ in k.Key == ConsoleKey.Enter
+                                 ? cancel<RT>()
+                                 : unitEff
+                   from w in Console<RT>.write(k.KeyChar)
+                   select unit);
+    }
 ```
 
 ### `fold`
@@ -851,7 +868,7 @@ Eff<RT, S> foldWhile<RT, S, A>(Schedule schedule, Eff<RT, A> ma, S state, Func<S
 Aff<S> foldUntil<S, A>(Aff<A> ma, S state, Func<S, A, S> fold, Func<A, bool> pred);
 Eff<S> foldUntil<S, A>(Eff<A> ma, S state, Func<S, A, S> fold, Func<A, bool> pred);
 Aff<S> foldUntil<S, A>(Schedule schedule, Aff<A> ma, S state, Func<S, A, S> fold, Func<A, bool> pred);
-Eff<S> foldUntil<S, A>(Echedule schedule, Aff<A> ma, S state, Func<S, A, S> fold, Func<A, bool> pred);
+Eff<S> foldUntil<S, A>(Schedule schedule, Aff<A> ma, S state, Func<S, A, S> fold, Func<A, bool> pred);
 
 Aff<RT, S> foldUntil<RT, S, A>(Aff<RT, A> ma, S state, Func<S, A, S> fold, Func<A, bool> pred);
 Eff<RT, S> foldUntil<RT, S, A>(Eff<RT, A> ma, S state, Func<S, A, S> fold, Func<A, bool> pred);
