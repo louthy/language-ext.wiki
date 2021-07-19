@@ -944,29 +944,43 @@ Repeats the effect until:
 * The `predicate` returns `false` for `repeatWhile` - the last value from the effect is propagated
 * The `predicate` returns `true` for `repeatUntil` - the last value from the effect is propagated
 
+> NOTE: Using a `Schedule` that has a time-delay in will block synchronous effect threads (`Eff`).  It's best to use schedule delays with `Aff`
+
 #### Fluent variant
 
-There's a `.Repeat` fluent variant that works with `Aff` instances
+There's a `.Repeat` fluent variant that works with `Aff` and `Eff` instances
 
 #### Definitions
 ```c#
 Aff<A> repeat<A>(Aff<A> ma);
+Eff<A> repeat<A>(Eff<A> ma);
 Aff<A> repeat<A>(Schedule schedule, Aff<A> ma);
+Eff<A> repeat<A>(Schedule schedule, Eff<A> ma);
 
 Aff<RT, A> repeat<RT, A>(Aff<RT, A> ma);
+Eff<RT, A> repeat<RT, A>(Eff<RT, A> ma);
 Aff<RT, A> repeat<RT, A>(Schedule schedule, Aff<RT, A> ma);
+Eff<RT, A> repeat<RT, A>(Schedule schedule, Eff<RT, A> ma);
 
 Aff<A> repeatWhile<A>(Aff<A> ma, Func<A, bool> predicate);
+Eff<A> repeatWhile<A>(Eff<A> ma, Func<A, bool> predicate);
 Aff<A> repeatWhile<A>(Schedule schedule, Aff<A> ma, Func<A, bool> predicate);
+Eff<A> repeatWhile<A>(Schedule schedule, Eff<A> ma, Func<A, bool> predicate);
 
 Aff<RT, A> repeatWhile<RT, A>(Aff<RT, A> ma, Func<A, bool> predicate);
+Eff<RT, A> repeatWhile<RT, A>(Eff<RT, A> ma, Func<A, bool> predicate);
 Aff<RT, A> repeatWhile<RT, A>(Schedule schedule, Aff<RT, A> ma, Func<A, bool> predicate);
+Eff<RT, A> repeatWhile<RT, A>(Schedule schedule, Eff<RT, A> ma, Func<A, bool> predicate);
 
 Aff<A> repeatUntil<A>(Aff<A> ma, Func<A, bool> predicate);
+Eff<A> repeatUntil<A>(Eff<A> ma, Func<A, bool> predicate);
 Aff<A> repeatUntil<A>(Schedule schedule, Aff<A> ma, Func<A, bool> predicate);
+Eff<A> repeatUntil<A>(Schedule schedule, Eff<A> ma, Func<A, bool> predicate);
 
 Aff<RT, A> repeatUntil<RT, A>(Aff<RT, A> ma, Func<A, bool> predicate);
+Eff<RT, A> repeatUntil<RT, A>(Eff<RT, A> ma, Func<A, bool> predicate);
 Aff<RT, A> repeatUntil<RT, A>(Schedule schedule, Aff<RT, A> ma, Func<A, bool> predicate);
+Eff<RT, A> repeatUntil<RT, A>(Schedule schedule, Eff<RT, A> ma, Func<A, bool> predicate);
 ```
 
 #### Example
@@ -990,7 +1004,75 @@ public class TimeExample<RT>
 
 ### `retry`
 
-[**TODO**]
+#### Description
+
+Retries the effect until the effect succeeds, unless:
+
+* The `Schedule` expires - the last error from the effect is propagated
+* The `predicate` returns `false` for `retryWhile` - the last error from the effect is propagated
+* The `predicate` returns `true` for `retryUntil` - the last error from the effect is propagated
+
+> NOTE: Using a `Schedule` that has a time-delay in will block synchronous effect threads (`Eff`).  It's best to use schedule delays with `Aff`
+
+#### Fluent variant
+
+There's a `.Retry` fluent variant that works with `Aff` and `Eff` instances
+
+#### Definitions
+
+```c#
+Aff<A> retry<A>(Aff<A> ma);
+Eff<A> retry<A>(Eff<A> ma);
+Aff<A> retry<A>(Schedule schedule, Aff<A> ma);
+Eff<A> retry<A>(Schedule schedule, Eff<A> ma);
+
+Aff<RT, A> retry<RT, A>(Aff<RT, A> ma);
+Eff<RT, A> retry<RT, A>(Eff<RT, A> ma);
+Aff<RT, A> retry<RT, A>(Schedule schedule, Aff<RT, A> ma);
+Eff<RT, A> retry<RT, A>(Schedule schedule, Eff<RT, A> ma);
+
+Aff<A> retryWhile<A>(Aff<A> ma, Func<Error, bool> predicate);
+Eff<A> retryWhile<A>(Eff<A> ma, Func<Error, bool> predicate);
+Aff<A> retryWhile<A>(Schedule schedule, Aff<A> ma, Func<Error, bool> predicate);
+Eff<A> retryWhile<A>(Schedule schedule, Eff<A> ma, Func<Error, bool> predicate);
+
+Aff<RT, A> retryWhile<RT, A>(Aff<RT, A> ma, Func<Error, bool> predicate);
+Eff<RT, A> retryWhile<RT, A>(Eff<RT, A> ma, Func<Error, bool> predicate);
+Aff<RT, A> retryWhile<RT, A>(Schedule schedule, Aff<RT, A> ma, Func<Error, bool> predicate);
+Eff<RT, A> retryWhile<RT, A>(Schedule schedule, Eff<RT, A> ma, Func<Error, bool> predicate);
+
+Aff<A> retryUntil<A>(Aff<A> ma, Func<Error, bool> predicate);
+Eff<A> retryUntil<A>(Eff<A> ma, Func<Error, bool> predicate);
+Aff<A> retryUntil<A>(Schedule schedule, Aff<A> ma, Func<Error, bool> predicate);
+Eff<A> retryUntil<A>(Schedule schedule, Eff<A> ma, Func<Error, bool> predicate);
+
+Aff<RT, A> retryUntil<RT, A>(Aff<RT, A> ma, Func<Error, bool> predicate);
+Eff<RT, A> retryUntil<RT, A>(Eff<RT, A> ma, Func<Error, bool> predicate);
+Aff<RT, A> retryUntil<RT, A>(Schedule schedule, Aff<RT, A> ma, Func<Error, bool> predicate);
+Eff<RT, A> retryUntil<RT, A>(Schedule schedule, Eff<RT, A> ma, Func<Error, bool> predicate);
+```
+
+#### Example
+
+This example repeatedly writes the current time to the console.  Each loop there's a delay that grows using the fibonnaci sequence, and therefore gets larger and larger, it is clamped to a maximum delay of 10 seconds.  After 15 iterations the process ends.
+
+```c#
+public class RetryExample<RT>
+    where RT : struct, 
+    HasTime<RT>, 
+    HasCancel<RT>, 
+    HasConsole<RT>
+{
+    readonly static Error Failed = ("failed");
+    
+    public static Eff<RT, Unit> main =>
+        retry(from _ in Console<RT>.writeLine("Say hello")
+              from t in Console<RT>.readLine
+              from e in guard(t == "hello", Failed)  
+              from m in Console<RT>.writeLine("Hi")
+              select unit);
+}
+```
 
 ### `runtime`
 
