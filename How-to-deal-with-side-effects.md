@@ -19,7 +19,7 @@
    * [API overview](#api-overview) - with examples
       * [cancel](#cancel)
       * [fold](#fold)
-      * [fork](#fold)
+      * [fork](#fork)
       * [reduce](#reduce)
       * [repeat](#repeat)
       * [retry](#retry)
