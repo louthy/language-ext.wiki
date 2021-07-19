@@ -1063,7 +1063,6 @@ There's a `Schedule` that states we must retry at-most 5 times.  If the user doe
 ```c#
 public class RetryExample<RT>
     where RT : struct, 
-    HasTime<RT>, 
     HasCancel<RT>, 
     HasConsole<RT>
 {
