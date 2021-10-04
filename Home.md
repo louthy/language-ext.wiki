@@ -20,6 +20,7 @@
 
 These are some projects by others that may help working with language-ext:
 
+* [Isotope80](https://github.com/meddbase/isotope80) - Wraps Selenium in with the Isotope monad that makes building composable automation tests easy and much less brittle than using Selenium alone
 * [LanguageExt.UnitTesting](https://github.com/yuriylsh/LanguageExt.UnitTesting) - Makes it easier to unit-test language-ext types [nuget](https://www.nuget.org/packages/LanguageExt.UnitTesting)
 * [LanguageExt.AspNetCore](https://github.com/NickDarvey/LanguageExt.AspNetCore) - A few extensions to aid conversion of language-ext types to `IActionResult`  [nuget](https://www.nuget.org/packages/NickDarvey.LanguageExt.AspNetCore/)
 
