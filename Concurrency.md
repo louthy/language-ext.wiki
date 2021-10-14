@@ -15,7 +15,7 @@ One aspect of using immutable data-types like `Map`, `Seq`, `HashSet`, etc. is t
   * [Atomic data-structures](#atomic-data-structures)
     * [`AtomHashMap<K, V>`](#atomhashmapk-v-and-atomhashmapeq-k-v)
     * [`AtomSeq<A>`](#atomseqa)
-  * [Source code](#source-code)
+  * [Source code](https://github.com/louthy/language-ext/tree/main/LanguageExt.Core/Concurrency)
 
 # `Atom`
 
@@ -294,4 +294,4 @@ This ability to grab perfectly sound snapshots of the data, with practically zer
 
 # Source Code
 
-[Concurrency source code](https://github.com/louthy/language-ext/tree/master/LanguageExt.Core/Concurrency)
+[Concurrency source code](https://github.com/louthy/language-ext/tree/main/LanguageExt.Core/Concurrency)
