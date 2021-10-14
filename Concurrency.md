@@ -12,7 +12,7 @@ One aspect of using immutable data-types like `Map`, `Seq`, `HashSet`, etc. is t
   * [`Ref` - Atomic updates of multiple values](#ref---atomic-updates-of-multiple-values)
     * [Multiple atomic reads](#multiple-atomic-reads)
     * [`commute`- Relaxing consistency and side-effects](#commute--relaxing-consistency-and-side-effects)
-  * Atomic data-structures
+  * [Atomic data-structures](#atomic-data-structures)
     * [`AtomHashMap<K, V>`]()
     * [`AtomSeq<A>`]()
   * [Source code](#source-code)
