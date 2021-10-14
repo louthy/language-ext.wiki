@@ -11,6 +11,7 @@ One aspect of using immutable data-types like `Map`, `Seq`, `HashSet`, etc. is t
     * [Accessing the value](#accessing-the-value)
   * [`Ref` - Atomic updates of multiple values](#ref---atomic-updates-of-multiple-values)
     * [Multiple atomic reads](#multiple-atomic-reads)
+    * [`commute`- Relaxing consistency and side-effects](#commute--relaxing-consistency-and-side-effects)
 
 # `Atom`
 
