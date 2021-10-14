@@ -1,5 +1,17 @@
 One aspect of using immutable data-types like `Map`, `Seq`, `HashSet`, etc. is that in most applications, at some point, you're likely to have some shared reference to one and need to mutate that shared reference.  This often requires using synchronisation primitives like `lock` (which are not composable and are prone to error).
 
+## Table of Contents
+
+  * [`Atom` - atomic updates to a single value](#atom)
+    * [Atomic update](#atomic-update)
+    * [Validation](#validation)
+    * [Events](#events)
+    * [Meta-data](#metadata)
+    * [Additional arguments](#additional-arguments)
+    * [Accessing the value](#accessing-the-value)
+  * [`Ref` - Atomic updates of multiple values](#ref---atomic-updates-of-multiple-values)
+    * [Multiple atomic reads](#multiple-atomic-reads)
+
 # `Atom`
 
 With a nod to the `atom` type in Clojure language-ext has two types:
