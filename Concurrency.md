@@ -12,6 +12,10 @@ One aspect of using immutable data-types like `Map`, `Seq`, `HashSet`, etc. is t
   * [`Ref` - Atomic updates of multiple values](#ref---atomic-updates-of-multiple-values)
     * [Multiple atomic reads](#multiple-atomic-reads)
     * [`commute`- Relaxing consistency and side-effects](#commute--relaxing-consistency-and-side-effects)
+  * Atomic data-structures
+    * [`AtomHashMap<K, V>`]()
+    * [`AtomSeq<A>`]()
+  * [Source code](#source-code)
 
 # `Atom`
 
@@ -233,8 +237,61 @@ Although the operation is atomic, it clearly has a weaker consistency story than
 
 If this isn't the case, then you essentially have a _last writer wins_ situation and you're on your own.
 
-### Conclusion
+# Atomic data structures
 
-I hope the `Atom` and `Ref` types finds some use, I know I've bumped up against this issue many times in the past and have either ended up manually building synchronisation primitives or fallen back to using the ugly `ConcurrentDictionary` or similar.  
+Oftentimes what gets wrapped in an `Atom` is a data-structure like a `HashMap` or a `Seq`, and so to make it easier to work with these atomic values, there are some prebuilt atomic data-structures that have all the guarantees of `Atom` plus the benefits of the original interface of the data-structure.  For example, with `Atom<HashMap<K, V>>` we'd need to do this to add an item:
+```c#
+    var data = Atom(HashMap<string, int>());
+    data.Swap(d => d.Add("X", 1));
+```
+Which is fine, but can get a little repetitive if we're working with the atomic value a lot.  It also comes with an allocation cost for the lambda. Instead we can use the atomic data-structure: `AtomHashMap<K, V>`:
+```c#
+    var data = AtomHashMap<string, int>();
+    data.Add("X", 1);
+```
+The atomic data-structures mirror the interface of their immutable counterpart exactly.  They are optimised for the underlying type too, so no allocation costs for atomic operations (unless the original immutable counterpart allocated), and come with a few extras that make sense in the concurrent world, like `Swap`:
+
+```c#
+    var data = AtomHashMap<string, int>();
+    
+    // Do more complex processing atomically here
+    data.Swap(d => ...);   
+```
+
+## `AtomHashMap<K, V>` and `AtomHashMap<Eq, K, V>`
+
+`AtomHashMap<K, V>` is functionally equivalent to `Atom<HashMap<K, V>>` but highly optimised to make the best use of the underlying data structure.  Internally the hash-map is immutable, but the reference is atomically mutable.  The beauty of that is you can call `ToHashMap()` to get a snapshot of the data-structure at any time with zero allocation costs and `O1` access time:
+```c#
+    var data = AtomHashMap<string, int>();
+    
+    // Returns an empty HashMap
+    var snapshot1  = data.ToHashMap(); 
+
+    data.Add("X", 1);
+
+    // Returns a HashMap with one item in it, snapshot1 is still empty
+    var snapshot2  = data.ToHashMap(); 
+```
+This ability to grab perfectly sound snapshots of the data, with practically zero cost, is pretty amazing.  When combined with the ability to do atomic operations on the `AtomHashMap` itself, we have an incredibly powerful shared-atomic-state system.
+
+## `AtomSeq<A>`
+
+`AtomSeq<A>` is functionally equivalent to `Atom<Seq<A>>` but highly optimised to make the best use of the underlying data structure.  Internally the `Seq` is immutable, but the reference is atomically mutable.  The beauty of that is you can call `ToSeq()` to get a snapshot of the data-structure at any time with zero allocation costs and `O1` access time:
+```c#
+    var data = Seq<string>();
+    
+    // Returns an empty Seq
+    var snapshot1  = data.ToSeq(); 
+
+    data.Add("X");
+
+    // Returns a Seq with one item in it, snapshot1 is still empty
+    var snapshot2  = data.ToSeq(); 
+```
+
+This ability to grab perfectly sound snapshots of the data, with practically zero cost, is pretty amazing.  When combined with the ability to do atomic operations on the `AtomSeq` itself, we have an incredibly powerful shared-atomic-state system.
+
+
+# Source Code
 
 [Concurrency source code](https://github.com/louthy/language-ext/tree/master/LanguageExt.Core/Concurrency)
