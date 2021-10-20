@@ -118,7 +118,7 @@ Now we can write a `static class` to do our balance transfer:
 public static class Transfer
 {
     public static Unit Do(Ref<Account> from, Ref<Account> to, int amount) =>
-        sync(() =>
+        atomic(() =>
         {
             swap(from, a => a.SetBalance(a.Balance - amount));
             swap(to, a => a.SetBalance(a.Balance + amount));
@@ -134,9 +134,9 @@ We can also use the `Swap` method on `Ref`:
 from.Swap(a => a.SetBalance(a.Balance - amount));
 ```
 
-The key here is the `sync` function.  That wraps the transactional operation.  When it starts it will take a snapshot of the _`Ref` world_.  Then all operations are performed in isolation.  On completion of the lambda the transaction system will commit the changes.  However, if another transaction has run and modified the same values in the meantime then the whole process starts again and the lambda is re-run with the new state of the _`Ref` world_.
+The key here is the `atomic` function.  That wraps the transactional operation.  When it starts it will take a snapshot of the _`Ref` world_.  Then all operations are performed in isolation.  On completion of the lambda the transaction system will commit the changes.  However, if another transaction has run and modified the same values in the meantime then the whole process starts again and the lambda is re-run with the new state of the _`Ref` world_.
 
-`sync` covers the `ACI` of `ACID`:
+`atomic` covers the `ACI` of `ACID`:
 
 * Atomic - means that every change to Refs made within a transaction occurs or none do
 * Consistent - means that each new value can be checked with a validator function before allowing the transaction to commit
@@ -149,6 +149,11 @@ There are two isolation modes, the default being `Isolation.Snapshot`
    - Transaction 2: read ref B to get the value to write in ref A
    - These two will never have a write conflict, but the reads conflict with the writes
 * `Isolation.Serialisable` - This is the strictest isolation mode and solves the problem mentioned above.  However, you should only use this if you have the problem above, as it's more likely to encounter conflicts and have to re-run the transaction.
+
+Instead of passing an `Isolation` parameter to `atomic`, you can call the convenience functions:
+
+   * `snapshot` - for snapshot isolation
+   * `serial` - for serialisable isolation
 
 > [This is a very good video](https://www.youtube.com/watch?v=sxabCqWsFHg) on Multi-Version Concurrency Control and the two isolation modes listed above
 
@@ -163,11 +168,11 @@ And so we can very quickly get a snapshot of a number of `Ref` values.  If we ha
 Ref<Account> accountA = Account.New(100);
 Ref<Account> accountB = Account.New(400);
 
-var (balanceA, balanceB) = sync(() => (accountA.Value, accountB.Value));
+var (balanceA, balanceB) = atomic(() => (accountA.Value, accountB.Value));
 ```
-This will always give you a consistent read.  You can read from the `Value` property outside of a `sync`, it will just return the latest version.  But reading the `Value` properties from multiple `Ref` values outside of a `sync` could lead to an inconsistent view.  
+This will always give you a consistent read.  You can read from the `Value` property outside of a `atomic`, it will just return the latest version.  But reading the `Value` properties from multiple `Ref` values outside of a `atomic` could lead to an inconsistent view.  
 
-It is also possible to set the `Value` property with `yourRef.Value = ...`, but it must be done within a `sync` otherwise an exception will be thrown.
+It is also possible to set the `Value` property with `yourRef.Value = ...`, but it must be done within a `atomic` otherwise an exception will be thrown.
 
 > BIG BIG NOTE: The types that `Ref` wraps should be immutable.  Mutable objects can be modified outside of the STM system, breaking this whole concept.  If you do this, you're on your own!
 
@@ -203,7 +208,7 @@ public class Account
 Now, we can write a simple function to deposit:
 ```c#
 static void LogDeposit(Ref<Account> account, int amount) =>
-    sync(() => commute(account, a => a.Deposit(amount)));
+    atomic(() => commute(account, a => a.Deposit(amount)));
 ```
 Then a little test to prove our assumptions:
 ```c#
@@ -223,7 +228,7 @@ Assert.True(bank2.Value.Balance == 150);
 ```
 The key function is `commute` (or `Commute` if you're calling the method from a `Ref<A>`).  It has the following properties:
 
-* Must be run from within a `sync` transaction
+* Must be run from within a `atomic` transaction
 * We provide it with a function to run against the `Ref`
 * The result will go into the transaction's state
 * When the transaction is committed: __the `Func` is run again with the live `Ref` value, not the `Ref` value from the transaction snapshot/state__.  
