@@ -44,6 +44,13 @@ This clearly limits somewhat the ability to write useful programs.  Programs ten
 
 ## Pure World
 
+> Before going any further, you'll need to use these for many of the examples to work.
+```c#
+    using LanguageExt;
+    using LanguageExt.Common;
+    using static LanguageExt.Prelude;
+```
+
 The most pure way to do this is to contain all 'global' state in a _world_, and then fold over it.  Imagine a single, _pure_, `HandleEvent` function which took the entire state of the `World` as an argument, an event instance, and then returned a new state of the `World`:
 
 ```c#
@@ -96,11 +103,11 @@ And some supporting functions that make `IO<A>` into a functor and a monad:
     public static class IO
     {
         // Allows us to lift pure values into the IO domain
-        public static IO<A> Pure(A value) => 
+        public static IO<A> Pure<A>(A value) => 
             () => value;
 
         // Wrap up the error handling
-        public Either<Error, A> Run<A>(this IO<A> ma)
+        public static Either<Error, A> Run<A>(this IO<A> ma)
         {
             try
             {
@@ -113,24 +120,31 @@ And some supporting functions that make `IO<A>` into a functor and a monad:
         }
 
         // Functor map
-        public IO<B> Select<A, B>(this IO<A> ma, Func<A, B> f) => () =>
-            f(ma());
+        public static IO<B> Select<A, B>(this IO<A> ma, Func<A, B> f) => () =>
+            ma().Match(
+                Right: x => f(x),
+                Left:  Left<Error, B>);
 
         // Functor map
-        public IO<B> Map<A, B>(this IO<A> ma, Func<A, B> f) => () =>
-            Select(ma, f);
+        public static IO<B> Map<A, B>(this IO<A> ma, Func<A, B> f) => 
+            ma.Select(f);
 
         // Monadic bind
-        public IO<B> SelectMany<A, B>(this IO<A> ma, Func<A, IO<B>> f) => () =>
-            f(ma())();
+        public static IO<B> SelectMany<A, B>(this IO<A> ma, Func<A, IO<B>> f) => () =>
+            ma().Match(
+                Right: x => f(x)(),
+                Left:  Left<Error, B>);
 
         // Monadic bind
-        public IO<B> Bind<A, B>(this IO<A> ma, Func<A, IO<B>> f) => () =>
+        public static IO<B> Bind<A, B>(this IO<A> ma, Func<A, IO<B>> f) =>
             SelectMany(ma, f);
 
         // Monadic bind + projection
-        public IO<C> SelectMany<A, B, C>(this IO<A> ma, Func<A, IO<B>> bind, Func<A, B, C> project) => 
-            ma.SelectMany(a => bind(a).Select(b => project(a, b)));
+        public static IO<C> SelectMany<A, B, C>(
+            this IO<A> ma, 
+            Func<A, IO<B>> bind, 
+            Func<A, B, C> project) => 
+            ma.SelectMany(a => bind(a).Select(b => project(a, b)));    
     }
 ```
 We can now compose our IO:
@@ -225,11 +239,11 @@ We've extended the IO `delegate` to have an additional parameter of `Env`.  It c
     public static class IO
     {
         // Allows us to lift pure values into the IO domain
-        public static IO<Env, A> Pure<Env>(A value) => 
+        public static IO<Env, A> Pure<A, Env>(A value) => 
             (Env env) => value;
 
         // Wrap up the error handling
-        public Either<Error, A> Run<Env, A>(this IO<Env, A> ma, Env env)
+        public static Either<Error, A> Run<Env, A>(this IO<Env, A> ma, Env env)
         {
             try
             {
@@ -241,19 +255,27 @@ We've extended the IO `delegate` to have an additional parameter of `Env`.  It c
             }
         }
 
-        public IO<Env, B> Select<Env, A, B>(this IO<Env, A> ma, Func<A, B> f) => env =>
-            f(ma(env));
+        public static IO<Env, B> Select<Env, A, B>(this IO<Env, A> ma, Func<A, B> f) => env =>
+            ma(env).Match(
+                Right: x => f(x),
+                Left: Left<Error, B>);
 
-        public IO<Env, B> Map<Env, A, B>(this IO<Env, A> ma, Func<A, B> f) => 
+        public static IO<Env, B> Map<Env, A, B>(this IO<Env, A> ma, Func<A, B> f) => 
             Select(ma, f);
 
-        public IO<Env, B> SelectMany<Env, A, B>(this IO<Env, A> ma, Func<A, IO<Env, B>> f) => env =>
-            f(ma(env))(env);
+        public static IO<Env, B> SelectMany<Env, A, B>(this IO<Env, A> ma, Func<A, IO<Env, B>> f) => 
+            env =>
+                ma(env).Match(
+                    Right: x => f(x)(env),
+                    Left: Left<Error, B>);
 
-        public IO<Env, B> Bind<Env, A, B>(this IO<Env, A> ma, Func<A, IO<Env, B>> f) => 
+        public static IO<Env, B> Bind<Env, A, B>(this IO<Env, A> ma, Func<A, IO<Env, B>> f) => 
             SelectMany(ma, f);
 
-        public IO<Env, C> SelectMany<Env, A, B, C>(this IO<Env, A> ma, Func<A, IO<Env, B>> bind, Func<A, B, C> project) =>
+        public static IO<Env, C> SelectMany<Env, A, B, C>(
+            this IO<Env, A> ma, 
+            Func<A, IO<Env, B>> bind, 
+            Func<A, B, C> project) =>
             ma.SelectMany(a => bind(a).Select(b => project(a, b)));
     }
 ```
