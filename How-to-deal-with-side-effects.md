@@ -351,6 +351,59 @@ They have also been highly optimised to minimise allocations and to stop repeate
 
 Finally, there are built-in wrappers for the existing IO behaviours in the .NET BCL.  With support for building an extensible _runtime_.
 
+## `Aff<A>` and `Eff<A>` monads
+
+Before we get on to the runtime versions of `Aff` and `Eff`, let's look at the non-runtime versions.  The idea with the `Aff<A>` and `Eff<A>` types is to lift _pure_ functions into the effect-space.  Because they have no runtime, they can't possibly interact with the outside world, right?
+
+Obviously, this is C#, so they can.  It is up to you to decide how pure you want to go.  It is possible to do side-effects within an `Aff<A>` or `Eff<A>`, but then you'd lose the benefits of creating an injectable runtime.  However, you could avoid the runtime versions of `Aff` and `Eff` altogether.  Here's an example:
+```c#
+public static class FileAff
+{
+    public static Aff<Seq<string>> readAllLines(string path) =>
+        Aff(async () => (await File.ReadAllLinesAsync(path)).ToSeq());
+    
+    public static Aff<Unit> writeAllLines(string path, Seq<string> lines) =>
+        Aff(async () =>
+        {
+            await File.WriteAllLinesAsync(path, lines);
+            return unit;
+        });
+}
+```
+This wraps up `File.ReadAllLinesAsync` and `File.WriteAllLinesAsync` into a new `FileAff` type.  It's not too much of a stretch to think you could make this use an injected interface, or similar:
+
+```c#
+public interface FileIO
+{
+    ValueTask<string[]> ReadAllLinesAsync(string path);
+    ValueTask<Unit> WriteAllLinesAsync(string path, string[] lines);
+}
+
+public static class FileAff
+{
+    static readonly FileIO injected;
+    
+    public static Aff<Seq<string>> readAllLines(string path) =>
+        Aff(async () => (await injected.ReadAllLinesAsync(path)).ToSeq());
+    
+    public static Aff<Unit> writeAllLines(string path, Seq<string> lines) =>
+        Aff(async () =>
+        {
+            await injected.WriteAllLinesAsync(path, lines.ToArray());
+            return unit;
+        });
+}
+```
+> It's for the reader to decide how `injected` would get populated.  I am not necessarily advocating this as the best approach to injection of side-effects, but it's certainly a way to simplify the usage of `Aff` and `Eff`, so that a runtime isn't needed.
+
+Now, we've got that out of the way.  I'd like to make it clear that the original intention of `Aff<A>` and `Eff<A>` was for lifting __pure__ values and functions into the effect-space.  i.e.
+```c#
+    var mx = SuccessEff(100);  // lift a pure int into `Eff<int>`
+    var my = SuccessAff(100);  // lift a pure int into `Aff<int>`
+    var mf = FailAff<int>("There was an error");
+```
+These 'pure' effects can then be combined easily with `Aff<RT, A>` and `Eff<RT, A>` to allow pure and effectful behaviours to work side-by-side with minimal friction.  
+
 ## Setting up your application to work with runtimes
 
 ### Building a runtime
