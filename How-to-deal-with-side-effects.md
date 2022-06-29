@@ -302,7 +302,7 @@ We have now defined an interface called `FileIO` and added constraints to the `E
     public class LiveEnv : FileIO
     {
         public string ReadAllText(string path) => File.ReadAllText(path);
-        public Unit WriteAllText(string path, string text) => { File.WriteAllText(path, text); return unit; }
+        public Unit WriteAllText(string path, string text) { File.WriteAllText(path, text); return unit; }
     }
 
     // Create the application environment (we do this once at app startup)
