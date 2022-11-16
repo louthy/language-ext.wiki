@@ -185,7 +185,7 @@ Or even:
 ```c#
     var computation = from text  in readAllText(inpath)
                       let ntext = Capitalise(text)
-                      from _     in writeAllText(outpath, text)
+                      from _     in writeAllText(outpath, ntext)
                       select unit;
 ```
 All approaches are valid and have the effect of lifting the context of pure functions into the IO domain.  You can always go up to a higher level, i.e. from pure `A` to `IO<A>`, but you should never go back down: i.e. by calling `computation.Run()` - once you go back down, you're back into the land of uncontrolled/interleaved side-effects.  And so our goal is to never call `Run`, except once:
