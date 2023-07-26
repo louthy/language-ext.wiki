@@ -78,6 +78,8 @@ What I tend to find with this is that it's much easier to create 'modules'.  Tha
 
 ## IO
 
+> The following sections on IO are largely replaced by the article on [dealing with side-effects](https://github.com/louthy/language-ext/wiki/How-to-deal-with-side-effects)
+
 The difficult part comes with IO: Talking to the mutable 'world'.  This is truly the most awkward part about functional programming in C# (and to be fair F# too).  You want to be working with pure functions, so you don't want IO and global state getting in the way.  
 
 Really an idealised (but not realistic) solution is:
