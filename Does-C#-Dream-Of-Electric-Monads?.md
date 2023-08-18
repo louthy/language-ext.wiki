@@ -68,7 +68,7 @@ You could do one for `Seq<A>`:
             Empty;
     }
 ``` 
-And so by doing this for any type you retrospectively give types like `Option` and `Seq` (which are just data-types) additional traits.  In this case the trait of being a monad.  This is known as _ad-hoc polymorphism_ (because we're defining aspects of the type _after-the-fact_), and works differently to inheritance and parametric polymorphism.  By filling in the contract of a type-class the data-type gains _features_.
+And so by doing this for any type you retroactively give types like `Option` and `Seq` (which are just data-types) additional traits.  In this case the trait of being a monad.  This is known as _ad-hoc polymorphism_ (because we're defining aspects of the type _after-the-fact_), and works differently to inheritance and parametric polymorphism.  By filling in the contract of a type-class the data-type gains _features_.
 
 Continuing with our imaginary version of C#, we could then write a function:
 ```c#
