@@ -15,37 +15,37 @@ I've stripped out a lot of the unnecessary stuff to leave us with the core defin
 
 If you've never spent any time with Haskell, then this might not make a lot of sense.  An imaginary C# version might look like this:
 ```c#
-    public interface Monad<M<A>>
+    public interface Monad<M>
     {
-        static M<B> Bind<B>(M<A> ma, Func<A, M<B>> f);
-        static M<A> Return(A value);
-        static M<A> Fail(string error);
+        static M<B> Bind<A, B>(M<A> ma, Func<A, M<B>> f);
+        static M<A> Return<A>(A value);
+        static M<A> Fail<A>(string error);
     }
 ```
-The reason I say _imaginary_ is because the monad _type-class_ requires higher-kinded types, which C# does not have.  `M<A>` isn't possible, because it's only possible to parameterise the lower kind: `A`, the `M` part - the higher kind - can't be parameterised.  
+The reason I say _imaginary_ is because the monad _type-class_ requires higher-kinded types (generic-types which, themselves, take generic parameters), and C# does not have higher-kinded types.  `M<A>` isn't possible, because it's only possible to parameterise the lower kind: `A`, the `M` part - the higher kind - can't be parameterised.  
 
 Regardless, let's imagine what _could_ happen if C# did support those features:
 ```c#
-    public class MOption<A> : Monad<Option<A>>
+    public class MOption : Monad<Option>
     {
-        public static Option<B> Bind<B>(Option<A> ma, Func<A, Option<B>> f) =>
+        public static Option<B> Bind<A, B>(Option<A> ma, Func<A, Option<B>> f) =>
             ma.Match(Some: f, None: None);
 
-        public static Option<A> Return(A value) =>
+        public static Option<A> Return<A>(A value) =>
             Some(value);
 
-        public static Option<A> Fail(string _) =>
+        public static Option<A> Fail<A>(string _) =>
             None;
     }
 ``` 
-Filling in the implementation, you can see how the `M` becomes `Option`, the `A` stays parametric.  And so this would create an _implementation_ of `Monad` for `Option`.  
+Filling in the implementation, you can see how the `M` becomes `Option`.  And so this would create an _implementation_ of `Monad` for `Option`.  
 
 You could do one for `Seq<A>`:
 
 ```c#
-    public class MSeq<A> : Monad<Seq<A>>
+    public class MSeq : Monad<Seq>
     {
-        public static Seq<B> Bind<B>(Seq<A> ma, Func<A, Seq<B>> f)
+        public static Seq<B> Bind<A, B>(Seq<A> ma, Func<A, Seq<B>> f)
         {
             return Seq(Yield());
 
@@ -61,21 +61,21 @@ You could do one for `Seq<A>`:
             }
         }
 
-        public static Seq<A> Return(A value) =>
+        public static Seq<A> Return<A>(A value) =>
             Seq1(value);
 
-        public static Seq<A> Fail(string error) =>
+        public static Seq<A> Fail<A>(string error) =>
             Empty;
     }
 ``` 
-And so by doing this for any type you retroactively give types like `Option` and `Seq` (which are just data-types) additional traits.  In this case the trait of being a monad.  This is known as _ad-hoc polymorphism_ (because we're defining aspects of the type _after-the-fact_), and works differently to inheritance and parametric polymorphism.  By filling in the contract of a type-class the data-type gains _features_.
+And so by doing this for any type you retroactively give types like `Option<A>` and `Seq<A>` (which are just data-types) additional traits.  In this case the trait of being a monad.  This is known as _ad-hoc polymorphism_ (because we're defining aspects of the type _after-the-fact_), and works differently to inheritance and parametric polymorphism.  By filling in the contract of a type-class the data-type _gains features_.
 
 Continuing with our imaginary version of C#, we could then write a function:
 ```c#
-   M<int> Add<M>(M<int> ma, M<int> mb) where M<int> : Monad<M<int>> =>
-       M<int>.Bind(ma, a => 
-       M<int>.Bind(mb, b => 
-       M<int>.Return(a + b)));
+   M<int> Add<M>(M<int> ma, M<int> mb) where M : Monad<M> =>
+       M.Bind(ma, a => 
+       M.Bind(mb, b => 
+       M.Return(a + b)));
 ```
 This is a polymorphic function that would work with **any** monad and add the bound values together before putting the result back into a new version of that monad.  And so, with higher-kinded types it's possible to get _super generic_ and write functionality once that would work over `Option`, `Either`, `Try`, `Task`, `Seq`, etc.
 
