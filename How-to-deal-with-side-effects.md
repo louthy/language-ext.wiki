@@ -70,8 +70,7 @@ What is a pure data representation of side-effect?  The simplest is a lambda:
 
 ```c#
     static Func<Option<string>> readAllText(string path) =>
-        () => 
-        {
+        () => {
             try
             {
                 return File.ReadAllText(path);
