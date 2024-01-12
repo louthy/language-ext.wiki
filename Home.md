@@ -3,7 +3,7 @@
 ## language-ext wiki
 
 * [API Reference](https://louthy.github.io/language-ext/)
-* [2024 Roadmap]()
+* [2024 Roadmap](https://github.com/louthy/language-ext/discussions/1289)
 * Background
   * [Why don't you just use F#?](https://github.com/louthy/language-ext/wiki/%22Why-don't-you-just-use-F%23%3F%22) - The perennial question 
   * [Thinking functionally](https://github.com/louthy/language-ext/wiki/Thinking-Functionally) - A series to help you get started with functional programming.
