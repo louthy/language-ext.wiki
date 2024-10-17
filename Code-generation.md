@@ -1,3 +1,5 @@
+# [DEPRECATED]
+
 Language-ext provides a number of code generation features to help make working with the functional paradigm easier in C#.
 
 > "Code is a liability but also an asset, if we reduce the code whilst maintaining the same functionality, we reduce the liabilities _and_ keep the assets" - Paul Louth
