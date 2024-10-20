@@ -1,5 +1,5 @@
 * [Where is `Result`](#where-is-result)
-* [Why are you using `camelCase` names?  Microsoft says no](#why-are-you-using-camelcase-names)
+* [Why are you using `camelCase` names?  Microsoft says "no"](#why-are-you-using-camelcase-names)
 
 # Where is `Result`?  
 
@@ -16,7 +16,7 @@ The reasons for removal are:
 
 # Why are you using `camelCase` names?
 
-"Microsoft says no" is something that the C# community should get over.  Microsoft consistently make mistakes, just look at how many failed web-frameworks we've had over the years!  They shouldn't be seen as the arbiter of how code should be written.
+"Microsoft says 'no'" is something that the C# community should get over.  Microsoft consistently make mistakes, just look at how many failed web-frameworks we've had over the years!  They shouldn't be seen as the arbiter of how code should be written.
 
 Of course there are also community norms for writing C# code and using `camelCase` isn't a norm. So why have I done it? 
 
