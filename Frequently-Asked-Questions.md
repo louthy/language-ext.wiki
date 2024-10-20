@@ -14,7 +14,7 @@ The reasons for removal are:
 * I don't like naming commonly used types in a way that is likely to clash with other common libraries (which is why `Result` was originally parked in another namespace).  
   * `Result` is such a common name that name clashes are likely
 * Another type already does what everybody wants `Result` to do.  It's called `Fin<A>` and was named based on the French for 'end', 'finished', 'final', ... i.e. *Result*.
-  * This is name that is unlikely to clash and is happily slightly less typing.
+  * This name that is unlikely to clash and is happily slightly less typing.
 
 # Where is `OptionAsync`, `EitherAsync`, and `TryAsync`?
 
