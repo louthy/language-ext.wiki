@@ -2,6 +2,7 @@
 
 ## language-ext wiki
 
+* Frequently Asked Questions
 * [API Reference](https://louthy.github.io/language-ext/)
 * [2024 Roadmap](https://github.com/louthy/language-ext/discussions/1289)
 * Background
