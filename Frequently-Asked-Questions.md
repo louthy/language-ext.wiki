@@ -14,6 +14,19 @@ The reasons for removal are:
 * Another type already does what everybody wants `Result` to do.  It's called `Fin<A>` and was named based on the French for 'end', 'finished', 'final', ... i.e. *Result*.
   * This is name that is unlikely to clash and is happily slightly less typing.
 
+# Where is `OptionAysnc`, `EitherAsync`, and `TryAsync`?
+
+# Why doesn't `LanguageExt.CodeGen` work?
+
+Officially, it is now deprecated and unsupported.  There are future plans to add a new source-generators based project, but that doesn't exist yet.
+
+[The library that `CodeGen` was based on](https://github.com/aarnott/CodeGeneration.Roslyn) has now been deprecated (since Source Generators became an official MS feature). That makes it next to impossible for me to continue supporting it.
+
+It's probably possible to get it working, but you'll need to install .NET SDK version `2.1.818`.
+
+The new traits for `Functor`, `Applicative`, `Monad`, etc. are meant to help in the implementation of functional-types in the way that could only be done with code-gen in the past.  So, the advice is to use the new traits system.  [Paul Louth's Higher Kinds in C# series](https://paullouth.com/higher-kinds-in-c-with-language-ext/) can help guide you.
+
+
 # Why are you using `camelCase` names?
 
 "Microsoft says 'no'" is something that the C# community should get over.  Microsoft consistently make mistakes, just look at how many failed web-frameworks we've had over the years!  They shouldn't be seen as the arbiter of how code should be written.
