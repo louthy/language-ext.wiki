@@ -18,7 +18,7 @@ The reasons for removal are:
 
 # Where is `OptionAsync`, `EitherAsync`, and `TryAsync`?
 
-The decision was made [to reject async and the way it colours code](https://github.com/louthy/language-ext/discussions/1269) in such a way that most APIs need two versions of every function/method.  Instead, there is a single home for asynchronous code and that is the `IO<A>` monad.  In some ways you can consider `IO<A>` to be a more advanced `Task<A>`.  It supports both synchronous and asynchronous computations and is specifically engineered to represent impure/IO side-effects (which `Task` always are in one way or another).  `IO` doesn't litter the code-base with `*Async` variants.
+The decision was made [to reject async and the way it colours code](https://github.com/louthy/language-ext/discussions/1269) in such a way that most APIs need two versions of every function/method.  Instead, there is a single home for asynchronous code and that is the `IO<A>` monad.  In some ways you can consider `IO<A>` to be a more advanced `Task<A>`.  `IO<A>` doesn't litter the code-base with `*Async` variants.  It supports both synchronous and asynchronous computations and is specifically engineered to represent impure/IO side-effects (which `Task` always are in one way or another).  
 
 Additionally, monad-transformers are now a feature of language-ext, which means you can _lift_ the `IO` monad into any monad-transformer to augment its capabilities.  So, if you want `OptionAsync<A>` then use `OptionT<IO, A>`, if you want `EitherAsync<L, R>` then use `EitherT<L, IO, R>`, if you want `TryAsync<A>`, use `TryT<IO, A>`.
 
