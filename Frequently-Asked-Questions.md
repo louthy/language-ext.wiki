@@ -1,4 +1,5 @@
 * [Where is `Result`](#where-is-result)
+* [Why doesn't `LanguageExt.CodeGen` work?](#why-doesnt-languageextcodegen-work)
 * [Why are you using `camelCase` names?  Microsoft says "no"](#why-are-you-using-camelcase-names)
 
 # Where is `Result`?  
