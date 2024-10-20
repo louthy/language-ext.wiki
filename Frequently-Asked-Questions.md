@@ -18,6 +18,18 @@ The reasons for removal are:
 
 # Where is `OptionAysnc`, `EitherAsync`, and `TryAsync`?
 
+The decision was made [to reject async and the way it colours code](https://github.com/louthy/language-ext/discussions/1269).  Instead, there is a single home for asynchronous code and that is the `IO<A>` monad.  In some ways you can consider `IO<A>` to be a more advanced `Task<A>`.  But it supports both synchronous and asynchronous and doesn't litter the code-base with `MapAsync`, `MatchAsync`, etc.
+
+Additionally, monad-transformers are now a feature of language-ext, which means you can _lift_ the `IO` monad into any monad-transformer to augment its capabilities.  So, if you want `OptionAsync<A>` then use `OptionT<IO, A>`, if you want `EitherAsync<L, R>` then use `EitherT<L, IO, R>`, if you want `TryAsync<A>`, use `TryT<IO, A>`.
+
+The benefit of this new approach is that you can make anything async.  You don't have to wait for me to write a `*Async` variant.  For example, there was never a `ValidationAsync<F, A>` pairing for `Validation<F, A>`.  Now you can create your own from `ValidationT<F, IO, A>`.
+
+And because other types leverage the `IO<A>` monad, like `Eff<A>` and `Eff<RT, A>`.  You can also lift those: `OptionT<Eff, A>`.  That makes an optional-effect that can also do async.
+
+So, the change, although painful if you've used the `*Async` types, brings in a ton of new capabilities.
+
+If it's especially painful for your code-base, then remember you can build your own `OptionAsync<A>` by building a wrapper for `OptionT<IO, A>`.  So, you could build a polyfil to make migration easier.
+
 # Why doesn't `LanguageExt.CodeGen` work?
 
 Officially, it is now deprecated and unsupported.  There are future plans to add a new source-generators based project, but that doesn't exist yet.
