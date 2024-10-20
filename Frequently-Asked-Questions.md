@@ -1,5 +1,5 @@
 * [Where is `Result`](#where-is-result)
-* [Where is `OptionAysnc`, `EitherAsync`, and `TryAsync`?](#where-is-optionaysnc-eitherasync-and-tryasync)
+* [Where is `OptionAysnc`, `EitherAsync`, and `TryAsync`?](#where-is-optionasync-eitherasync-and-tryasync)
 * [Why doesn't `LanguageExt.CodeGen` work?](#why-doesnt-languageextcodegen-work)
 * [Why are you using `camelCase` names?  Microsoft says "no"](#why-are-you-using-camelcase-names)
 
@@ -16,7 +16,7 @@ The reasons for removal are:
 * Another type already does what everybody wants `Result` to do.  It's called `Fin<A>` and was named based on the French for 'end', 'finished', 'final', ... i.e. *Result*.
   * This is name that is unlikely to clash and is happily slightly less typing.
 
-# Where is `OptionAysnc`, `EitherAsync`, and `TryAsync`?
+# Where is `OptionAsync`, `EitherAsync`, and `TryAsync`?
 
 The decision was made [to reject async and the way it colours code](https://github.com/louthy/language-ext/discussions/1269).  Instead, there is a single home for asynchronous code and that is the `IO<A>` monad.  In some ways you can consider `IO<A>` to be a more advanced `Task<A>`.  But it supports both synchronous and asynchronous and doesn't litter the code-base with `MapAsync`, `MatchAsync`, etc.
 
