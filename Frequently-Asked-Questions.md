@@ -3,6 +3,7 @@
 * [Where is `Result`?](#where-is-result)
 * [Where is `OptionAysnc`, `EitherAsync`, and `TryAsync`?](#where-is-optionasync-eitherasync-and-tryasync)
 * [Why doesn't `LanguageExt.CodeGen` work?](#why-doesnt-languageextcodegen-work)
+* [Why doesn't type X serialise/deserialise?](why-doesnt-type-x-serialise-deserialise)
 
 # Why are you using `camelCase` names?
 
@@ -50,4 +51,17 @@ Officially, it is now deprecated and unsupported.  There are future plans to add
 It's probably possible to get it working, but you'll need to install .NET SDK version `2.1.818`.
 
 The new traits for `Functor`, `Applicative`, `Monad`, etc. are meant to help in the implementation of functional-types in the way that could only be done with code-gen in the past.  So, the advice is to use the new traits system.  [Paul Louth's Higher Kinds in C# series](https://paullouth.com/higher-kinds-in-c-with-language-ext/) can help guide you.
+
+# Why doesn't type X serialise/deserialise?
+
+Serialisation (or more specifically, deserialisation) has been a thorn in my side for as long as this library has existed.  I don't want to include dependencies on `Newtonsoft.Json`, `System.Json`, or any serialisation library.  And so, those libraries have to be able to infer the shape of the types without my help.
+
+Over the years I've tried various uses of `DataMember` and other attributes to try and convince those libraries to make good decisions, but they don't.  And so, officially, serialisation and deserialisation is not supported by the base library.
+
+In [the roadmap](https://github.com/louthy/language-ext/discussions/1289) are some projects that will allow for effective serialisation/deserialisation in the future.  But right now they don't exist.  And 2024 has been extremely busy trying to get the foundations of `v5` correct, so it's likely to be some time in 2025 now.
+
+Workarounds for this are:
+
+* Transform values of type `X` into something that the serialisation libraries can handle.
+* Write bespoke handlers that work with the serialisation/deserialisation library of your choice.
 
