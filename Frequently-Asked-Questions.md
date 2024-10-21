@@ -3,7 +3,7 @@
 * [Where is `Result`?](#where-is-result)
 * [Where is `OptionAysnc`, `EitherAsync`, and `TryAsync`?](#where-is-optionasync-eitherasync-and-tryasync)
 * [Why doesn't `LanguageExt.CodeGen` work?](#why-doesnt-languageextcodegen-work)
-* [Why doesn't type X serialise/deserialise?](why-doesnt-type-x-serialise-deserialise)
+* [Why doesn't type X serialise/deserialise?](#why-doesnt-type-x-serialisedeserialise)
 
 # Why are you using `camelCase` names?
 
