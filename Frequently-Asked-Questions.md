@@ -56,7 +56,7 @@ The new traits for `Functor`, `Applicative`, `Monad`, etc. are meant to help in 
 
 Serialisation (or more specifically, deserialisation) has been a thorn in my side for as long as this library has existed.  I don't want to include dependencies on `Newtonsoft.Json`, `System.Json`, or any serialisation library.  And so, those libraries have to be able to infer the shape of the types without my help.
 
-Over the years I've tried various uses of `DataMember` and other attributes to try and convince those libraries to make good decisions, but they don't.  And so, officially, serialisation and deserialisation is not supported by the base library.
+The ever changing nature of those libraries has made creating a robust long-term solution impossible. Over the years I've tried various uses of `DataMember` and other attributes, various coercion tactics (like making `Option` enumerable), etc. to try and convince those libraries to make good decisions, but they don't.  And so, officially, serialisation and deserialisation is not supported by the `Core` library.
 
 In [the roadmap](https://github.com/louthy/language-ext/discussions/1289) are some projects that will allow for effective serialisation/deserialisation in the future.  But right now they don't exist.  And 2024 has been extremely busy trying to get the foundations of `v5` correct, so it's likely to be some time in 2025 now.
 
