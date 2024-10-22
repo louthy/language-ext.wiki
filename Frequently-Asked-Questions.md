@@ -3,6 +3,7 @@
 * [What's your problem with async?](#whats-your-problem-with-async)
 * [Where is `Result`?](#where-is-result)
 * [Where is `OptionAysnc`, `EitherAsync`, and `TryAsync`?](#where-is-optionasync-eitherasync-and-tryasync)
+* [Where have the `NewType`, `NumType`, and `FloatType` gone?](#where-have-the-newtype-numtype-and-FloatType-gone)
 * [Where are the `LanguagExt.Transformers` extensions?](#where-are-the-languagexttransformers-extensions)
 * [Why doesn't `LanguageExt.CodeGen` work?](#why-doesnt-languageextcodegen-work)
 * [Why doesn't type X serialise/deserialise?](#why-doesnt-type-x-serialisedeserialise)
@@ -80,6 +81,18 @@ And because other types leverage the `IO<A>` monad, like `Eff<A>` and `Eff<RT, A
 So, the change, although painful if you've used the `*Async` types, brings in a ton of new capabilities.
 
 If it's especially painful for your code-base, then remember you can build your own `OptionAsync<A>` by building a wrapper for `OptionT<IO, A>`.  So, you could build a polyfil to make migration easier.
+
+# Where have the `NewType`, `NumType`, and `FloatType` gone?
+
+To a certain extent they have been superseded by `record`.  We can now create an alias type by doing this:
+```c#
+record MyAlias(int Value);
+```
+Which is much more elegant.  So, that is primarily why `NewType` (and variants) have been removed.
+
+However, there's [a new set of traits](https://github.com/louthy/language-ext/tree/main/LanguageExt.Core/Traits/Domain) that can help build 'domain types' that fit into a subset of shapes, based on ideas from [this article](https://mmapped.blog/posts/25-domain-types).
+
+Example usage can be seen in the [`DomainTypesExamples` sample](https://github.com/louthy/language-ext/tree/main/Samples/DomainTypesExamples).
 
 # Where are the `LanguagExt.Transformers` extensions?
 
