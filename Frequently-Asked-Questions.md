@@ -18,7 +18,7 @@ So, it's entirely opinionated, and it may sting, but this library isn't about pa
 
 # What's your problem with async?
 
-I have no issue with async code, my biggest issue is how, the moment you use async, it colours your code in such a way that it makes it not compose with synchronous code and requires language features (rather than classic composition) to leverage.
+I have no issue with async code, my biggest issue is how - the moment you use async - it colours your code in such a way that it makes it not compose with synchronous code and requires language features (rather than classic composition) to leverage.
 
 What this leads to (for a library like this) is a doubling up of every single type and nearly every function that accepts a `Func` as an argument (which is many of them).  So, as well as `Option`, you need `OptionAsync`, as well as `Map`, you need `MapAsync`.  This is ridiculous.
 
