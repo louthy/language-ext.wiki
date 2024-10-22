@@ -1,5 +1,6 @@
 * ["Why don't you just use F#?"](https://github.com/louthy/language-ext/wiki/%22Why-don't-you-just-use-F%23%3F%22)
 * [Why are you using `camelCase` names?  Microsoft says "no"](#why-are-you-using-camelcase-names)
+* [What's your problem with async?](#whats-your-problem-with-async)
 * [Where is `Result`?](#where-is-result)
 * [Where is `OptionAysnc`, `EitherAsync`, and `TryAsync`?](#where-is-optionasync-eitherasync-and-tryasync)
 * [Why doesn't `LanguageExt.CodeGen` work?](#why-doesnt-languageextcodegen-work)
@@ -14,6 +15,44 @@ Of course there are also community norms for writing C# code and using `camelCas
 Primarily, it's because `camelCase` names look better in LINQ expressions.  And because this library is all about pure-functional programming, we expect to use LINQ, pretty much all of the time.  Take a look at the [CardGame sample](https://github.com/louthy/language-ext/blob/main/Samples/CardGame/Game.cs) to get an idea of what I am talking about.  When your entire application is LINQ then the `camelCase` names come into their own and the code starts to look more like an ML language, like F# or Haskell.
 
 So, it's entirely opinionated, and it may sting, but this library isn't about pandering to norms.  It's here to rip up the rule book and create a sub-community within the wider C# community that want to do it differently.
+
+# What's your problem with async?
+
+I have no issue with async code, my biggest issue is how, the moment you use async, it colours your code in such a way that it makes it not compose with synchronous code and requires language features (rather than classic composition) to leverage.
+
+What this leads to (for a library like this) is a doubling up of every single type and nearly every function that accepts a `Func` as an argument (which is many of them).  So, as well as `Option`, you need `OptionAsync`, as well as `Map`, you need `MapAsync`.  This is ridiculous.
+
+So, in version 5 of language-ext I decided to take a stand and sort it out in a way that would:
+
+1. Drastically reduce the amount of code I'd have to write
+2. Lead to a more powerful solution for users of the library
+
+Pretty much every `*Async` variant has been dropped.  Now there is one type that does asynchronous code: `IO<A>`.  It can lift both synchronous and asynchronous computations (via `IO.lift(f)` and `IO.liftAsync(f)`).  Once you have an `IO<A>`, you can lift that into a monad-transformer stack.  
+
+For example, instead of `OptionAsync<A>` you can now use:
+```c#
+    OptionT<IO, A>
+```
+At the time of writing, these are the available monad-transformers:
+
+```c#
+* `Proxy<UOut, UIn, DIn, DOut, M, A>` (the base-type of the Pipes system)
+* `StreamT<M, A>` - streams lazy effects
+* `EitherT<L, M, R>` - transformer version of `Either<L, R>`
+* `FinT<M, A>` - transformer version of `Fin<A>`
+* `OptionT<M, A>` - transformer version of `Option<A>`
+* `TryT<M, A>` - transformer version of `Try<A>`
+* `ValidationT<F, M, A>` - transformer version of `Validation<F, A>`
+* `ContT<R, M, A>` - continuations 
+* `IdentityT<M, A>` - identity transformer, does nothing but lift an `M`
+* `ReaderT<E, M, A>` - transformer version of `Reader<E, A>`
+* `WriterT<W, M, A>` - transformer version of `Writer<W, A>`
+* `StateT<S, M, A>` - transformer version of `State<S, A>`
+* `RWST<R, W, S, M, A>` - combines the effects of `Reader`, `Writer`, `State`, and `M` into a single type.  In theory not necessary, but it performs better than stacking those effects manually.
+```
+You can stack multiple transformers with any monad you like (so, not just `IO<A>`) to create 'super-monads' which are the sum of their parts.
+
+All of this means we have a much, much more powerful system for asynchronous code than before (in `v4`), but you must use the `IO<A>` type as the foundation.  It composes in a way that `Task` can't and works for all IO side-effects, not just asynchronous ones.
 
 # Where is `Result`?  
 
