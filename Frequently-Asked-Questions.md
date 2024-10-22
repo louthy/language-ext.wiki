@@ -27,7 +27,7 @@ So, in version 5 of language-ext I decided to take a stand and sort it out in a 
 1. Drastically reduce the amount of code I'd have to write
 2. Lead to a more powerful solution for users of the library
 
-Pretty much every `*Async` variant has been dropped.  Now there is one type that does asynchronous code: `IO<A>`.  It can lift both synchronous and asynchronous computations (via `IO.lift(f)` and `IO.liftAsync(f)`).  Once you have an `IO<A>`, you can lift that into a monad-transformer stack.  
+Pretty much every `*Async` variant has been dropped.  There is now just one type that does asynchronous code: `IO<A>`.  It can lift both synchronous and asynchronous computations (via `IO.lift(f)` and `IO.liftAsync(f)`).  Once you have an `IO<A>`, you can lift that into a monad-transformer stack.  
 
 For example, instead of `OptionAsync<A>` you can now use:
 ```c#
