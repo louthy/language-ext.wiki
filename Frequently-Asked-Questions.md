@@ -35,7 +35,6 @@ For example, instead of `OptionAsync<A>` you can now use:
 ```
 At the time of writing, these are the available monad-transformers:
 
-```c#
 * `Proxy<UOut, UIn, DIn, DOut, M, A>` (the base-type of the Pipes system)
 * `StreamT<M, A>` - streams lazy effects
 * `EitherT<L, M, R>` - transformer version of `Either<L, R>`
@@ -49,7 +48,7 @@ At the time of writing, these are the available monad-transformers:
 * `WriterT<W, M, A>` - transformer version of `Writer<W, A>`
 * `StateT<S, M, A>` - transformer version of `State<S, A>`
 * `RWST<R, W, S, M, A>` - combines the effects of `Reader`, `Writer`, `State`, and `M` into a single type.  In theory not necessary, but it performs better than stacking those effects manually.
-```
+
 You can stack multiple transformers with any monad you like (so, not just `IO<A>`) to create 'super-monads' which are the sum of their parts.
 
 All of this means we have a much, much more powerful system for asynchronous code than before (in `v4`), but you must use the `IO<A>` type as the foundation.  It composes in a way that `Task` can't and works for all IO side-effects, not just asynchronous ones.
