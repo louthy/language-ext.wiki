@@ -3,6 +3,7 @@
 * [What's your problem with async?](#whats-your-problem-with-async)
 * [Where is `Result`?](#where-is-result)
 * [Where is `OptionAysnc`, `EitherAsync`, and `TryAsync`?](#where-is-optionasync-eitherasync-and-tryasync)
+* [Where are the `LanguagExt.Transformers` extensions?](where-are-the-languagexttransformers-extensions)
 * [Why doesn't `LanguageExt.CodeGen` work?](#why-doesnt-languageextcodegen-work)
 * [Why doesn't type X serialise/deserialise?](#why-doesnt-type-x-serialisedeserialise)
 
@@ -79,6 +80,12 @@ And because other types leverage the `IO<A>` monad, like `Eff<A>` and `Eff<RT, A
 So, the change, although painful if you've used the `*Async` types, brings in a ton of new capabilities.
 
 If it's especially painful for your code-base, then remember you can build your own `OptionAsync<A>` by building a wrapper for `OptionT<IO, A>`.  So, you could build a polyfil to make migration easier.
+
+# Where are the `LanguagExt.Transformers` extensions?
+
+Language-Ext version 5 introduced Higher-Kinded Traits.  These traits allow us to build real monad-transformers using the type-system as-is. No hacks are needed and we now don't need to generate 500,000 lines of extension methods.  So, `LanguageExt.Transformers` have been removed.
+
+[See Paul Louths's blog for an introduction](https://paullouth.com/higher-kinds-in-c-with-language-ext/). 
 
 # Why doesn't `LanguageExt.CodeGen` work?
 
