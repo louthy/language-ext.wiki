@@ -3,7 +3,7 @@
 * [What's your problem with async?](#whats-your-problem-with-async)
 * [Where is `Result`?](#where-is-result)
 * [Where is `OptionAysnc`, `EitherAsync`, and `TryAsync`?](#where-is-optionasync-eitherasync-and-tryasync)
-* [Where are the `LanguagExt.Transformers` extensions?](where-are-the-languagexttransformers-extensions)
+* [Where are the `LanguagExt.Transformers` extensions?](#where-are-the-languagexttransformers-extensions)
 * [Why doesn't `LanguageExt.CodeGen` work?](#why-doesnt-languageextcodegen-work)
 * [Why doesn't type X serialise/deserialise?](#why-doesnt-type-x-serialisedeserialise)
 
