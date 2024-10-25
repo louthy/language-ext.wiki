@@ -1,4 +1,4 @@
-LINQ (the grammar, not the fluent library) is an enormously powerful feature of C#.  It allows for very succinct processing of collections and data-sources from many sources.  But it has a much more fundamental property: it is C#'s way of _doing monads_.
+LINQ (the syntax, not the fluent library) is an enormously powerful feature of C#.  It allows for very succinct processing of collections and data-sources from many sources.  But it has a much more fundamental property: it is C#'s way of _doing monads_.
 
 'Monad' as a term is almost as famous for its mystique as it is in functional programming circles as a super-powered compositional tool.
 
@@ -339,6 +339,6 @@ You don't need to use any of these things to write functional code.  And I would
 
 As with all new concepts, monads take a bit of time to get your head around.  Just remember they're basically encapsulated functionality with a few rules attached.
 
-> This introduction to LINQ and the idea behind monads doesn't tell the whole story.  The problem with using extension methods (`Select` and `SelectMany`) is that we can't generalise over all monads.  This limitation is because C# doesn't have Higher-Kinded traits.  If you're feeling adventurous I have [a blog-series of how to do get higher-kinds, in a type-safe way, in C#](https://paullouth.com/higher-kinds-in-c-with-language-ext/).
+> This introduction to LINQ and the idea behind monads doesn't tell the whole story.  The problem with using extension methods (`Select` and `SelectMany`) is that we can't generalise over all monads.  This limitation is because C# doesn't have Higher-Kinded traits.  If you're feeling adventurous I have [a blog-series of how to do get higher-kinds, in a type-safe way, in C#](https://paullouth.com/higher-kinds-in-c-with-language-ext/).  It also goes much deeper on the theory behind functors, monads, and other traits.
 
 [NEXT: Application architecture](https://github.com/louthy/language-ext/wiki/Thinking-Functionally:-Application-Architecture)
