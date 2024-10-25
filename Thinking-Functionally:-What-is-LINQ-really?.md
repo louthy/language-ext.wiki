@@ -158,7 +158,8 @@ And:
 
     // Is the same as
 
-    ma.SelectMany(a => mb.Select(b => b), (a, b) => a + b);
+    ma.SelectMany(a => mb.Select(b => a + b));
+
 ```
 Let's take a look at the implementation for `Option`:
 ```c#
