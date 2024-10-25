@@ -191,14 +191,14 @@ __This is capturing the `if` behaviour from before__.  The process is known as _
 
 ## Monad rules
 
-Ok, so that's two monads defined.  We'll move on to some more in a bit.  But first it's worth specifying the rules of monads.
+Ok, so that's two monads defined.  We'll move on to some more later  But first it's worth specifying the rules of monads.  Here's the definition in Haskell (a language famous for its monad-first style of pure-functional programming):
 ```c#
-    return: a -> ma
-    bind:   ma -> (a -> mb) -> mb
+    pure: a -> ma
+    bind: ma -> (a -> mb) -> mb
 ```
-So that's the signatures we want.  `return` in the functional world doesn't mean what it does in C# land.  `return` is the constructor of the monad.  So it converts an `A` into a `Monad<A>`.  So for `Option<A>` it's converting an `A` into an `Option<A>`.  As we've seen `Some(a)` does that.
+`pure` is the _pure constructor_ of the monad: it converts a pure-value: `A` into an embellished-value: `Monad<A>`.  So for `Option<A>` it's converting an `A` into an `Option<A>`.  As we've seen, `Some(a)` does that.
 
-`bind` is the function that does the binding of one monad to another.  Now in theory that's what `SelectMany` is doing.  Unfortunately when LINQ was devised the C# team decided to make it a bit more complicated in an attempt to make it more efficient.  
+`bind` is the function that does the chaining of one monad to another.  Now in theory that's what `SelectMany` is doing.  Unfortunately when LINQ was devised the C# team decided to make it a bit more complicated in an attempt to make it more efficient.  
 
 This is what `Bind` should look like for `IEnumerable`:
 ```c#
@@ -224,8 +224,7 @@ Now `Option<A>`
         Func<A, Option<B>> bind) =>
         self.Match(
             Some: a  => bind(a),
-            None: () => None 
-        );
+            None: () => None);
 ```
 Again we don't have the `Match` on the result of `bind`, we simply return the result of it.
 
@@ -250,17 +249,17 @@ And the same for `Option`:
             bind(a).Select(b => 
                 project(a,b)));
 ```
-So if you define `Bind` then you can just copy and paste the `SelectMany` implementation from above and replace the type-names to get a perfect implementation of `SelectMany` without any thought.
+So, if you define `Bind` then you can just copy and paste the `SelectMany` implementation from above and replace the type-names to get a perfect implementation of `SelectMany` without any thought.
 
 ## So what is `Select`?
 
-So if `SelectMany` is a bastardised version of `Bind`, which is one of the rules of monads.  And we already have the `return` function covered with `Some(a)` for `Option` and the various collection constructors for `IEnumerable`, what is `Select`?
+So if `SelectMany` is a bastardised version of `Bind`, which is one of the rules of monads.  And we already have the `pure` function covered with `Some(a)` for `Option` and the various collection constructors for `IEnumerable`, what is `Select`?
 
 `Select` in the functional world is known as `Map`.  Any type that implements `Map` is a 'functor'.  
 
-Oh god, here we go again with the abstract terminology.  Just remember you had to learn what 'polymorphism' was at some point.  
+Oh god, here we go again with the abstract terminology.  Just remember you had to learn what 'polymorphism' was at some point.  Functors are _mappable_.
 
-So `Select`/`Map` makes types into functors.  Why is that good?
+So `Select`/`Map` makes a type into a functor.  Why is that good?
 
 Functors allow you to use regular functions with types that are containers for other types.  So if I have an `IEnumerable<A>` then any function that works by accepting a single argument of `A` can be mapped.
 
@@ -300,7 +299,7 @@ And all types that are functors in language-ext (which is most of them).
 
 ## Similarities between functors and monads
 
-Let's start with the differences: functors don't have a `return` constructor function.  Well, they can have one, but its not part of the rules of being a functor.  
+Let's start with the differences: functors don't have a `pure` constructor function.  Well, they can have one, but its not part of the rules of being a functor.  
 
 But the similarities are interesting.  Take a look at the signatures for `Map` and `Bind`:
 ```c#
@@ -317,40 +316,29 @@ So we've seen how `Map`, `Select`, and `SelectMany` can all be implemented in te
 
 ## Other monads
 
-This library has the following monadic types:
+Below are some monadic types in this library:
 
 Type  | Description
 ------|-------------
 `Arr` | Immutable array 
 `Either` | Either one value (Left) or another value (Right)
-`EitherUnsafe` | Either one value (Left) or another value (Right) (values can be null)
-`EitherAsync` | Either one value (Left) or another value (Right) (async)
 `HashSet` | Immutable hash-set
+`IO` | Make impure IO side-effects pure
 `Lst` | Immutable list
-`Nullable` | Extension methods to make the BCL `Nullable` type work with LINQ
 `Option` | Optional result (which can't be `null`)
-`OptionUnsafe` | Optional result (which can be `null`)
-`OptionAsync` | Asynchronous optional result (which can't be `null`)
 `Parser` | Parser combinators - Super, super powerful system for building composable parsers
 `Que` | Immutable queue
 `Reader` | Provides an 'environment' that can be accessed via `Prelude.ask` - this is how dependency injection is done in the functional world
 `Seq` | Immutable set
 `State` | Provides a state value that can be read using `Prelude.get`, and written with `Prelude.put`.  This allows for context objects to be passed through an expression without having to explicitly add them as extra arguments to your functions.  This is how contextual state is managed in the functional world when you don't have mutable arguments.
-`Stck` | Immutable stack
-`Task` | Extension methods to make the BCL `Task` type work with LINQ (with various super powers to handle tasks running in parallel)
 `Try` | Optional result (which can't be `null`) and that catches exceptions and propagates them in the expression result.
-`TryAsync` | Asynchronous version of above
-`TryOption` | Equivalent of `Try<Option<A>>`
-`TryOptionAsync` | Asynchronous version of above
 `Writer` | This is for writing a log of values.  So it's a bit like the `State` monad without an input value.
 `Validation` | Works like `Either` when used as a monad (i.e. in LINQ and with `Map` and `Bind`, but is also an _applicative_, which allows for collection of multiple failure values rather than just the one with `Either`).
 
-You don't need to use any of these things to write functional code.  And I would advise that with the more advanced monads like `Reader`, `State`, `Writer`, to use them sparingly.  They're mostly to get over limitations in pure languages like Haskell.  However, for the right application they are very powerful.
-
-For example, the `Reader` monad I have used before in a C# virtual dom library.  It allowed me to pass through an environment to the dom which could then be used to dictate the layout and data-bindings of the result.  
-
-The `State` monad I have used in the [echo-process](https://github.com/louthy/echo-process/blob/master/Echo.Process/Strategy/Strategy.cs) project to implement a 'strategy system' for creating composable error handlers for its actor-system.  This is then used by the configuration system (which parses config files using the `Parser` monad) to build the strategy computations.
+You don't need to use any of these things to write functional code.  And I would advise that with the more advanced monads like `Reader`, `State`, `Writer`, to use them sparingly early on in your learning.  They're mostly to get over limitations in pure languages like Haskell.  However, for the right application they are very powerful.
 
 As with all new concepts, monads take a bit of time to get your head around.  Just remember they're basically encapsulated functionality with a few rules attached.
+
+> This introduction to LINQ and the idea behind monads doesn't tell the whole story.  The problem with using extension methods (`Select` and `SelectMany`) is that we can't generalise over all monads.  This limitation is because C# doesn't have Higher-Kinded traits.  If you're feeling adventurous I have [a blog-series of how to do get higher-kinds, in a type-safe way, in C#](https://paullouth.com/higher-kinds-in-c-with-language-ext/).
 
 [NEXT: Application architecture](https://github.com/louthy/language-ext/wiki/Thinking-Functionally:-Application-Architecture)
