@@ -1,3 +1,5 @@
+# [TODO: Needs a review to see if the major v5 refactor affects the accuracy of the article]
+
 One aspect of using immutable data-types like `Map`, `Seq`, `HashSet`, etc. is that in most applications, at some point, you're likely to have some shared reference to one and need to mutate that shared reference.  This often requires using synchronisation primitives like `lock` (which are not composable and are prone to error).
 
 ## Table of Contents
