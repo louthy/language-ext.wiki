@@ -74,7 +74,7 @@ The decision was made [to reject async and the way it colours code](https://gith
 
 Additionally, monad-transformers are now a feature of language-ext, which means you can _lift_ the `IO` monad into any monad-transformer to augment its capabilities.  So, if you want `OptionAsync<A>` then use `OptionT<IO, A>`, if you want `EitherAsync<L, R>` then use `EitherT<L, IO, R>`, if you want `TryAsync<A>`, use `TryT<IO, A>`.
 
-The benefit of this new approach is that you can make anything async.  You don't have to wait for me to write a `*Async` variant.  For example, there was never a `ValidationAsync<F, A>` pairing for `Validation<F, A>`.  Now you can create your own from `ValidationT<F, IO, A>`.
+The benefit of this new approach is that you can make anything async.  You don't have to wait for me to write a `*Async` variant.  For example, there was never a `ValidationAsync<F, A>` pairing for `Validation<F, A>`.  Now you can create your own from `ValidationT<F, IO, A>`.  Nor was there a `FinAsync<A>`, but now you can use `FinT<IO, A>`.
 
 And because other types leverage the `IO<A>` monad, like `Eff<A>` and `Eff<RT, A>`.  You can also lift those: `OptionT<Eff, A>`.  That makes an optional-effect that can also do async.
 
