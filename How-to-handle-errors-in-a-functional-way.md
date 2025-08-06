@@ -176,4 +176,9 @@ These are your error-returning bread & butter types.  They can mostly be convert
 
 And: `Nullable` (both for structs and references) for `Option` like behaviour but with language support.  When this library was created, it was very much trying to deal with [the `null` problem](https://www.infoq.com/presentations/Null-References-The-Billion-Dollar-Mistake-Tony-Hoare/). Now that C# has the 'nullable references' feature we can be a bit more controlled about working with `null`.  
 
-There are differences between `Option` and nullables.  One big one is that it supports both references and structs, whereas in C# the nullable system is a bit of a hack.  It's still possible to get null reference exceptions, or default-implemented structs if you're not careful.  So, I would still advise using `Option` for public interfaces, but internally nullables are ok too.
+There are differences between `Option` and nullables.  One big one is that it supports both references and structs, whereas in C# the nullable system is a bit of a hack.  It's still possible to get null reference exceptions, or default-implemented structs if you're not careful.  So, I would still advise using `Option` for public interfaces, but internally nullables are ok and can have some minor performance advantages.
+
+# `Error`
+
+[TODO - document the internal Error type]
+
