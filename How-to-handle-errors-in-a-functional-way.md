@@ -87,7 +87,7 @@ This is now declarative.  A programmer who's never seen this function before won
 
 > Obvious code that can only work one way reduces the cognitive load on the programmer. We owe it to ourselves to make our lives easier, especially as code bases grow ever larger and more complex. We need coping strategies that acknowledge that we're not gaining any more grey matter any time soon!
 
-Let's refactor the `ParseInt` type to be more functional and less imperative:
+Let's refactor the `ParseInt` function to be more functional and less imperative:
 
 ```c#
 Option<int> ParseInt(string text) =>
@@ -113,7 +113,9 @@ Option<int> MakeNumberFromDigits(Seq<int> digits) =>
             (state, digit) => (Total: state.Total + digit * state.Scalar,
                                Scalar: state.Scalar * 10)).Total;
 ```
-Not only is the code now much smaller than before, it's now much more declarative.  We've split the previous function into four new functions.  Each function stands alone and completely declares its input and output types (and is available for other adventures in composition).  They also don't have any undeclared side-effects.
+Not only is the code now much smaller than before, it's now much more declarative.  We've split the previous function into four new functions.  Each function stands alone and completely declares its input and output types (and is available for other adventures in composition).  They also don't have any undeclared side-effects.  
+
+> This technique of making small composable functions is a trait of pFP.  We want a declarative wrapper around a pure expression.  This allows us to use them as the building blocks of larger (also pure) functionality.
 
 The really nice thing is how readable `ParseInt` has become:
 ```c#
