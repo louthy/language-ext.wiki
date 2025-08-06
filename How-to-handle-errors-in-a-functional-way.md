@@ -146,14 +146,23 @@ We could read the return-type slightly differently:
 ```c#
 (None | int) ParseInt(string text)
 ```
-This obviously isn't valid C#, but it hints at a general idea.  We can return _EITHER_ an `int` _OR_ a `None` value.  So the `Option` type has OR semantics.  What would happen if we chose something other than `None`?  That's where the `Either` type comes in:
+This obviously isn't valid C#, but it hints at a general idea.  We can return _EITHER_ an `int` _OR_ a `None` value.  So the `Option` type has OR semantics.  What would happen if we chose something other than `None`?  That's where the `Either` type comes in...
 
-```c#
-Either<L, R>
-```
-This type will return _EITHER_ a `L` _OR_ an `R`.  `L` is for `Left` and `R` is for `Right`: named because of their order in the type, but also 'right' is a synonym of 'correct' and so the `R` value is the 'correct' value and the `L` value is the 'failure' value.
+## `Either<L, R>`
 
-> There is no obligation to follow the `L` and `R` 'fail'/'correct' convention.  There's no obligation for the types to represent anything other than 'there are two possible result values - and you only get one of them'.  It is a general case sum-type with two generic cases.  However, the type is also a [`Functor`](https://paullouth.com/higher-kinds-in-c-with-language-ext-part-2/). [`Applicative`](https://paullouth.com/higher-kinds-in-c-with-language-ext-part-4-applicatives/), and a [`Monad`](https://paullouth.com/higher-kinds-in-csharp-with-language-ext-part-7-monads/) - which does have short-cutting semantics.
+This type will return _EITHER_ an `L` _OR_ an `R`.  `L` is for `Left` and `R` is for `Right`: named because of their order in the type, but also 'right' is a synonym of 'correct' and so the `R` value is the 'correct' value and the `L` value is the 'failure' value.
+
+> There is no obligation to follow the `L` and `R` fail/correct convention.  There's no obligation for the types to represent anything other than 'there are two possible result values - and you only get one of them'.  It is a general case sum-type with two generic cases.  However, the type is also a [`Functor`](https://paullouth.com/higher-kinds-in-c-with-language-ext-part-2/). [`Applicative`](https://paullouth.com/higher-kinds-in-c-with-language-ext-part-4-applicatives/), and a [`Monad`](https://paullouth.com/higher-kinds-in-csharp-with-language-ext-part-7-monads/) - which does have short-cutting semantics.
+
+With can think of `Option<A>` as being a more constrained `Either<L, R>`.  We can replace the `R` with `A` and we replace the `L` with `None`: `Either<None, A>`.  `None` isn't a type in its own right, so we can replace that with `Unit`.  `Unit` is the 'singleton type': it can hold exactly one value: `unit`.  So, `Unit` is isomorphic to `None` (also a singleton type).
+
+So, `Option<A>` is really isomorphic to `Either<Unit, A>`.  We don't really need `Option<A>` at all.  Right?
+
+Well, unfortunately, C#'s generic-type inference is poor.  Which means that when we have two generic-types (`L` and `R`), but we're often only talking about one of them (`L` OR `R`) then there's a number of situations where the type system doesn't have enough information (or capability) to infer both `L` and `R`.  
+
+So, this leads to the creation of convenience types like `Option<A>` that already knows the `L` is `Unit`.
+
+ 
 
 
 
