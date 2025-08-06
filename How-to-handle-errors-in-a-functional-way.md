@@ -1,3 +1,5 @@
+# Background
+
 In C# we have exactly one (sanctioned) way of handling errors: _exceptions_. Unfortunately exceptions are not declarative - that is, they don't appear in the function or method type-signatures.  
 
 In _pure Functional Programming_ (pFP) we expect functions to be _pure_.  Pure functions have no side-effects, or indeed any effects at all other than mapping the input arguments and free variables to an output value.  That is, for all values in the domain of a function there should be a value in the co-domain.  And, in the process, we should leave no trace on the world or have depended on any global state.
@@ -63,6 +65,8 @@ static int ParseInt(string text)
 }
 ```
 That will parse a `string` of text into an `int` as long as the characters are all digits.  If we have an empty string or any non-digit character then it will throw an exception.  Exceptions are side-effects, so we want to get rid of them and we want to move the 'failure' into the co-domain.
+
+# Optional results
 
 The first and most basic type, for handling our inability to map all of our domain arguments to a co-domain result, is `Option<A>`.  `Option<A>` is a little bit like `Nullable<T>` in that it adds an extra value to the set of possible values.  That extra value is called `None`.  
 
