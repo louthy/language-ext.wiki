@@ -85,5 +85,5 @@ Option<int> ParseInt(string text)
 ```
 This is now declarative.  A programmer who's never seen this function before won't have to go and look at the source-code to see what happens if `text` can't be parsed into an `int`.  It's obvious.  
 
-> Obvious code that can only work one way reduces the cognitive load on the programmer.  
+> Obvious code that can only work one way reduces the cognitive load on the programmer. We owe it to ourselves to make our lives easier, especially as code bases grow ever larger and more complex. We need coping strategies that acknowledge that we're not gaining any more grey matter any time soon!
 
