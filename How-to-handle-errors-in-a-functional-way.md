@@ -2,17 +2,82 @@ In C# we have exactly one (sanctioned) way of handling errors: _exceptions_. Unf
 
 In _pure Functional Programming_ (pFP) we expect functions to be _pure_.  Pure functions have no side-effects, or indeed any effects at all other than mapping the input arguments and free variables to an output value.  That is, for all values in the domain of a function there should be a value in the co-domain.  And, in the process, we should leave no trace on the world or have depended on any global state.
 
-What we gain from imposing these pFP constraints on ourselves is genuine, leak-free, composition. If we compose two pure functions into a new function; that resulting function will also be pure.  This is the pFP super power.
+What we gain from imposing these pFP constraints on ourselves is genuine, leak-free, composition. If we compose two pure functions into a new function; that resulting function will also be pure.  This is the pFP super power that leads to fewer bugs, easier refactoring, easier optimisation, faster feature addition, improved code clarity, parallelisation for free, and less cognitive load on ourselves.
 
-So, when we see function signatures like the ones below:
+When we see function signatures like the one below:
 
 ```c#
 int ParseInt(string text)
 ```
 
-We know that something else must be going on.  It is clearly possible to construct a `string` that can't be parsed into an `int`.  And therefore the signature is hiding something.  It is not declarative.
+We know that something else must be going on.  It is clearly possible to construct a `string` that can't be parsed into an `int` (`ParseInt("Hello, World")` for example).  And therefore the signature is hiding something.  _It is not declarative_.  
 
+A good way to think about pure functions is as a big switch expression: from the input values to the output values.  Imagine something like this:
 
+```c#
+bool IsEven(uint value) =>
+    value switch
+    {
+        0 => true,
+        1 => false,
+        2 => true,
+        3 => false,
+        4 => true,
+        5 => false,
+        ...
+    }
+```
+Of course, if we continued, that would be the world's biggest switch expression! But the point should be clear: every domain value must map to a co-domain value. 
 
+Often in functional languages, you'll see function types written like this: `Int -> Bool` (with an arrow between each argument type and the final type being the return type). That arrow is meant to mean: _"Int implies Bool"_.  It doesn't mean _"Int implies Bool, oh, and maybe an exception, and perhaps some global state changes, and ..."_
 
+In the case of the `ParseInt` function, we talked about earlier, we can imagine that the implementation would be something like this:
+```c#
+static int ParseInt(string text)
+{
+    // Throw if the text is empty
+    if(text.Length == 0) throw new ArgumentException();
+    
+    // Prepare to parse
+    var len = text.Length;
+    var mul = raise(len);
+    var val = 0;
+
+    // Parse each character. If it's a digit, then build up the number. 
+    // Otherwise, throw because we can't continue
+    foreach (var ch in text)
+    {
+        if(ch is < '0' or > '9') throw new ArgumentException();
+        val += (ch - '0') * mul;
+        mul /= 10;
+    }
+    return val;
+    
+    static int raise(int power)
+    {
+        // Find the power of 10 for index value 
+        var x = 1;
+        for (var i = 1; i < power; i++) x *= 10;
+        return x;
+    }
+}
+```
+That will parse a `string` of text into an `int` as long as the characters are all digits.  If we have an empty string or any non-digit character then it will throw an exception.  Exceptions are side-effects, so we want to get rid of them and we want to move the 'failure' into the co-domain.
+
+The first and most basic type, for handling our inability to map all of our domain arguments to a co-domain result, is `Option<A>`.  `Option<A>` is a little bit like `Nullable<T>` in that it adds an extra value to the set of possible values.  That extra value is called `None`.  
+
+So, for example, with integers, you could imagine that we augment the set of values like so:
+
+```c#
+    1, 2, 3, ..., n, None
+```
+And that's what `Option<A>` is, it's all of the values in the `A` type + `None`.
+
+Let's update the function signature for `ParseInt`:
+```c#
+Option<int> ParseInt(string text)
+```
+This is now declarative.  A programmer who's never seen this function before won't have to go and look at the source-code to see what happens if `text` can't be parsed into an `int`.  It's obvious.  
+
+> Obvious code that can only work one way reduces the cognitive load on the programmer.  
 
