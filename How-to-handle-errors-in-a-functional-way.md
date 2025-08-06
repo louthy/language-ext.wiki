@@ -87,3 +87,25 @@ This is now declarative.  A programmer who's never seen this function before won
 
 > Obvious code that can only work one way reduces the cognitive load on the programmer. We owe it to ourselves to make our lives easier, especially as code bases grow ever larger and more complex. We need coping strategies that acknowledge that we're not gaining any more grey matter any time soon!
 
+Let's refactor the `ParseInt` type to be more functional and less imperative:
+
+```c#
+Option<int> ParseInt(string text) =>
+    from digits in toSeq(text).Traverse(c => ParseDigit(c)).As()
+    from number in MakeNumberFromDigits(digits)
+    select number;
+
+Option<int> ParseDigit(char ch) =>
+    char.IsDigit(ch) 
+        ? Some(ch - '0') 
+        : None;
+
+Option<int> MakeNumberFromDigits(Seq<int> digits) =>
+    digits.IsEmpty
+        ? None
+        : digits.FoldBack(
+            (Total: 0, Scalar: 1), 
+            (state, digit) => (Total: state.Total + digit * state.Scalar,
+                               Scalar: state.Scalar * 10)).Total;
+```
+Not only is the code now much smaller than before, it's now much more declarative.  We've split the previous function into three new functions.  Each function stands alone and completely declares its input and output types.  They also don't have any undeclared side-effects.
