@@ -91,9 +91,14 @@ Let's refactor the `ParseInt` type to be more functional and less imperative:
 
 ```c#
 Option<int> ParseInt(string text) =>
-    from digits in toSeq(text).Traverse(c => ParseDigit(c)).As()
+    from digits in ParseDigits(text)
     from number in MakeNumberFromDigits(digits)
     select number;
+
+Option<Seq<int>> ParseDigits(string text) =>
+    toSeq(text)
+        .Traverse(c => ParseDigit(c))
+        .As();
 
 Option<int> ParseDigit(char ch) =>
     char.IsDigit(ch) 
@@ -108,4 +113,26 @@ Option<int> MakeNumberFromDigits(Seq<int> digits) =>
             (state, digit) => (Total: state.Total + digit * state.Scalar,
                                Scalar: state.Scalar * 10)).Total;
 ```
-Not only is the code now much smaller than before, it's now much more declarative.  We've split the previous function into three new functions.  Each function stands alone and completely declares its input and output types.  They also don't have any undeclared side-effects.
+Not only is the code now much smaller than before, it's now much more declarative.  We've split the previous function into four new functions.  Each function stands alone and completely declares its input and output types (and is available for other adventures in composition).  They also don't have any undeclared side-effects.
+
+The really nice thing is how readable `ParseInt` has become:
+```c#
+Option<int> ParseInt(string text) =>
+    from digits in ParseDigits(text)
+    from number in MakeNumberFromDigits(digits)
+    select number;
+```
+Not only is the prototype obvious, so is the function body.  
+
+We could make it even more terse:
+```c#
+Option<int> ParseInt(string text) =>
+    ParseDigits(text).Bind(MakeNumberFromDigits);
+```
+Which really drives home the nature of pure functional composition.  
+
+_Anyway, back to error handling ..._
+
+# Alternative value types
+
+[TODO]
