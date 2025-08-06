@@ -66,6 +66,8 @@ static int ParseInt(string text)
 ```
 That will parse a `string` of text into an `int` as long as the characters are all digits.  If we have an empty string or any non-digit character then it will throw an exception.  Exceptions are side-effects, so we want to get rid of them and we want to move the 'failure' into the co-domain.
 
+_We can do better!_
+
 # Optional results
 
 The first and most basic type, for handling our inability to map all of our domain arguments to a co-domain result, is `Option<A>`.  `Option<A>` is a little bit like `Nullable<T>` in that it adds an extra value to the set of possible values.  That extra value is called `None`.  
