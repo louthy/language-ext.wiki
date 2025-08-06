@@ -154,7 +154,7 @@ This type will return _EITHER_ an `L` _OR_ an `R`.  `L` is for `Left` and `R` is
 
 > There is no obligation to follow the `L` and `R` fail/correct convention.  There's no obligation for the types to represent anything other than 'there are two possible result values - and you only get one of them'.  It is a general case sum-type with two generic cases.  However, the type is also a [`Functor`](https://paullouth.com/higher-kinds-in-c-with-language-ext-part-2/). [`Applicative`](https://paullouth.com/higher-kinds-in-c-with-language-ext-part-4-applicatives/), and a [`Monad`](https://paullouth.com/higher-kinds-in-csharp-with-language-ext-part-7-monads/) - which does have short-cutting semantics.
 
-With can think of `Option<A>` as being a more constrained `Either<L, R>`.  We can replace the `R` with `A` and we replace the `L` with `None`: `Either<None, A>`.  `None` isn't a type in its own right, so we can replace that with `Unit`.  `Unit` is the 'singleton type': it can hold exactly one value: `unit`.  So, `Unit` is isomorphic to `None` (also a singleton type).
+With can think of `Option<A>` as being a more constrained `Either<L, R>`.  We can replace the `R` with `A` and we replace the `L` with `None`: `Either<None, A>`.  `None` isn't a type in its own right, so we can replace that with `Unit`.  `Unit` is the 'singleton type': it can hold exactly one value: `unit`.  So, `Unit` is isomorphic to `None` (also a singleton).
 
 So, `Option<A>` is really isomorphic to `Either<Unit, A>`.  We don't really need `Option<A>` at all.  Right?
 
