@@ -137,4 +137,23 @@ _Anyway, back to error handling ..._
 
 # Alternative value types
 
-[TODO]
+When we see a function like `ParseInt`:
+```c#
+Option<int> ParseInt(string text)
+```
+We could read the return-type slightly differently:
+
+```c#
+(None | int) ParseInt(string text)
+```
+This obviously isn't valid C#, but it hints at a general idea.  We can return _EITHER_ an `int` _OR_ a `None` value.  So the `Option` type has OR semantics.  What would happen if we chose something other than `None`?  That's where the `Either` type comes in:
+
+```c#
+Either<L, R>
+```
+This type will return _EITHER_ a `L` _OR_ an `R`.  `L` is for `Left` and `R` is for `Right`: named because of their order in the type, but also 'right' is a synonym of 'correct' and so the `R` value is the 'correct' value and the `L` value is the 'failure' value.
+
+> There is no obligation to follow the `L` and `R` 'fail'/'correct' convention.  There's no obligation for the types to represent anything other than 'there are two possible result values - and you only get one of them'.  It is a general case sum-type with two generic cases.  However, the type is also a [`Functor`](https://paullouth.com/higher-kinds-in-c-with-language-ext-part-2/). [`Applicative`](https://paullouth.com/higher-kinds-in-c-with-language-ext-part-4-applicatives/), and a [`Monad`](https://paullouth.com/higher-kinds-in-csharp-with-language-ext-part-7-monads/) - which does have short-cutting semantics.
+
+
+
