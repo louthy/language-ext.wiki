@@ -72,10 +72,10 @@ _We can do better!_
 
 The first and most basic type, for handling our inability to map all of our domain arguments to a co-domain result, is `Option<A>`.  `Option<A>` is a little bit like `Nullable<T>` in that it adds an extra value to the set of possible values.  That extra value is called `None`.  
 
-So, for example, with integers, you could imagine that we augment the set of values like so:
+So, for example, with natural numbers (uint), you could imagine that we augment the set of values like so:
 
 ```c#
-    1, 2, 3, ..., n, None
+    0, 1, 2, 3, ..., n, None
 ```
 And that's what `Option<A>` is, it's all of the values in the `A` type + `None`.
 
