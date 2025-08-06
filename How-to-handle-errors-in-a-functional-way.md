@@ -156,13 +156,24 @@ This type will return _EITHER_ an `L` _OR_ an `R`.  `L` is for `Left` and `R` is
 
 With can think of `Option<A>` as being a more constrained `Either<L, R>`.  We can replace the `R` with `A` and we replace the `L` with `None`: `Either<None, A>`.  `None` isn't a type in its own right, so we can replace that with `Unit`.  `Unit` is the 'singleton type': it can hold exactly one value: `unit`.  So, `Unit` is isomorphic to `None` (also a singleton).
 
-So, `Option<A>` is really isomorphic to `Either<Unit, A>`.  We don't really need `Option<A>` at all.  Right?
+So if `Option<A>` is isomorphic to `Either<Unit, A>`.  Do we really need `Option<A>` at all?
 
-Well, unfortunately, C#'s generic-type inference is poor.  Which means that when we have two generic-types (`L` and `R`), but we're often only talking about one of them (`L` OR `R`) then there's a number of situations where the type system doesn't have enough information (or capability) to infer both `L` and `R`.  
+Well, unfortunately, C#'s generic-type inference is poor.  We have two generic-types (`L` and `R`), but we're often only talking about one of them (`L` OR `R`).  There are a number of situations where the type system doesn't have enough information (or capability) to infer both `L` and `R`.  That makes the `Either` type a little bit more onerous to use than `Option`.  Not terrible, but if we have more focused types, we won't always have to incur that cost.
 
-So, this leads to the creation of convenience types like `Option<A>` that already knows the `L` is `Unit`.
+So because of those limitations, there are a number of convenience types like `Option<A>` (that already know their `L` type):
 
- 
+| Convenience Type | In `Either` form |
+| --- | --- |
+| `Option<A>` | `Either<Unit, A>` |
+| `Fin<A>` | `Either<Error, A>` |
+| `Try<A>` | `Either<Exception, A>` |
+| `Validation<F, A>` | `Either<F, A> where F : Monoid<F>` |
+| `Nullable<A>` | `Either<null, A>` |
 
+These are your error-returning bread & butter types.  They can mostly be converted to each other (natural transformations) and each is useful for a slightly different reason: `Option` for simple 'it has failed' semantics, `Fin` for `Either` like behaviour but with the built-in `Error` type (which is used in many places, I'll talk about that next), `Try` to leverage its exception catching behaviour (it converts to a `Fin` internally), `Validation` for collecting multiple errors using its applicative behaviours.  
 
+## `null`
 
+And: `Nullable` (both for structs and references) for `Option` like behaviour but with language support.  When this library was created, it was very much trying to deal with [the `null` problem](https://www.infoq.com/presentations/Null-References-The-Billion-Dollar-Mistake-Tony-Hoare/). Now that C# has the 'nullable references' feature we can be a bit more controlled about working with `null`.  
+
+There are differences between `Option` and nullables.  One big one is that it supports both references and structs, whereas in C# the nullable system is a bit of a hack.  It's still possible to get null reference exceptions, or default-implemented structs if you're not careful.  So, I would still advise using `Option` for public interfaces, but internally nullables are ok too.
