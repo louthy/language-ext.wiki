@@ -11,6 +11,7 @@
   * [Sub-types](#error-sub-types)
   * [Methods and properties](#error-methods-and-properties)
   * [Additional payload](#additional-payload)
+  * [Pattern matching](#pattern-matching)
   * [Managing errors for a service or application](#managing-errors-for-a-service-or-application)
 * [`Fallible` types](#fallible-types)
 
@@ -350,6 +351,12 @@ public record BespokeError([property: DataMember] bool MyData) : Expected("Somet
 ```
 Using this technique it's trivial to create new error-types when additional data needs to be moved around, but also there's a ton of built-in functionality for the most common use-cases.
 
+## Pattern matching
+
+[TODO: Talk about matching for Option, Either, etc. ]
+
+[TODO: Be clear that we should only do it when we have a good default value ]
+
 ## Managing errors for a service or application
 
 [TODO: Talk about enum for error codes]
@@ -362,4 +369,8 @@ Using this technique it's trivial to create new error-types when additional data
 
 # `Fallible` types
 
-[TODO]
+[TODO: talk about the commonality of Option, Either, Fin, etc]
+
+[TODO: talk about the Fallible trait types (both of them)]
+
+[TODO: talk about `Catch` and `@catch`]
