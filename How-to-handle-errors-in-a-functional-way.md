@@ -14,6 +14,7 @@
   * [Pattern matching](#pattern-matching)
   * [Managing errors for a service or application](#managing-errors-for-a-service-or-application)
 * [`Fallible` types](#fallible-types)
+* [Adding error handling to higher-kinded types](#adding-error-handling-to-higher-kinded-types)
 
 # Background
 
@@ -374,3 +375,9 @@ Using this technique it's trivial to create new error-types when additional data
 [TODO: talk about the Fallible trait types (both of them)]
 
 [TODO: talk about `Catch` and `@catch`]
+
+# Adding error handling to higher-kinded types
+
+[TODO: Discuss adding error handling to types that don't have it built-in]
+
+[TODO: Talk about OptionT, EitherT, FinT]
