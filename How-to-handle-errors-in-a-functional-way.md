@@ -1,3 +1,13 @@
+### Index
+
+* [Background](#background)
+  * [Example](#example)
+* [Optional results](#optional-results)
+* [Alternative value types](#alternative-value-types)
+  * [`Either<L, R>`](#eitherl-r)
+  * [`null`](##null)
+* [`Error`]()
+
 # Background
 
 In C# we have exactly one (official) way of handling errors: _exceptions_. Unfortunately exceptions are not declarative - that is, we can't tell from a function's type-signature whether it throws an exception. The exceptions are an unknowable side-effect that is not represented in the co-domain of the function.
@@ -243,7 +253,7 @@ And: `Nullable` (both for structs and references) for `Option` like behaviour bu
 
 There are differences between `Option` and nullables.  One big one is that it supports both references and structs, whereas in C# the nullable system is a bit of a hack.  It's still possible to get null reference exceptions, or default-implemented structs if you're not careful.  So, I would still advise using `Option` for public interfaces, but internally nullables are ok and can have some minor performance advantages.
 
-# `Error`
+# The `Error` type
 
 [TODO - document the internal Error type]
 
