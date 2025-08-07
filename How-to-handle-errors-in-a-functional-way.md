@@ -5,7 +5,8 @@
 * [Optional results](#optional-results)
 * [Alternative value types](#alternative-value-types)
   * [`Either<L, R>`](#eitherl-r)
-  * [`null`](##null)
+    * [`Generalising`](#generalising)
+    * [`null`](#null)
 * [The `Error` type](#the-error-type)
 
 # Background
@@ -237,21 +238,21 @@ The more you dig into functional programming the more type-theory, lambda calcul
 
 > _"But what I do think is let’s say that we tried to communicate with aliens, we’ve done that, right? The Voyager, I think it was, had a plaque on it, trying to communicate with aliens. And you might try to communicate by sending a computer program and maybe we could send a program and see if aliens would be able to decipher it, that might work, or it might not, maybe they would just find that too hard. I think if we sent them a program written in lambda calculus, they would be able to decipher it, that they would probably have gotten to the point where they had discovered lambda calculus as well, because it is so fundamental and that they’d have a much easier time deciphering that then deciphering something written in C."_
 
-> _"And in fact, I go on, when I’m explaining this, to say even if you were in a different universe that say had a different gravitational constant or something like that, right? And scientists actually talk about, they point out that the different constants of our universe are finely tuned. If they were a little bit different, matter wouldn’t have accumulated, you wouldn’t have life, there’d be nobody here to observe the universe. Oh, maybe that’s why they’re so finely tuned because we’re here to look at the universe and wonder about it. So they think about, well maybe there are other universities where there are different. I can’t conceive. Maybe it’s just the limitation of my own abilities that’s quite possible, but I can’t conceive of any kind of universe where you don’t have the fundamental laws of logic and therefore where you don’t have lambda calculus, which is isomorphic to the fundamental laws of logic."_
+So these concepts are universal.  It certainly helps this programmer's confidence that my code is correct when I'm using universal constructs!
 
-> _"And so, yeah, so the way I put this is by saying you can’t call lambda calculus a universal programming language because calling it a universal programming language is too limiting, right? It works in all universes not just in one universe. And I tried to come up with a word for it and I couldn’t eventually, somebody suggested the word to me, omniversal."_
+Although `Either` is a fundamental data type, it also has the following traits implemented for it: [`Functor`](https://paullouth.com/higher-kinds-in-c-with-language-ext-part-2/). [`Applicative`](https://paullouth.com/higher-kinds-in-c-with-language-ext-part-4-applicatives/), and [`Monad`](https://paullouth.com/higher-kinds-in-csharp-with-language-ext-part-7-monads/).  Which impart the short-circuiting semantics highlighted in the `Option` example.
 
-However, the type is also a [`Functor`](https://paullouth.com/higher-kinds-in-c-with-language-ext-part-2/). [`Applicative`](https://paullouth.com/higher-kinds-in-c-with-language-ext-part-4-applicatives/), and a [`Monad`](https://paullouth.com/higher-kinds-in-csharp-with-language-ext-part-7-monads/) - which does have short-cutting semantics.
+### Generalising to other alternative-value types
 
-With can think of `Option<A>` as being a more constrained `Either<L, R>`.  We can replace the `R` with `A` and we replace the `L` with `None`: `Either<None, A>`.  `None` isn't a type in its own right, so we can replace that with `Unit`.  `Unit` is the 'singleton type': it can hold exactly one value: `unit`.  So, `Unit` is isomorphic to `None` (also a singleton).
+We can think of `Option<A>` as being a more constrained `Either<L, R>`.  We can replace the `R` with `A` and we replace the `L` with `None`: `Either<None, A>`.  `None` isn't a type in its own right, so we can replace that with `Unit`.  `Unit` is the 'singleton type': it can hold exactly one value: `unit`.  So, `Unit` is isomorphic to `None` (also a singleton).
 
-So if `Option<A>` is isomorphic to `Either<Unit, A>`.  Do we really need `Option<A>` at all?
+If `Option<A>` is isomorphic to `Either<Unit, A>`, do we really need `Option<A>` at all?
 
-Well, unfortunately, C#'s generic-type inference is poor.  We have two generic-types (`L` and `R`), but we're often only talking about one of them (`L` OR `R`).  There are a number of situations where the type system doesn't have enough information (or capability) to infer both `L` and `R`.  That makes the `Either` type a little bit more onerous to use than `Option`.  Not terrible, but if we have more focused types, we won't always have to incur that cost.
+Well, unfortunately, C#'s generic-type inference is poor.  We have two generic-types (`L` and `R`), but we're often only talking about one of them (`L` OR `R`).  There are a number of situations where the type-system doesn't have enough information (or capability) to infer both `L` and `R`.  That makes the `Either` type a little bit more tricky to use than `Option`.  Not terrible, but if we have more focused types, we won't always have to incur that 'trickiness' cost.
 
-So because of those limitations, there are a number of convenience types like `Option<A>` (that already know their `L` type):
+Because of those limitations, there are a number of 'convenience' types like `Option<A>` (that already know their `L` type):
 
-| Convenience Type | In `Either` form |
+| Type | In `Either` form |
 | --- | --- |
 | `Option<A>` | `Either<Unit, A>` |
 | `Fin<A>` | `Either<Error, A>` |
@@ -259,11 +260,11 @@ So because of those limitations, there are a number of convenience types like `O
 | `Validation<F, A>` | `Either<F, A> where F : Monoid<F>` |
 | `Nullable<A>` | `Either<null, A>` |
 
-These are your error-returning bread & butter types.  They can mostly be converted to each other (natural transformations) and each is useful for a slightly different reason: `Option` for simple 'it has failed' semantics, `Fin` for `Either` like behaviour but with the built-in `Error` type (which is used in many places, I'll talk about that next), `Try` to leverage its exception catching behaviour (it converts to a `Fin` internally), `Validation` for collecting multiple errors using its applicative behaviours.  
+These are your error-returning 'bread & butter types'.  They can mostly be converted to each other (through natural transformations) and each is useful for a slightly different reason: `Option` for simple 'it has failed' semantics, `Fin` for `Either` like behaviour but with the built-in `Error` type (which is used in many places, I'll talk about that next), `Try` to leverage its exception catching behaviour, and `Validation` for collecting multiple errors using its applicative behaviours.  
 
-## `null`
+### `null`
 
-And: `Nullable` (both for structs and references) for `Option` like behaviour but with language support.  When this library was created, it was very much trying to deal with [the `null` problem](https://www.infoq.com/presentations/Null-References-The-Billion-Dollar-Mistake-Tony-Hoare/). Now that C# has the 'nullable references' feature we can be a bit more controlled about working with `null`.  
+`Nullable` (both for structs and references) for `Option` like behaviour but with language support.  When this library was created, it was very much trying to deal with [the `null` problem](https://www.infoq.com/presentations/Null-References-The-Billion-Dollar-Mistake-Tony-Hoare/). Now that C# has the 'nullable references' feature we can be a bit more controlled about working with `null`.  
 
 There are differences between `Option` and nullables.  One big one is that it supports both references and structs, whereas in C# the nullable system is a bit of a hack.  It's still possible to get null reference exceptions, or default-implemented structs if you're not careful.  So, I would still advise using `Option` for public interfaces, but internally nullables are ok and can have some minor performance advantages.
 
