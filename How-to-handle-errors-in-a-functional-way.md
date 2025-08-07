@@ -111,15 +111,15 @@ The first and most basic type for augmenting our co-domain is `Option<A>`.  `Opt
 ```c#
 using static LanguageExt.Prelude;
 
-Option<int> mx = Some(123);  // We have a value
-Option<int> my = None;       // We have no value 
+Option<int> mx = Some(123); // Has a value
+Option<int> my = None;      // No value 
 ```
-That means we can return `None` whenever we can't continue processing (where in the past we would have thrown an exception).
+That means we can return `None` whenever we are unable to return a 'success' value (where in the past we would have thrown an exception).
 
-For example, with natural numbers (`uint`), you could imagine that we augment the set of values like so:
+For example, with the natural-numbers (`uint`), you could imagine that we augment the set of values like so:
 
 ```c#
-    0, 1, 2, 3, ..., uint.MaxValue, None
+0, 1, 2, 3, ..., uint.MaxValue, None
 ```
 And that's what `Option<A>` is, it's `A + None`, it models a [discriminated-union](https://en.wikipedia.org/wiki/Tagged_union) - also known as a 'sum type' (because we sum up the possible states that the type can be).  With `Option<A>` we've added one more possible state to `A`.
 
