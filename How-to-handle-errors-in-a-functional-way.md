@@ -1,6 +1,6 @@
 # Background
 
-In C# we have exactly one (sanctioned) way of handling errors: _exceptions_. Unfortunately exceptions are not declarative - that is, they don't appear in the function or method type-signatures.  
+In C# we have exactly one (official) way of handling errors: _exceptions_. Unfortunately exceptions are not declarative - that is, we can't tell from a function's type-signature whether it throws an exception. The exceptions are an unknowable side-effect that is not represented in the co-domain of the function.
 
 In _pure Functional Programming_ (pFP) we expect functions to be _pure_.  Pure functions have no side-effects, or indeed any effects at all other than mapping the input arguments and free variables to an output value.  That is, for all values in the domain of a function there should be a value in the co-domain.  And, in the process, we should leave no trace on the world or have depended on any global state.
 
