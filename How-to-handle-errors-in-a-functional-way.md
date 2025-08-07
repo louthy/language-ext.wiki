@@ -8,6 +8,9 @@
     * [`Generalising to other alternative-value types`](#generalising-to-other-alternative-value-types)
     * [`null`](#null)
 * [The `Error` type](#the-error-type)
+  * [`Error` sub-types](#error-sub-types)
+  * [`Error` methods and properties](#error-methods-and-properties)
+   
 
 # Background
 
@@ -270,5 +273,78 @@ There are differences between `Option` and nullables.  One big one is that it su
 
 # The `Error` type
 
-[TODO - document the internal Error type]
+In the [Background](#background) section of this article we stated that exceptions are bad because they're not declarative.  But, not only are they not declarative, they are used for all types of error: expected errors and unexpected errors.  Unexpected errors are truly *exceptional*.  They include errors like `OutOfMemoryException` and other errors that are usually unrecoverable.  But, most errors yielded by functions are for *expected* reasons that we should be handling.
+
+> If you agree with that premise then using `Exception` everywhere doesn't make sense.  
+
+Another issue with `Exception` is that for every new error we raise, we end up having to create a new type to carry its meaning (that is, if we want to `catch` them by type).  This becomes quite onerous (although exception predicates are helpful here).  What tends to happen is that everyone reuses existing exception types like `ArgumentException` or the like.
+
+So, what I wanted to do was create a new `Error` type that could be used throughout the library and that could fill the following requirements:
+
+* Must have distinct *exceptional* and *expected* cases
+* No requirement to create new types for every new error introduced
+* Only need to create new types when additional data payloads are needed
+* Don't leak sensitive details (like stack traces) when serialised
+* Support pattern-matching concepts (to make it trivial to work with error values in expressions)
+* Handle multiple errors easily
+
+## `Error` sub-types
+
+The abstract `Error` type has the following sub-types:
+
+* `Exceptional` - An unexpected error
+* `Expected`    - An expected error
+* `ManyErrors`  - Many errors (possibly zero)
+
+These are the key types that you would use to create your own error sub-types (if required).  They indicate the *'flavour'* of the error. For example, a 'user not found' error isn't something _exceptional_, it's something we expect to happen.  An `OutOfMemoryException` however, *is*
+exceptional - it should never happen, and we should treat it as such.
+
+> You may wonder why `ManyErrors` could be empty.  That allows for `Errors.None` - which works a little like `Option.None`.  We're saying: "The operation failed, but we have no information on why; it just did".
+
+Let's have some examples:
+
+```c#
+var err1 = Error.New("user not found");                 // Expected
+var err2 = Error.New(404, "page not found");            // Expected with an error-code
+var err3 = Error.New(exception);                        // Exceptional
+var err4 = Error.New("there was a problem", exception); // Exceptional with an alternative message
+var err5 = err1 + err2 + err3 + err4;                   // ManyErrors containing four errors
+```
+
+Most of the time we want sensible handling of expected errors and should bail out completely for something exceptional.  We also want to protect ourselves from information leakage. Leaking exceptional errors via public APIs is a sure-fire way to open up more information to hackers than you would like.  When `Exceptional` is serialised: only the `Message` and `Code` component is serialised.  There's no serialisation of the inner `Exception` or its stack-trace.  
+
+> Deserialisation obviously means we can't recover the `Exception`, but the state of the `Error` will still be `Exceptional` - so it's possible to carry the severity of the error across domain boundaries without leaking too much information.
+
+## `Error` methods and properties
+
+An `Error` is either created from an `Exception` or it isn't.  This allows for *expected* errors to be represented without throwing exceptions, but also it allows for more principled error handling.  
+
+We can interrogate the `Error` with the following:
+
+| Operation | Description |
+| --- | --- |
+| `Is(Error)` | Tests if this `Error` type (or one contained within) matches the `Error` provided. |
+| `IsType<E>() where E : Error` | Tests if this `Error` type (or one contained within) is of type `E` |
+| `IsExceptional` | `true` for exceptional errors.  For `ManyErrors` this is `true` if _any_ of the errors are exceptional |
+| `IsExpected` | `true` for non-exceptional/expected errors.  For `ManyErrors` this is `true` if _all_ of the errors are expected. |
+| `IsEmpty` | `true` if there are no errors in a `ManyErrors` |
+| `HasCode(int)` | `true` if the `Code` property matches the provided `int`.  For `ManyErrors`, `true` is returned if _any_ error has the matching code |
+| `HasException<E>() where E : Exception` | Tests if this error-type (or one contained within) is exceptional and contains a specific exceptional type `E` |
+| `Count` | `1` for most errors, or `n` for the count of errors in a `ManyErrors` | 
+| `Head` | To get the first error |
+| `Tail` | To get the tail of multiple errors |
+
+There are other primitives in language-ext that use these interrogation tools for 'pattern matching' the errors, so we don't often use these methods directly, but it's useful to know they're there as it helps understand how we can dig into the different flavours of error.
+
+## `Error` types with additional data
+
+You can extend the set of error types (perhaps for passing through extra data) by creating a new record that inherits `Exceptional` or `Expected`:   
+```c#
+public record BespokeError(bool MyData) : Expected("Something bespoke", 100, None); 
+```
+By default the properties of the new error-type won't be serialised.  So, if you want to pass a payload over the wire, add the `[property: DataMember]` attribute to each member:
+```c#
+public record BespokeError([property: DataMember] bool MyData) : Expected("Something bespoke", 100, None); 
+```
+Using this technique it's trivial to create new error-types when additional data needs to be moved around, but also there's a ton of built-in functionality for the most common use-cases.
 
