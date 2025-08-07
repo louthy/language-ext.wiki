@@ -273,9 +273,9 @@ These are your error-returning 'bread & butter types'.  They can mostly be conve
 
 ### `null`
 
-`Nullable` (both for structs and references) for `Option` like behaviour but with language support.  When this library was created, it was very much trying to deal with [the `null` problem](https://www.infoq.com/presentations/Null-References-The-Billion-Dollar-Mistake-Tony-Hoare/). Now that C# has the 'nullable references' feature we can be a bit more controlled about working with `null`.  
+`Nullable<T>` (both for structs and references) is similar to `Option<A>` in that the bound-value type `T` is augmented.  Except it's augmented with `null` rather than `None`.  When this library was created, I was very much trying to deal with [the `null` problem](https://www.infoq.com/presentations/Null-References-The-Billion-Dollar-Mistake-Tony-Hoare/), amongst other issues I had with C#. Now that the language has the 'nullable references' feature we can be a bit more controlled about working with `null`.  
 
-There are differences between `Option` and nullables.  One big one is that it supports both references and structs, whereas in C# the nullable system is a bit of a hack.  It's still possible to get null reference exceptions, or default-implemented structs if you're not careful.  So, I would still advise using `Option` for public interfaces, but internally nullables are ok and can have some minor performance advantages.
+So, is there really any place for `Option` any more? Yes, absolutely, `Option` is still extremely valuable.  One big difference is that `Option` supports both references and structs, whereas in C# the nullable system is a bit of a hack, structs are `Nullable<T>` and references are, well, regular references but with some compiler help.  It's still possible to produce null-reference exceptions, or to end up with default-implemented structs.  So, I would still advise using `Option` for public interfaces.  When you know the concrete type then I think nullables are fine (as long as you turn on the compiler checking).
 
 # The `Error` type
 
