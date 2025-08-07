@@ -6,7 +6,7 @@
 * [Alternative value types](#alternative-value-types)
   * [`Either<L, R>`](#eitherl-r)
   * [`null`](##null)
-* [`Error`]()
+* [The `Error` type](#the-error-type)
 
 # Background
 
