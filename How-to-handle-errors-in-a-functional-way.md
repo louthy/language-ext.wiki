@@ -303,7 +303,7 @@ var v4 = mtry.Match(Fail: e => 0,
 var v5 = valid.Match(Fail: e => 0,
                      Succ: x => x * 2);
 ```
-These `Match` allow us to get out of the 'dual state' we're in and into a single concrete value.  As you can see above, all failure values are just defaulting to `0`.  This may well be what you want, but a lot of the time it's much better to stay in the superposition of being either failed or succeeded, but you haven't collapsed it yet, so you don't know!
+These `Match` methods allow us to get out of the 'dual state' that we're in and collapse into a single concrete value.  As you can see above, all failure values are just defaulting to `0`.  This may well be what you want, but a lot of the time it's much better to stay in the *'superposition'* of being either failed or succeeded. We haven't collapsed the superposition, so we don't need to find a concrete value, yet!
 
 > Yes, I'm going there, I'm comparing the 'either type' to the wave-function in Quantum field-theory! 
 
