@@ -2,6 +2,13 @@
 
 In C# we have exactly one (official) way of handling errors: _exceptions_. Unfortunately exceptions are not declarative - that is, we can't tell from a function's type-signature whether it throws an exception. The exceptions are an unknowable side-effect that is not represented in the co-domain of the function.
 
+* Domain: The set of all input values to a function 
+  * That means all of the arguments and, for lambdas, any 'outer' variables that fall in-scope (known as 'free' variables).
+* Co-domain: The set of all return values from a function
+  * This is simply captured by the return-type for any function.
+
+> NOTE: I will use the term 'function' to mean both functions and methods.  Methods are just functions with an additional `this` parameter anyways.
+
 In _pure Functional Programming_ (pFP) we expect functions to be _pure_.  Pure functions have no side-effects, or indeed any effects at all other than mapping the input arguments and free variables to an output value.  That is, for all values in the domain of a function there should be a value in the co-domain.  And, in the process, we should leave no trace on the world or have depended on any global state.
 
 What we gain from imposing these pFP constraints on ourselves is genuine, leak-free, composition. If we compose two pure functions into a new function; that resulting function will also be pure.  This is the pFP super power that leads to fewer bugs, easier refactoring, easier optimisation, faster feature addition, improved code clarity, parallelisation for free, and less cognitive load on ourselves.
