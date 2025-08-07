@@ -134,7 +134,7 @@ public readonly struct Digit
 ```
 This is good practice when authoring declarative functional solutions, because everything is about functions and how they 'talk to us'.  `Digit` means something that a plain old `int` doesn't.  It also allows us to narrow down the domain and co-domain of any functions we write.  This narrowing down of the domains means there are fewer states your function can be in and fewer resulting paths your code can go down after you've got a result from a function. *This reduces the complexity of your code!*
 
-We have make a constructor function called `Make` that returns an `Option<Digit>`.  That means the total set of resulting values are:
+We have a constructor function called `Digit.Make` that returns an `Option<Digit>`.  That means the total set of resulting values are:
 ```c#
 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, None
 ```
