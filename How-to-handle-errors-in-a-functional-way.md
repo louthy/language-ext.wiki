@@ -11,6 +11,7 @@
   * [`Error` sub-types](#error-sub-types)
   * [`Error` methods and properties](#error-methods-and-properties)
   * [`Error` types with additional data](#error-types-with-additional-data)
+* [`Fallible` types](#fallible-types)
 
 # Background
 
@@ -348,3 +349,6 @@ public record BespokeError([property: DataMember] bool MyData) : Expected("Somet
 ```
 Using this technique it's trivial to create new error-types when additional data needs to be moved around, but also there's a ton of built-in functionality for the most common use-cases.
 
+# `Fallible` types
+
+[TODO]
