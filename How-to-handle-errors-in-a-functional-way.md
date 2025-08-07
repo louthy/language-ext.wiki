@@ -233,7 +233,7 @@ There is no obligation to follow the `L` and `R` fail/correct convention.  There
 * The either type `Either<A, B>` can hold an `A` **or** `B`
 * So tuple represents AND and either represents OR.  
 
-The more you dig into functional programming the more type-theory, lambda calculus, logic, and category-theory starts raising its head above the parapet. You don't have to know any of those subject to use it effectively, but what I like is that it hints at an underlying truth or correctness to what we're doing.  This quote from Philip Wadler is particularly telling:
+The more you dig into functional programming the more type-theory, lambda calculus, logic, and category-theory starts raising its head above the parapet. You don't have to know any of those subjects to use pFP effectively, but what I like is that it hints at an underlying truth or correctness to what we're doing.  This quote from [Philip Wadler](https://en.wikipedia.org/wiki/Philip_Wadler) is particularly telling:
 
 > _"But what I do think is let’s say that we tried to communicate with aliens, we’ve done that, right? The Voyager, I think it was, had a plaque on it, trying to communicate with aliens. And you might try to communicate by sending a computer program and maybe we could send a program and see if aliens would be able to decipher it, that might work, or it might not, maybe they would just find that too hard. I think if we sent them a program written in lambda calculus, they would be able to decipher it, that they would probably have gotten to the point where they had discovered lambda calculus as well, because it is so fundamental and that they’d have a much easier time deciphering that then deciphering something written in C."_
 
