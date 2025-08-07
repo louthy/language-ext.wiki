@@ -504,7 +504,7 @@ public record SourceError ...
 ```
 For errors that don't need arguments you can use `static readonly` fields, which means we don't have to allocate an `Error` type for each use.  This is a nice efficiency benefit.
 
-What's nice about this approach, in general, is that you can build a nice 'error module' which focuses all of the error definitions in one place.  They're easy to create and manage. Just add a new item to the enum and then add a new function or field to your app-error type.  
+What's nice about this approach, in general, is that you can build a nice 'error module' which focuses all of the error definitions in one place.  It makes long-term maintenance of errors, codes, messages, much easier.  They're so easy to create and manage. Just add a new item to the `enum` and then add a new function or field to your app-error type.  And finally, if you want to localise your error-messages, then you could easily see a solution that yielded `Error` values based on a country-code or whatever other approach you needed.  
 
 Another thing we can do is share error-codes between `Error` generating functions and `Error` fields so that the various pattern-matching features (which mostly work on the error-code) can catch classes of errors.
 
