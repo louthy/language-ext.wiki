@@ -353,8 +353,11 @@ Using this technique it's trivial to create new error-types when additional data
 ## Managing errors for a service or application
 
 [TODO: Talk about enum for error codes]
+
 [TODO: Talk sharing error codes]
+
 [TODO: Talk about static class for errors]
+
 [TODO: Talk about creating bespoke error types]
 
 # `Fallible` types
