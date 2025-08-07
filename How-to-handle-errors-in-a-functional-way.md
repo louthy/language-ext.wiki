@@ -13,6 +13,8 @@
   * [Additional payload](#additional-payload)
   * [Pattern matching](#pattern-matching)
   * [Managing errors for a service or application](#managing-errors-for-a-service-or-application)
+* [`Choice` types](#choice-types)
+* [`Alternative` types](#alternative-types)
 * [`Fallible` types](#fallible-types)
 * [Adding error handling to higher-kinded types](#adding-error-handling-to-higher-kinded-types)
 
@@ -367,6 +369,18 @@ Using this technique it's trivial to create new error-types when additional data
 [TODO: Talk about static class for errors]
 
 [TODO: Talk about creating bespoke error types]
+
+# `Choice` types
+
+[TODO: Talk about failure propagation with `|`]
+
+[TODO: Talk about `Choice` module]
+
+# `Alternative` types
+
+[TODO: Talk about identity]
+
+[TODO: Talk about `Alternative` module]
 
 # `Fallible` types
 
