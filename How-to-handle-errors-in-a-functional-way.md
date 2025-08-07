@@ -70,14 +70,14 @@ _We can do better!_
 
 # Optional results
 
-The first and most basic type, for handling our inability to map all of our domain arguments to a co-domain result, is `Option<A>`.  `Option<A>` is a little bit like `Nullable<T>` in that it adds an extra value to the set of possible values.  That extra value is called `None`.  
+The first, and most basic type, for the handling of our inability to map our entire domain to a co-domain, is `Option<A>`.  `Option<A>` is a little bit like `Nullable<T>` in that it augments the set of possible values with a value that means 'no value'.  That extra value is called `None` for `Option<A>` and is `null` for nullables.
 
-So, for example, with natural numbers (uint), you could imagine that we augment the set of values like so:
+For example, with natural numbers (`uint`), you could imagine that we augment the set of values like so:
 
 ```c#
-    0, 1, 2, 3, ..., n, None
+    0, 1, 2, 3, ..., uint.MaxValue, None
 ```
-And that's what `Option<A>` is, it's all of the values in the `A` type + `None`.
+And that's what `Option<A>` is, it's all of these values `A + None`, it models a [discriminated-union](https://en.wikipedia.org/wiki/Tagged_union) - also known as a 'sum type'.  Because we sum up the possible states that the type can be.  With `Option<A>` we've added one more possible state to `A`.
 
 Let's update the function signature for `ParseInt`:
 ```c#
