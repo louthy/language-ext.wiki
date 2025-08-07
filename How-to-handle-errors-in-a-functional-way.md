@@ -7,11 +7,11 @@
   * [`Either<L, R>`](#eitherl-r)
     * [`Generalising to other alternative-value types`](#generalising-to-other-alternative-value-types)
     * [`null`](#null)
+* [Pattern matching](#pattern-matching)
 * [The `Error` type](#the-error-type)
   * [Sub-types](#error-sub-types)
   * [Methods and properties](#error-methods-and-properties)
   * [Additional payload](#additional-payload)
-  * [Pattern matching](#pattern-matching)
   * [Managing errors for a service or application](#managing-errors-for-a-service-or-application)
 * [`Choice` types](#choice-types)
 * [`Alternative` types](#alternative-types)
@@ -277,6 +277,84 @@ These are your error-returning 'bread & butter types'.  They can mostly be conve
 
 So, is there really any place for `Option` any more? Yes, absolutely, `Option` is still extremely valuable.  One big difference is that `Option` supports both references and structs, whereas in C# the nullable system is a bit of a hack, structs are `Nullable<T>` and references are, well, regular references but with some compiler help.  It's still possible to produce null-reference exceptions, or to end up with default-implemented structs.  So, I would still advise using `Option` for public interfaces.  When you know the concrete type then I think nullables are fine (as long as you turn on the compiler checking).
 
+## Pattern matching
+
+All of the 'alternative value' types that have been mentioned so far have a method called `Match` which allows for pattern-matching the success and failure values, so each case can be reduced into a single value.  For example:
+
+```c#
+Option<int>             option = ...;
+Either<string, int>     either = ...;
+Fin<int>                fin = ...;
+Try<int>                mtry = ...;
+Validation<string, int> valid = ...;
+
+var v1 = option.Match(None: () => 0,
+                      Some: x => x * 2);
+
+var v2 = either.Match(Left:  l => 0,
+                      Right: r => r * 2);
+
+var v3 = fin.Match(Fail: e => 0,
+                   Succ: x => x * 2);
+
+var v4 = mtry.Match(Fail: e => 0,
+                    Succ: x => x * 2);
+
+var v5 = valid.Match(Fail: e => 0,
+                     Succ: x => x * 2);
+```
+These `Match` allow us to get out of the 'dual state' we're in and into a single concrete value.  As you can see above, all failure values are just defaulting to `0`.  This may well be what you want, but a lot of the time it's much better to stay in the superposition of being either failed or succeeded, but you haven't collapsed it yet, so you don't know!
+
+> Yes, I'm going there, I'm comparing the 'either type' to the wave-function in Quantum field-theory! 
+
+What we want to do is stay in the 'lifted state' state until we are in a position to collapse it.  So, if you're not able to collapse to a useful concrete value, use `Map`, `BiMap`, `MapLeft`, `MapFail`, `Bind`, etc. to work with the values before 'collapse'.  
+
+> This is a vital piece of understanding when using these 'algebraic data-types'.  Use the algebra to your advantage, don't rush to leave that space and collapse the value.  I see this happening so much in questions asked in this repo.  A general rule of thumb is that if you're doing lots of `Match` operations, you're doing it wrong.  They should occur sparingly and at the time when value collapse is possible.
+
+One final thing to note.  From `v5` onwards, the various alternative-value types have been implemented like discriminated-unions that you can use the C# pattern-matching on:
+
+```c#
+Either<string, int>     either = ...;
+Fin<int>                fin = ...;
+Validation<string, int> valid = ...;
+
+var v1 = either switch
+         {
+             Either.Left<string, int> (var l)  => 0,
+             Either.Right<string, int> (var r) => r * 2,
+         };
+
+var v2 = fin switch
+         {
+             Fin.Fail<int> (var e) => 0,
+             Fin.Succ<int> (var x) => x * x,
+         };
+
+var v3 = valid switch
+         {
+             Validation.Fail<int> (var e) => 0,
+             Validation.Success<int> (var x) => x * x,
+         };
+```
+These are a little more 'clunky', but they avoid the cost of allocating the lambdas when we use the `Match` method.  So, if memory allocation is a concern then this is a valid approach.  We can also use the `when` predicates, which has more flexibility.
+
+The reason that `Option` and `Try` are not able to pattern-match like `Either`, `Fin`, and `Validation` is because `Option` is a `struct` (this may change in the future) and `Try` is a lazy unevaluated type.  If you call `mtry.Run()` then you'll get a `Fin` that you can pattern-match.
+
+Even with all that said, you can still do pattern-matching with `Option`, but you must do property-based pattern-matching.  For example:
+
+```c#
+var mx = Some(100);
+
+var value = mx switch
+            {
+                 { IsSome: true, Case: > 100 } => "Over 100",
+                 { IsSome: true, Case: > 50 }  => "Over 50",
+                 { IsSome: true, Case: > 10 }  => "Over 10",
+                 _                             => "Not set"
+            };
+```
+It's not exactly pretty.  Which is why I am considering whether I want to switch `Option` away from being a `struct` or not.
+
 # The `Error` type
 
 In the [Background](#background) section of this article we stated that exceptions are bad because they're not declarative.  But, not only are they not declarative, they are used for all types of error: expected errors and unexpected errors.  Unexpected errors are truly *exceptional*.  They include errors like `OutOfMemoryException` and other errors that are usually unrecoverable.  But, most errors yielded by functions are for *expected* reasons that we should be handling.
@@ -353,12 +431,6 @@ By default the properties of the new error-type won't be serialised.  So, if you
 public record BespokeError([property: DataMember] bool MyData) : Expected("Something bespoke", 100, None); 
 ```
 Using this technique it's trivial to create new error-types when additional data needs to be moved around, but also there's a ton of built-in functionality for the most common use-cases.
-
-## Pattern matching
-
-[TODO: Talk about matching for Option, Either, etc. ]
-
-[TODO: Be clear that we should only do it when we have a good default value ]
 
 ## Managing errors for a service or application
 
