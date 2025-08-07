@@ -169,6 +169,8 @@ Not only is the code smaller than before (barring the `Digit` definition), it's 
 
 The LINQ expression in `ParseInt` also highlights the 'short circuiting' behaviour of the `Option` type. *This is fundamental to how we manage errors in pFP.* If `ParseDigits` returns `None` then there's no value to assign to `digits` and so the `Option` type aborts the expression, returning `None` for the whole thing.  This is like `null` checking for free. 
 
+> 'Free' as is in you don't have to check for `None` manually and you can't make a mistake by forgetting to check for `None` (unlike `null` where it's still possible to get a null-reference exception)
+
 If we remove the implementations and present the four function prototypes on their own, then I would argue that they're all declarative and self documenting.  There would be no need to 'look inside' to find out what they do:
 
 ```c#
@@ -178,9 +180,7 @@ Option<Digit>      ParseDigit(char ch);
 Option<int>        MakeNumberFromDigits(Seq<Digit> digits);
 ```
 
-> 'Free' as is in you don't have to check for `None` manually and you can't make a mistake by forgetting to check for `None` (unlike `null` where it's still possible to get a null-reference exception)
-
-This technique of making small composable functions is a trait of pFP.  We want a declarative wrapper around a pure expression.  This allows us to use them as the building blocks of larger (also pure) functionality.
+This technique of making small composable functions is a trait of pFP.  We want a declarative wrapper around a pure expression.  This allows us to use them as the building blocks of larger (also pure) functions.
 
 The really nice thing is how readable `ParseInt` has become:
 ```c#
