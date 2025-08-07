@@ -104,7 +104,7 @@ _We can do better!_
 
 # Optional results
 
-The first, and most basic type, for augmenting our co-domain, is `Option<A>`.  `Option<A>` is a little bit like `Nullable<T>` in that it augments the set of possible values with a value that means 'no value'.  That extra value is called `None` for `Option<A>` and is `null` for nullables.
+The first and most basic type for augmenting our co-domain is `Option<A>`.  `Option<A>` is a little bit like `Nullable<T>` in that it augments the set of possible values with a value that means 'no value'.  That extra value is called `None` for `Option<A>` and is `null` for nullables.
 
 ```c#
 using static LanguageExt.Prelude;
