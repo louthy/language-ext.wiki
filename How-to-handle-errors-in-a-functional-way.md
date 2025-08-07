@@ -2,20 +2,27 @@
 
 In C# we have exactly one (official) way of handling errors: _exceptions_. Unfortunately exceptions are not declarative - that is, we can't tell from a function's type-signature whether it throws an exception. The exceptions are an unknowable side-effect that is not represented in the co-domain of the function.
 
-* Domain: The set of all input values to a function 
-  * That means all of the arguments and, for lambdas, any 'outer' variables that fall in-scope (known as 'free' variables).
-* Co-domain: The set of all return values from a function
-  * This is simply captured by the return-type for any function.
+A few definitions before we continue:
 
-> NOTE: I will use the term 'function' to mean both functions and methods.  Methods are just functions with an additional `this` parameter anyways.
+* **Domain**: The set of all input values to a function 
+  * That means all of the arguments and, for lambdas, any 'outer' variables that fall in-scope (known as 'free' variables).
+* **Co-domain**: The set of all return values from a function
+  * This is simply captured by the return-type for any function.
+* **Function**: I will use the term 'function' in the mathematical sense: a process that takes input arguments and must return a result
+  * Both static methods and instance methods are functions if they have a return type.  
+  * Instance methods are just functions with an additional `this` parameter!
 
 In _pure Functional Programming_ (pFP) we expect functions to be _pure_.  Pure functions have no side-effects, or indeed any effects at all other than mapping the domain to a co-domain.  That is, for all values in the domain of a function there should be a value in the co-domain.  And, in the process, we should leave no trace on the world or have depended on any global state.
 
-If we have no value to map to in the co-domain then we can't return a value and therefore must throw an exception, or worse, return no value at all.  For pFP this is bad, we should always return a value as we work with expressions all the time and a function that doesn't return a value is a procedure: we're not here to write procedural code.  This is why exceptions exist in C# - there is no way to easily augment the co-domain with an error and have that propagate through the system.  In pFP we need some way of augmenting the co-domain with a failure-value to enable the authoring of _pure functions_.
+If we have no value to map to in the co-domain then we can't return a value and therefore must throw an exception, or worse, return no value at all.  For pFP this is bad, we should always return a value as we work with expressions all the time and a function that doesn't return a value is a procedure: we're not here to write procedural code.  This is why exceptions exist in C# - there is no way to easily augment the co-domain with an error and have that propagate through the system.  
+
+> *In pFP we need some way of augmenting the co-domain with a failure-value to enable the authoring of _pure functions_.*
 
 What we gain from imposing these pFP constraints on ourselves is genuine, leak-free, composition. If we compose two pure functions into a new function; that resulting function will also be pure.  This is the pFP super power that leads to fewer bugs, easier refactoring, easier optimisation, faster feature addition, improved code clarity, parallelisation for free, and less cognitive load on ourselves.
 
-When we see function signatures like the one below:
+## Example
+
+When we see signatures like the one below:
 
 ```c#
 int ParseInt(string text)
