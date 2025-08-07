@@ -10,7 +10,7 @@
 * [The `Error` type](#the-error-type)
   * [`Error` sub-types](#error-sub-types)
   * [`Error` methods and properties](#error-methods-and-properties)
-   
+  * [`Error` types with additional data](#error-types-with-additional-data)
 
 # Background
 
