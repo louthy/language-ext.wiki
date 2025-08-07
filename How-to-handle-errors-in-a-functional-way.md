@@ -30,7 +30,7 @@ int ParseInt(string text)
 
 We know that something else must be going on.  It is clearly possible to construct a `string` that can't be parsed into an `int` (`ParseInt("Hello, World")` for example).  And therefore the signature is hiding something.  _It is not declarative_.  
 
-A good way to think about pure functions is as a big switch expression: from the input values to the output values.  Imagine something like this:
+A good way to think about pure functions is as a big switch expression: from the domain to the co-domain.  Imagine something like this:
 
 ```c#
 bool IsEven(uint value) =>
@@ -86,42 +86,78 @@ _We can do better!_
 
 # Optional results
 
-The first, and most basic type, for the handling of our inability to map our entire domain to a co-domain, is `Option<A>`.  `Option<A>` is a little bit like `Nullable<T>` in that it augments the set of possible values with a value that means 'no value'.  That extra value is called `None` for `Option<A>` and is `null` for nullables.
+The first, and most basic type, for augmenting our co-domain, is `Option<A>`.  `Option<A>` is a little bit like `Nullable<T>` in that it augments the set of possible values with a value that means 'no value'.  That extra value is called `None` for `Option<A>` and is `null` for nullables.
+
+```c#
+using static LanguageExt.Prelude;
+
+Option<int> mx = Some(123);  // We have a value
+Option<int> my = None;       // We have no value 
+```
+That means we can return `None` whenever we can't continue processing (where in the past we would have thrown an exception).
 
 For example, with natural numbers (`uint`), you could imagine that we augment the set of values like so:
 
 ```c#
     0, 1, 2, 3, ..., uint.MaxValue, None
 ```
-And that's what `Option<A>` is, it's all of these values `A + None`, it models a [discriminated-union](https://en.wikipedia.org/wiki/Tagged_union) - also known as a 'sum type'.  Because we sum up the possible states that the type can be.  With `Option<A>` we've added one more possible state to `A`.
+And that's what `Option<A>` is, it's `A + None`, it models a [discriminated-union](https://en.wikipedia.org/wiki/Tagged_union) - also known as a 'sum type' (because we sum up the possible states that the type can be).  With `Option<A>` we've added one more possible state to `A`.
 
 Let's update the function signature for `ParseInt`:
 ```c#
 Option<int> ParseInt(string text)
 ```
-This is now declarative.  A programmer who's never seen this function before won't have to go and look at the source-code to see what happens if `text` can't be parsed into an `int`.  It's obvious.  
+This is now declarative.  A programmer who's never seen this function before won't have to go and look at the source-code to see what happens if `text` can't be parsed into an `int`.  It's obvious.  It also gives confidence that this function is unlikely to throw an exception (for non-exceptional reasons anyway)!
 
-> Obvious code that can only work one way reduces the cognitive load on the programmer. We owe it to ourselves to make our lives easier, especially as code bases grow ever larger and more complex. We need coping strategies that acknowledge that we're not gaining any more grey matter any time soon!
+> Obvious code that can only work one way reduces the cognitive load on the programmer. We owe it to ourselves to make our lives easier, especially as code-bases grow ever larger and more complex. We need coping strategies that acknowledge that we're not gaining any more grey matter any time soon!
 
-Let's refactor the `ParseInt` function to be more functional and less imperative:
+Let's refactor the `ParseInt` function to be more functional and less imperative.  
 
+First, let's make a new type for representing digits (values from `0` to `9`).
+
+```c#
+public readonly struct Digit
+{
+    public readonly int Value;
+    
+    Digit(int value) => 
+        Value = value;
+
+    public static Option<Digit> Make(int value) =>
+        value is >= 0 and <= 9
+            ? new Digit(value)
+            : None;
+
+    public static implicit operator int(Digit digit) =>
+        digit.Value;
+}
+```
+This is good practice when authoring declarative functional solutions, because everything is about functions and how they 'talk to us'.  `Digit` means something that a plain old `int` doesn't.  It also allows us to narrow down the domain and co-domain of any functions we write.  This narrowing down of the domains means there are fewer states your function can be in and fewer resulting paths your code can go down after you've got a result from a function.
+
+We have make a constructor function called `Make` that returns an `Option<Digit>`.  That means the total set of resulting values are:
+```c#
+0, 1, 2, 3, 4, 5, 6, 7, 8, 9, None
+```
+That's certainly fewer states than the 4,294,967,296 values that an `Option<int>` would hold.
+
+Let's continue replacing the imperative implementation with a functional one:
 ```c#
 Option<int> ParseInt(string text) =>
     from digits in ParseDigits(text)
     from number in MakeNumberFromDigits(digits)
     select number;
 
-Option<Seq<int>> ParseDigits(string text) =>
+Option<Seq<Digit>> ParseDigits(string text) =>
     toSeq(text)
         .Traverse(c => ParseDigit(c))
         .As();
 
-Option<int> ParseDigit(char ch) =>
+Option<Digit> ParseDigit(char ch) =>
     char.IsDigit(ch) 
-        ? Some(ch - '0') 
+        ? Digit.Make(ch - '0') 
         : None;
 
-Option<int> MakeNumberFromDigits(Seq<int> digits) =>
+Option<int> MakeNumberFromDigits(Seq<Digit> digits) =>
     digits.IsEmpty
         ? None
         : digits.FoldBack(
@@ -129,9 +165,22 @@ Option<int> MakeNumberFromDigits(Seq<int> digits) =>
             (state, digit) => (Total: state.Total + digit * state.Scalar,
                                Scalar: state.Scalar * 10)).Total;
 ```
-Not only is the code now much smaller than before, it's now much more declarative.  We've split the previous function into four new functions.  Each function stands alone and completely declares its input and output types (and is available for other adventures in composition).  They also don't have any undeclared side-effects.  
+Not only is the code smaller than before (barring the `Digit` definition), it's now much more declarative.  We've split the previous function into four new functions.  Each function stands alone and completely declares its input and output types (and is available for other adventures in composition).  They also don't have any undeclared side-effects (apart from potential arithmetic overflows, but I'll leave that out for now).  
 
-> This technique of making small composable functions is a trait of pFP.  We want a declarative wrapper around a pure expression.  This allows us to use them as the building blocks of larger (also pure) functionality.
+The LINQ expression in `ParseInt` also highlights the 'short circuiting' behaviour of the `Option` type. *This is fundamental to how we manage errors in pFP.* If `ParseDigits` returns `None` then there's no value to assign to `digits` and so the `Option` type aborts the expression, returning `None` for the whole thing.  This is like `null` checking for free. 
+
+If we remove the implementations and present the four function prototypes on their own, then I would argue that they're all declarative and self documenting.  There would be no need to 'look inside' to find out what they do:
+
+```c#
+Option<int>        ParseInt(string text);
+Option<Seq<Digit>> ParseDigits(string text);
+Option<Digit>      ParseDigit(char ch);
+Option<int>        MakeNumberFromDigits(Seq<Digit> digits);
+```
+
+> 'Free' as is in you don't have to check for `None` manually and you can't make a mistake by forgetting to check for `None` (unlike `null` where it's still possible to get a null-reference exception)
+
+This technique of making small composable functions is a trait of pFP.  We want a declarative wrapper around a pure expression.  This allows us to use them as the building blocks of larger (also pure) functionality.
 
 The really nice thing is how readable `ParseInt` has become:
 ```c#
