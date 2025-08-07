@@ -434,13 +434,79 @@ Using this technique it's trivial to create new error-types when additional data
 
 ## Managing errors for a service or application
 
-[TODO: Talk about enum for error codes]
+Let's now look at how errors might be managed in a real-world application.  To do this, I'm going to copy in some examples from a compiler I'm working on right now.  The compiler needs an extra payload with any raised errors (namely source-file information, including: path, column, and line-number), so I create a `SourceError` type that derives from `Expected`:
 
-[TODO: Talk sharing error codes]
+```c#
+public record SourceError(Location Location, string Message, SourceErrorTag Tag) : 
+    Expected(Message, (int)Tag, None)
+```
+Notice the `SourceErrorTag` that I am passing to the `Expected` constructor as the error-code.  It looks like this:
 
-[TODO: Talk about static class for errors]
+```c#
+public enum SourceErrorTag
+{
+    EmptyToken = SourceError.ErrCodeStart,
+    SyntaxError,
+    UnknownToken,
+    UnclosedComment,
+    UnclosedParen,
+    UnexpectedParen,
+    UnclosedBrace,
+    UnexpectedBrace,
+    UnclosedBracket,
+    UnexpectedBracket,
+    ExpectedEndOfFile,
+    ExpectedField,
+    UnexpectedField,
+    ExpectedTraitMember,
+    ...
+}
+```
+The benefit of using an `enum` is that it automatically generates error codes sequentially.  
 
-[TODO: Talk about creating bespoke error types]
+I then have a load of `static` constructor functions in the `SourceError` type:
+
+```c#
+public record SourceError ... 
+{
+    public static SourceError EmptyToken(Location location) =>
+        new (location, "parse failure: empty token", SourceErrorTag.EmptyToken);
+    
+    public static SourceError UnknownToken(Location location, string token) =>
+        new (location, $"unknown token: {token}", SourceErrorTag.UnknownToken);
+    
+    public static SourceError UnclosedComment(Location location) =>
+        new (location, "unclosed comment", SourceErrorTag.UnclosedComment);
+    
+    public static SourceError UnclosedParen(Location location) =>
+        new (location, "expected ')'", SourceErrorTag.UnclosedParen);
+    
+    public static SourceError UnexpectedParen(Location location) =>
+        new (location, "unexpected ')'", SourceErrorTag.UnexpectedParen);
+    
+    public static SourceError UnclosedBrace(Location location) =>
+        new (location, "expected '}'", SourceErrorTag.UnclosedBrace);
+    
+    public static SourceError UnexpectedBrace(Location location) =>
+        new (location, "unexpected '}'", SourceErrorTag.UnexpectedBrace);
+    
+    public static SourceError UnclosedBracket(Location location) =>
+        new (location, "expected ']'", SourceErrorTag.UnclosedBracket);
+    
+    public static SourceError UnexpectedBracket(Location location) =>
+        new (location, "unexpected ']'", SourceErrorTag.UnexpectedBracket);
+    
+    public static SourceError UxpectedEndOfFile(Location location) =>
+        new (location, "expected end of file", SourceErrorTag.ExpectedEndOfFile);
+
+    ...
+}
+```
+For errors that don't need arguments you can use `static readonly` fields, which means we don't have to allocate an `Error` type for each use.  This is a nice efficiency benefit.
+
+What's nice about this approach, in general, is that you can build a nice 'error module' which focuses all of the error definitions in one place.  They're easy to create and manage. Just add a new item to the enum and then add a new function or field to your app-error type.  
+
+Another thing we can do is share error-codes between `Error` generating functions and `Error` fields so that the various pattern-matching features (which mostly work on the error-code) can catch classes of errors.
 
 # `Choice` types
 
