@@ -8,9 +8,10 @@
     * [`Generalising to other alternative-value types`](#generalising-to-other-alternative-value-types)
     * [`null`](#null)
 * [The `Error` type](#the-error-type)
-  * [`Error` sub-types](#error-sub-types)
-  * [`Error` methods and properties](#error-methods-and-properties)
-  * [`Error` types with additional data](#error-types-with-additional-data)
+  * [Sub-types](#error-sub-types)
+  * [Methods and properties](#error-methods-and-properties)
+  * [Additional payload](#additional-payload)
+  * [Managing errors for a service or application](#managing-errors-for-a-service-or-application)
 * [`Fallible` types](#fallible-types)
 
 # Background
@@ -337,7 +338,7 @@ We can interrogate the `Error` with the following:
 
 There are other primitives in language-ext that use these interrogation tools for 'pattern matching' the errors, so we don't often use these methods directly, but it's useful to know they're there as it helps understand how we can dig into the different flavours of error.
 
-## `Error` types with additional data
+## Additional payload
 
 You can extend the set of error types (perhaps for passing through extra data) by creating a new record that inherits `Exceptional` or `Expected`:   
 ```c#
@@ -349,7 +350,7 @@ public record BespokeError([property: DataMember] bool MyData) : Expected("Somet
 ```
 Using this technique it's trivial to create new error-types when additional data needs to be moved around, but also there's a ton of built-in functionality for the most common use-cases.
 
-## Managing errors for an or service application
+## Managing errors for a service or application
 
 [TODO: Talk about enum for error codes]
 [TODO: Talk sharing error codes]
