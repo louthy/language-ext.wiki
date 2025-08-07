@@ -1,4 +1,4 @@
-### Index
+### Table of contents
 
 * [Background](#background)
   * [Example](#example)
