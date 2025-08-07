@@ -349,6 +349,13 @@ public record BespokeError([property: DataMember] bool MyData) : Expected("Somet
 ```
 Using this technique it's trivial to create new error-types when additional data needs to be moved around, but also there's a ton of built-in functionality for the most common use-cases.
 
+## Managing errors for an or service application
+
+[TODO: Talk about enum for error codes]
+[TODO: Talk sharing error codes]
+[TODO: Talk about static class for errors]
+[TODO: Talk about creating bespoke error types]
+
 # `Fallible` types
 
 [TODO]
