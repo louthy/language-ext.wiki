@@ -16,6 +16,7 @@
 * [`Choice` trait](#choice-trait)
 * [`Alternative` trait](#alternative-trait)
 * [`Fallible` trait](#fallible-trait)
+* [`Final` trait](#final-trait)
 * [Adding error handling to higher-kinded types](#adding-error-handling-to-higher-kinded-types)
 
 # Background
