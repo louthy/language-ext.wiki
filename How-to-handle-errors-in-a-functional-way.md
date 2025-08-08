@@ -775,6 +775,7 @@ var c = FindCustomer(id)
 
 Chaining the `Catch` method in a fluent style is certainly idiomatic C#, but it's not that pretty compared the the `|` operator chaining that we saw in the `Choice` trait.  To solve that, I introduce the `CatchM<E, M, A>` type:
 
+```c#
 /// <summary>
 /// Used by `@catch`, `@exceptional`, `@expected` to represent the catching of errors
 /// </summary>
@@ -788,6 +789,7 @@ public readonly record struct CatchM<E, M, A>(Func<E, bool> Match, Func<E, K<M, 
     public static K<M, A> operator |(K<M, A> lhs, CatchM<E, M, A> rhs) =>
         lhs.Catch(rhs.Match, rhs.Action);
 }
+```
 
 It captures the arguments for an invocation of `.Catch`.  The `CatchM` is has lots of constructor functions [in the `Prelude`](https://github.com/louthy/language-ext/blob/main/LanguageExt.Core/Traits/Fallible/Fallible.Prelude.Catch.E.cs).  The main ones are `@catch` and `@catchOf`.
 
