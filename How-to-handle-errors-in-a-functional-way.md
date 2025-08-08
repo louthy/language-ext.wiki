@@ -588,6 +588,78 @@ Option<int> mz = None;
 
 var mr = mx | my | mz;  // None
 ```
+What's nice about this propagation is we can use it to catch errors, provide defaults, or provide more contextual errors.
+
+If we go back to the `ParseInt` example from earlier, that returned an `Option<int>`.  Instead of matching on the result we could write:
+
+```c#
+var value = ParseInt("not a number") | Some(0);
+```
+So, we're 'catching' the `None` value that comes out and providing a default `Some` value of `0`.  And because `A` is implicitly convertible to an `Option<A>`, we can even do this:
+
+```c#
+var value = ParseInt("not a number") | 0;
+```
+
+Let's move onto a more complex type with a non-singleton failure-value: `Fin<A>`.  It's failure-value type is `Error`.  Let's refactor the `ParseInt` example from earlier to have meaningful errors:
+
+```c#
+public readonly struct Digit
+{
+    public readonly int Value;
+    
+    Digit(int value) => 
+        Value = value;
+
+    public static Fin<Digit> Make(int value) =>
+        value is >= 0 and <= 9
+            ? new Digit(value)
+            : Error.New($"Not a valid digit number: {value}, should be 0 - 9");
+
+    public static implicit operator int(Digit digit) =>
+        digit.Value;
+}
+
+Fin<int> ParseInt(string text) =>
+    ParseDigits(text)
+        .Bind(MakeNumberFromDigits);
+
+Fin<Seq<Digit>> ParseDigits(string text) =>
+    toSeq(text)
+        .Traverse(ParseDigit)
+        .As();
+
+Fin<Digit> ParseDigit(char ch) =>
+    char.IsDigit(ch) 
+        ? Digit.Make(ch - '0') 
+        : Error.New($"Not a valid digit: '{ch}'");
+
+Fin<int> MakeNumberFromDigits(Seq<Digit> digits) =>
+    digits.IsEmpty
+        ? Error.New("Number of digits cannot be zero")
+        : digits.FoldBack(
+            (Total: 0, Scalar: 1), 
+            (state, digit) => (Total: state.Total + digit * state.Scalar,
+                               Scalar: state.Scalar * 10)).Total;
+```
+Instead of returning `Option`, we're now returning `Fin`.  Let's now trying parsing some values:
+```c#
+var mr = ParseInt("fail");
+```
+What we get back from `ParseInt` is: 
+```
+[Not a valid digit: 'f', Not a valid digit: 'a', Not a valid digit: 'i', Not a valid digit: 'l']
+```
+Which really is an extremely detailed report of all the issues found with the input message; but what if this was part of some form validation where we're validating multiple form values?  Are these error messages useful, at all!?
+
+> By the way, if you're wondering how on earth we got four error messages rather than just one, it's because we use `Traverse`.  It uses `Applicative.Apply`, so the terms are parsed independently. If you just want the first error, use: `TraverseM` instead.  It uses `Monad.Bind`, which is sequential.
+
+To make some friendlier errors, we can use `ParseInt` with the `Choice` operator to provide something a little more useful for the user:
+
+```c#
+var mr = ParseInt(text) | Error.New("Field 'blah' is invalid");
+```
+This overrides whatever error(s) are yielded by `ParseInt` and just provides a standard error.
 
 [TODO: Talk about failure propagation with `|`]
 
