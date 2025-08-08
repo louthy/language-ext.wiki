@@ -506,7 +506,7 @@ For errors that don't need arguments you can use `static readonly` fields, which
 
 What's nice about this approach, in general, is that you can build a centralised 'error module' which focuses all of the error definitions in one place.  It makes long-term maintenance of errors, codes, messages, much easier.  They're so easy to create and manage. Just add a new item to the `enum` and then add a new function or field to your app-error type.  And if you want to localise your error-messages, then you could easily see a solution that yielded `Error` values based on a country-code or whatever other approach you needed.  
 
-Another thing we can do is share error-codes between `Error` generating functions and `Error` fields so that the various pattern-matching features (which mostly work on the error-code) can catch classes of errors.
+> You may think error-codes are a thing of the past.  That's really a Java / C# thing where they decided every single thing on earth must be represent by an object.  That's why we have exceptions as objects.  It's just overkill for the vast majority of cases.  When C# gets discriminated-unions then this might become a thing of the past, but for now all we need is a discriminator: the error code.
 
 # `Choice` types
 
