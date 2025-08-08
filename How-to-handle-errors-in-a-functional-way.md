@@ -650,7 +650,7 @@ What we get back from `ParseInt` is:
 ```
 [Not a valid digit: 'f', Not a valid digit: 'a', Not a valid digit: 'i', Not a valid digit: 'l']
 ```
-Which really is an extremely detailed report of all the issues found with the input message; but what if this was part of some form validation where we're validating multiple form values?  Are these error messages useful, at all!?
+Which really is an extremely detailed report of all the issues found with the input text; but what if this was part of some form validation where we're validating multiple form values?  Are these error messages useful, at all!?
 
 > By the way, if you're wondering how on earth we got four error messages rather than just one, it's because we use `Traverse`.  It uses `Applicative.Apply`, so the terms are parsed independently. If you just want the first error, use: `TraverseM` instead.  It uses `Monad.Bind`, which is sequential.
 
