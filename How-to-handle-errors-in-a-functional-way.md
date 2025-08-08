@@ -812,6 +812,68 @@ var c = FindCustomer(id)
 ```
 All types that implement the `Fallible` trait also have support for `@catch` methods and all of the variants.  It's quite a deep set of capabilities for catching errors of different flavours, but the fundamentals are all here.  And of course, you can make your own types `Fallible` and all of these features will *just work*.
 
+What we can do now is completely generalise our `ParseInt` function (and its supporting functions) to work with **any** `Fallible<F>` type:
+
+First, let's refactor the `Digit` struct:
+```c#
+public readonly struct Digit
+{
+    public readonly int Value;
+    
+    Digit(int value) => 
+        Value = value;
+
+    public static K<F, Digit> Make<F>(int value)
+        where F : Fallible<F>, Applicative<F> =>
+        value is >= 0 and <= 9
+            ? pure<F, Digit>(new Digit(value))
+            : error<F, Digit>((Error)$"Not a valid digit number: {value}, should be 0 - 9");
+
+    public static implicit operator int(Digit digit) =>
+        digit.Value;
+}
+```
+Notice how the return-type of `Make` has changed to `K<F, Digit>` from `Fin<Digit>`.  And we have two constraints: `Fallible<F>` and `Applicative<F>`.  `Fallible` allows us to use the `error` function and `Applicative` allows us to use `pure` (to construct 'success' values):
+
+Let's do the same for the other functions now:
+
+```c#
+static K<F, int> ParseInt<F>(string text)
+    where F : Fallible<F>, Monad<F> =>
+    from digits in ParseDigits<F>(text)
+    from number in MakeNumberFromDigits<F>(digits)
+    select number;
+
+K<F, Seq<Digit>> ParseDigits<F>(string text) 
+    where F : Fallible<F>, Applicative<F> =>
+    toSeq(text)
+        .Traverse(ParseDigit<F>);
+
+K<F, Digit> ParseDigit<F>(char ch) 
+    where F : Fallible<F>, Applicative<F> =>
+    char.IsDigit(ch) 
+        ? Digit.Make<F>(ch - '0') 
+        : error<F, Digit>((Error)$"Not a valid digit: '{ch}'");
+
+K<F, int> MakeNumberFromDigits<F>(Seq<Digit> digits) 
+    where F : Fallible<F>, Applicative<F> =>
+    digits.IsEmpty
+        ? error<F, int>((Error)"Number of digits cannot be zero")
+        : pure<F, int>(digits.FoldBack((Total: 0, Scalar: 1), 
+                                       (state, digit) => (Total: state.Total + digit * state.Scalar,
+                                       Scalar: state.Scalar * 10)).Total);
+```
+Again, we've swapped out `Fin<A>` for `K<F, A>` and added constraints for `Fallible` and `Applicative`. `ParseInt` is constrained to `Monad` because it uses `Monad.Bind` via LINQ.
+
+With this, we can now use `ParseInt` with any type that's `Fallible`:
+```c#
+Fin<int> mr1 = Ex.ParseInt<Fin>("123").As(); 
+IO<int>  mr2 = Ex.ParseInt<IO>("456").As(); 
+Eff<int> mr3 = Ex.ParseInt<Eff>("789").As();
+Try<int> mr4 = Ex.ParseInt<Try>("fail").As();
+...
+```
+
 # `Final` trait
 
 [TODO: talk about how `Final` is the functional equivalent of `finally`]
