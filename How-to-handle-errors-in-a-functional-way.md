@@ -757,7 +757,7 @@ var mr = ParseInt("fail")
 We can also catch specific errors; here we catch timeout errors:
 ```c#
 var mr = ReadFromWeb(url)
-           .Catch(Errors.TimedOut, e => Error.New("time out", e));  
+           .Catch(Errors.TimedOut, e => Error.New($"request to {url} timed-out", e));  
 ```
 Or, you can provide a default-success value for certain failure conditions:
 ```c#
@@ -767,13 +767,49 @@ IO<Customer> CreateNewCustomer(CustomerDetails details) => ...;
 var c = FindCustomer(id)
             .Catch(AppErrors.CustomerNotFound, _ => CreateNewCustomer(details));
 ```
+> The various catching capabilities align with many of the `Error` querying methods [mentioned earlier](https://github.com/louthy/language-ext/wiki/How-to-handle-errors-in-a-functional-way/_edit#error-methods-and-properties). Obviously, `Fallible<F, E>` is generic over all `E` error-types, but for types that bake in the `Error` type as their `E` (so implement the `Fallible<F>` trait), we get additional matching capabilities.
+
+Chaining the `Catch` method in a fluent style is certainly idiomatic C#, but it's not that pretty compared the the `|` operator chaining that we saw in the `Choice` trait.  To solve that, I introduce the `CatchM<E, M, A>` type:
+
+/// <summary>
+/// Used by `@catch`, `@exceptional`, `@expected` to represent the catching of errors
+/// </summary>
+public readonly record struct CatchM<E, M, A>(Func<E, bool> Match, Func<E, K<M, A>> Action)
+    where M : 
+        Fallible<E, M>
+{
+    public K<M, A> Run(E error, K<M, A> otherwise) =>
+        Match(error) ? Action(error) : otherwise;
+
+    public static K<M, A> operator |(K<M, A> lhs, CatchM<E, M, A> rhs) =>
+        lhs.Catch(rhs.Match, rhs.Action);
+}
+
+It captures the arguments for an invocation of `.Catch`.  The `CatchM` is has lots of constructor functions [in the `Prelude`](https://github.com/louthy/language-ext/blob/main/LanguageExt.Core/Traits/Fallible/Fallible.Prelude.Catch.E.cs).  The main ones are `@catch` and `@catchOf`.
+
+Let's rewrite the examples above using `@catch` and the `|` operator:
+
+Catching all errors:
+```c#
+var mr = Ex.ParseInt("fail")
+         | @catch(e => FinFail<int>(Error.New($"Field is invalid, because: {e}"))); 
+```
+
+Catching specific errors; here we catch timeout errors:
+```c#
+var mr = ReadFromWeb(url)
+         | @catch(Errors.TimedOut, e => IO.fail<int>(Error.New($"request to {url} timed-out")))
+         | @catch(Errors.NotFound, e => IO.fail<int>(Error.New($"not found: {url})));
+```
+Provide a default-success value for certain failure conditions:
+```c#
+var c = FindCustomer(id)
+            | @catch(AppErrors.CustomerNotFound, CreateNewCustomer(details));
+```
 
 
 [TODO: talk about the commonality of Option, Either, Fin, etc]
 
-[TODO: talk about the Fallible trait types (both of them)]
-
-[TODO: talk about `Catch` and `@catch`]
 
 # `Final` trait
 
