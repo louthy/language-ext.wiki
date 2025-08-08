@@ -13,9 +13,9 @@
   * [Methods and properties](#error-methods-and-properties)
   * [Additional payload](#additional-payload)
   * [Managing errors for a service or application](#managing-errors-for-a-service-or-application)
-* [`Choice` types](#choice-types)
-* [`Alternative` types](#alternative-types)
-* [`Fallible` types](#fallible-types)
+* [`Choice` trait](#choice-trait)
+* [`Alternative` trait](#alternative-trait)
+* [`Fallible` trait](#fallible-trait)
 * [Adding error handling to higher-kinded types](#adding-error-handling-to-higher-kinded-types)
 
 # Background
@@ -508,19 +508,102 @@ What's nice about this approach, in general, is that you can build a centralised
 
 > You may think error-codes are a thing of the past.  This is really a Java/C# 'thing' where the language authors decided every single thing on earth must be represented by an object.  That's why we have exceptions as objects.  It's just overkill for the vast majority of cases.  When C# gets discriminated-unions then this might become a thing of the past, but for now all we need is a discriminator: the error code.
 
-# `Choice` types
+# `Choice` trait
+
+```c#
+/// <summary>
+/// A semigroup on applicative functors
+/// </summary>
+/// <typeparam name="F">Applicative functor</typeparam>
+public interface Choice<F> : Applicative<F>, SemigroupK<F>
+    where F : Choice<F>
+{
+    /// <summary>
+    /// Where `F` defines some notion of failure or choice, this function picks the
+    /// first argument that succeeds.  So, if `fa` succeeds, then `fa` is returned;
+    /// if it fails, then `fb` is returned.
+    /// </summary>
+    /// <param name="fa">First structure to test</param>
+    /// <param name="fb">Second structure to return if the first one fails</param>
+    /// <returns>First argument to succeed</returns>
+    static abstract K<F, A> Choose<A>(K<F, A> fa, K<F, A> fb);
+    
+    /// <summary>
+    /// Where `F` defines some notion of failure or choice, this function picks the
+    /// first argument that succeeds.  So, if `fa` succeeds, then `fa` is returned;
+    /// if it fails, then `fb` is returned.
+    /// </summary>
+    /// <param name="fa">First structure to test</param>
+    /// <param name="fb">Second structure to return if the first one fails</param>
+    /// <returns>First argument to succeed</returns>
+    static abstract K<F, A> Choose<A>(K<F, A> fa, Func<K<F, A>> fb);    
+}
+```
+
+> If you don't know what 'Higher Kinded traits' are in language-ext, then Paul has [a primer series on his blog](https://paullouth.com/higher-kinds-in-c-with-language-ext/).  This will give you the background on what's coming next.
+
+The `Choice` trait defines two `Choose` methods, which both do the same thing, except one has a lazy second parameter.  `Choice` enables 'failure propagation'.  So, if the first argument `K<F, A>` 'succeeds', then it will be returned, otherwise the second argument is returned.  With the lazy version of `Choose` the second argument is only invoked if the first one 'fails'.
+
+> I'm putting 'succeeds' and 'fails' in quotes, because it is entirely up to the implementing type what those terms mean.
+
+In the types that support the `Choice` trait, the `|` operator is usually overridden too.  For example:
+
+```c#
+public static Option<A> operator |(Option<A> lhs, Option<A> rhs) =>
+    lhs.Choose(rhs).As();
+```
+That means we can chain a series of `Option` types using the `|` operator and the first one that is in a `Some` state will return.
+
+This skips past the `mx` and `my` to return `Some(3)`:
+```c#
+Option<int> mx = None;
+Option<int> my = None;
+Option<int> mz = Some(3);
+
+var mr = mx | my | mz;  // Some(3)
+```
+
+This skips past the `mx` to return `Some(2)`:
+```c#
+Option<int> mx = None;
+Option<int> my = Some(2);
+Option<int> mz = Some(3);
+
+var mr = mx | my | mz;  // Some(2)
+```
+
+This returns the first option `Some(1)`:
+```c#
+Option<int> mx = Some(1);
+Option<int> my = Some(2);
+Option<int> mz = Some(3);
+
+var mr = mx | my | mz;  // Some(1)
+```
+If all are `None`, you get `None` back!
+```c#
+Option<int> mx = None;
+Option<int> my = None;
+Option<int> mz = None;
+
+var mr = mx | my | mz;  // None
+```
 
 [TODO: Talk about failure propagation with `|`]
 
 [TODO: Talk about `Choice` module]
 
-# `Alternative` types
+# `Alternative` trait
+
+> If you don't know what 'Higher Kinded traits' are in language-ext, then Paul has [a primer series on his blog](https://paullouth.com/higher-kinds-in-c-with-language-ext/).  This will give you the background on what's coming next.
 
 [TODO: Talk about identity]
 
 [TODO: Talk about `Alternative` module]
 
-# `Fallible` types
+# `Fallible` trait
+
+> If you don't know what 'Higher Kinded traits' are in language-ext, then Paul has [a primer series on his blog](https://paullouth.com/higher-kinds-in-c-with-language-ext/).  This will give you the background on what's coming next.
 
 [TODO: talk about the commonality of Option, Either, Fin, etc]
 
