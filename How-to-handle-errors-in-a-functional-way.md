@@ -659,7 +659,7 @@ To make some friendlier errors, we can use `ParseInt` with the `Choice` operator
 ```c#
 var mr = ParseInt(text) | Error.New("Field 'blah' is invalid");
 ```
-This overrides whatever error(s) are yielded by `ParseInt` and just provides a standard error.  This is the most basic form of error overriding.  The `Fallible` trait allows for more complex propagation behaviours.  But this first step is good to understand as many types in language-ext support the choice operator: the effect types (`IO`, `Eff`, etc.), the alternative value types (`Option`, `Either`, `Try`, `Fin`, `Validation`, etc.), even the collection types (`Seq`, `Lst`, `Iterable`, etc.) -- which treat an empty sequence as 'fail'.
+This overrides whatever error(s) are yielded by `ParseInt` and just provides a standard error.  This is the most basic form of error overriding, the `Fallible` trait allows for more complex propagation behaviours.  But this first step is good to understand, as many types in language-ext support the choice operator: the effect types (`IO`, `Eff`, etc.), the alternative value types (`Option`, `Either`, `Try`, `Fin`, `Validation`, etc.), even the collection types (`Seq`, `Lst`, `Iterable`, etc.) -- which treat an empty sequence as 'fail'.
 
 # `Alternative` trait
 
