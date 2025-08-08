@@ -669,7 +669,7 @@ public interface Alternative<F> : Choice<F>, MonoidK<F>
 
 > If you don't know what 'Higher-Kinded Traits' are in language-ext, then Paul has [a primer series on his blog](https://paullouth.com/higher-kinds-in-c-with-language-ext/).  This will give you the background on what's coming next.
 
-The `Alternative` trait is simply a combination of `Choice` and `MonoidK`.  So, we are adding 'identity' to the choice type.  What does that look like?  This:
+The `Alternative` trait is simply a combination of `Choice` and `MonoidK`.  So, we are adding 'identity' to the choice type:
 
 ```c#
 public interface MonoidK<M> : SemigroupK<M>
