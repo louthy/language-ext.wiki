@@ -540,7 +540,7 @@ public interface Choice<F> : Applicative<F>, SemigroupK<F>
 }
 ```
 
-> If you don't know what 'Higher Kinded traits' are in language-ext, then Paul has [a primer series on his blog](https://paullouth.com/higher-kinds-in-c-with-language-ext/).  This will give you the background on what's coming next.
+> If you don't know what 'Higher-Kinded Traits' are in language-ext, then Paul has [a primer series on his blog](https://paullouth.com/higher-kinds-in-c-with-language-ext/).  This will give you the background on what's coming next.
 
 The `Choice` trait defines two `Choose` methods, which both do the same thing, except one has a lazy second parameter.  `Choice` enables 'failure propagation'.  So, if the first argument `K<F, A>` 'succeeds', then it will be returned, otherwise the second argument is returned.  With the lazy version of `Choose` the second argument is only invoked if the first one 'fails'.
 
@@ -662,16 +662,39 @@ var mr = ParseInt(text) | Error.New("Field 'blah' is invalid");
 This overrides whatever error(s) are yielded by `ParseInt` and just provides a standard error.  This is the most basic form of error overriding, the `Fallible` trait allows for more complex propagation behaviours.  But this first step is good to understand, as many types in language-ext support the choice operator: the effect types (`IO`, `Eff`, etc.), the alternative value types (`Option`, `Either`, `Try`, `Fin`, `Validation`, etc.), even the collection types (`Seq`, `Lst`, `Iterable`, etc.) -- which treat an empty sequence as 'fail'.
 
 # `Alternative` trait
+```c#
+public interface Alternative<F> : Choice<F>, MonoidK<F>
+    where F : Alternative<F>;
+```
 
-> If you don't know what 'Higher Kinded traits' are in language-ext, then Paul has [a primer series on his blog](https://paullouth.com/higher-kinds-in-c-with-language-ext/).  This will give you the background on what's coming next.
+> If you don't know what 'Higher-Kinded Traits' are in language-ext, then Paul has [a primer series on his blog](https://paullouth.com/higher-kinds-in-c-with-language-ext/).  This will give you the background on what's coming next.
 
-[TODO: Talk about identity]
+The `Alternative` trait is simply a combination of `Choice` and `MonoidK`.  So, we are adding 'identity' to the choice type.  What does that look like?  This:
 
-[TODO: Talk about `Alternative` module]
+```c#
+public interface MonoidK<M> : SemigroupK<M>
+    where M : MonoidK<M>
+{
+    /// <summary>
+    /// Identity
+    /// </summary>
+    [Pure]
+    public static abstract K<M, A> Empty<A>();
+}
+```
+The `Empty<A>()` method will get the identity value for the type.  This is often a default failure value.  For `Option<A>` it's `None`, for `Seq<A>` it's `[]`, and for `IO<A>` it's `IO.fail(Errors.None)`.  When you write more generic code that relies on traits rather than concrete types then the ability to pull a default error value out of thin air becomes really useful.
+
+For example, the `oneOf` function, in the `Alternative` module, takes a `Seq<K<F, A>> where F : Alternative<F>` values and returns the first one to succeed.  But, if none succeed, then it can yield a default failure value: `F.Empty<int>()`.  No exceptions needed!
+```c#
+var r = Alternative.oneOf(
+            ParseInt("foo"),
+            ParseInt("bar"),
+            ParseInt("123"));   // Succ(123)
+```
 
 # `Fallible` trait
 
-> If you don't know what 'Higher Kinded traits' are in language-ext, then Paul has [a primer series on his blog](https://paullouth.com/higher-kinds-in-c-with-language-ext/).  This will give you the background on what's coming next.
+> If you don't know what 'Higher-Kinded Traits' are in language-ext, then Paul has [a primer series on his blog](https://paullouth.com/higher-kinds-in-c-with-language-ext/).  This will give you the background on what's coming next.
 
 [TODO: talk about the commonality of Option, Either, Fin, etc]
 
