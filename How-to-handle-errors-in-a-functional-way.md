@@ -694,13 +694,90 @@ var r = Alternative.oneOf(
 
 # `Fallible` trait
 
+```c#
+/// <summary>
+/// Trait for higher-kinded structures that have a failure state `E`
+/// </summary>
+/// <typeparam name="E">Failure type</typeparam>
+/// <typeparam name="F">Higher-kinded structure</typeparam>
+public interface Fallible<E, F>
+{
+    /// <summary>
+    /// Raise a failure state in the `Fallible` structure `F`
+    /// </summary>
+    /// <param name="error">Error value</param>
+    public static abstract K<F, A> Fail<A>(E error);
+
+    /// <summary>
+    /// Run the `Fallible` structure.  If in a failed state, test the failure value
+    /// against the predicate.  If it returns `true`, run the `Fail` function with
+    /// the failure value.
+    /// </summary>
+    /// <param name="fa">`Fallible` structure</param>
+    /// <param name="Predicate">Predicate to test any failure values</param>
+    /// <param name="Fail">Handler when in failed state</param>
+    /// <returns>Either `fa` or the result of `Fail` if `fa` is in a failed state and the
+    /// predicate returns true for the failure value</returns>
+    public static abstract K<F, A> Catch<A>(
+        K<F, A> fa,
+        Func<E, bool> Predicate, 
+        Func<E, K<F, A>> Fail);
+}
+```
 > If you don't know what 'Higher-Kinded Traits' are in language-ext, then Paul has [a primer series on his blog](https://paullouth.com/higher-kinds-in-c-with-language-ext/).  This will give you the background on what's coming next.
+
+The `Fallible<E, F>` trait and its specialisation that bakes in `Error`:
+```c#
+/// <summary>
+/// Trait for higher-kinded structures that have a failure state `Error`
+/// </summary>
+public interface Fallible<F> : Fallible<Error, F>;
+```
+...extend the `Choice` idea.  Instead of a simple propagation of failure (as seen with the `Choice.Choose` method), we can now accept a failure value, `E`, into a predicate.  If the result of invoking that predicate with the the `E` value is `true`, then a `Fail` function is invoked that also takes the `E` value and returns a new higher-kinded structure.
+
+If you remember the earlier example that took the `Fin` returning `ParseInt` function and provided a default error response:
+```c#
+var mr = ParseInt("fail") | Error.New("Field 'blah' is invalid");
+```
+Now we can use the `.Catch` method to do more complex error handling:
+```c#
+var mr = ParseInt("fail")
+           .Catch(e => e.IsExpected,
+                  e => Error.New($"Field 'blah' is invalid, because: {e}", e));  
+```
+What we're doing here is catching all expected errors (so, we ignore the exceptional errors) and adding some context to the errors.  Notice how we're embedding the `e` in the message, but also passing it as the 'inner' error.  That allows us to present a more contextual error but also keep the original context (creating an 'error stack').
+
+That's certainly not as pretty as propagation approach, using the `|` operator.  There are lots of variants of `Catch` that we get for free though.
+
+We can catch-all errors like so:
+```c#
+var mr = ParseInt("fail")
+           .Catch(e => Error.New($"Field 'blah' is invalid, because: {e}", e)); 
+```
+We can also catch specific errors; here we catch timeout errors:
+```c#
+var mr = ReadFromWeb(url)
+           .Catch(Errors.TimedOut, e => Error.New("time out", e));  
+```
+Or, you can provide a default-success value for certain failure conditions:
+```c#
+IO<Customer> FindCustomer(CustomerId id) => ...;
+IO<Customer> CreateNewCustomer(CustomerDetails details) => ...;
+
+var c = FindCustomer(id)
+            .Catch(AppErrors.CustomerNotFound, _ => CreateNewCustomer(details));
+```
+
 
 [TODO: talk about the commonality of Option, Either, Fin, etc]
 
 [TODO: talk about the Fallible trait types (both of them)]
 
 [TODO: talk about `Catch` and `@catch`]
+
+# `Final` trait
+
+[TODO: talk about how `Final` is the functional equivalent of `finally`]
 
 # Adding error handling to higher-kinded types
 
