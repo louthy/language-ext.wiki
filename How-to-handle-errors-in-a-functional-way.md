@@ -799,7 +799,7 @@ Catching specific errors; here we catch timeout errors:
 ```c#
 var mr = ReadFromWeb(url)
          | @catch(Errors.TimedOut, e => IO.fail<int>(Error.New($"request to {url} timed-out")))
-         | @catch(Errors.NotFound, e => IO.fail<int>(Error.New($"not found: {url})));
+         | @catch(Errors.NotFound, e => IO.fail<int>(Error.New($"not found: {url}")));
 ```
 Provide a default-success value for certain failure conditions:
 ```c#
