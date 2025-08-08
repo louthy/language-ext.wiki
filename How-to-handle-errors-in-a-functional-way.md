@@ -13,10 +13,11 @@
   * [Methods and properties](#error-methods-and-properties)
   * [Additional payload](#additional-payload)
   * [Managing errors for a service or application](#managing-errors-for-a-service-or-application)
-* [`Choice` trait](#choice-trait)
-* [`Alternative` trait](#alternative-trait)
-* [`Fallible` trait](#fallible-trait)
-* [`Final` trait](#final-trait)
+* [Traits for generalised error handling]()
+  * [`Choice` trait](#choice-trait)
+  * [`Alternative` trait](#alternative-trait)
+  * [`Fallible` trait](#fallible-trait)
+  * [`Final` trait](#final-trait)
 * [Adding error handling to higher-kinded types](#adding-error-handling-to-higher-kinded-types)
 
 # Background
@@ -509,7 +510,9 @@ What's nice about this approach, in general, is that you can build a centralised
 
 > You may think error-codes are a thing of the past.  This is really a Java/C# 'thing' where the language authors decided every single thing on earth must be represented by an object.  That's why we have exceptions as objects.  It's just overkill for the vast majority of cases.  When C# gets discriminated-unions then this might become a thing of the past, but for now all we need is a discriminator: the error code.
 
-# `Choice` trait
+# Traits for generalised error handling
+
+## `Choice` trait
 
 ```c#
 /// <summary>
@@ -662,7 +665,7 @@ var mr = ParseInt(text) | Error.New("Field 'blah' is invalid");
 ```
 This overrides whatever error(s) are yielded by `ParseInt` and just provides a standard error.  This is the most basic form of error overriding, the `Fallible` trait allows for more complex propagation behaviours.  But this first step is good to understand, as many types in language-ext support the choice operator: the effect types (`IO`, `Eff`, etc.), the alternative value types (`Option`, `Either`, `Try`, `Fin`, `Validation`, etc.), even the collection types (`Seq`, `Lst`, `Iterable`, etc.) -- which treat an empty sequence as 'fail'.
 
-# `Alternative` trait
+## `Alternative` trait
 ```c#
 public interface Alternative<F> : Choice<F>, MonoidK<F>
     where F : Alternative<F>;
@@ -693,7 +696,7 @@ var r = Alternative.oneOf(
             ParseInt("123"));   // Succ(123)
 ```
 
-# `Fallible` trait
+## `Fallible` trait
 
 ```c#
 /// <summary>
