@@ -26,13 +26,13 @@ In C# we have exactly one (official) way of handling errors: _exceptions_. Unfor
 
 A few definitions before we continue:
 
+* **Function**: I will use the term 'function' in the mathematical sense: a process that takes input arguments and must return a result
+  * Both static methods and instance methods are functions if they have a return type.  
+  * Instance methods are just functions with an additional `this` parameter!
 * **Domain**: The set of all input values to a function 
   * That means all of the arguments and, for lambdas, any 'outer' variables that fall in-scope (known as 'free' variables).
 * **Co-domain**: The set of all return values from a function
   * This is simply captured by the return-type for any function.
-* **Function**: I will use the term 'function' in the mathematical sense: a process that takes input arguments and must return a result
-  * Both static methods and instance methods are functions if they have a return type.  
-  * Instance methods are just functions with an additional `this` parameter!
 
 In _pure Functional Programming_ (pFP) we expect functions to be _pure_.  Pure functions have no side-effects, or indeed any effects at all other than mapping the domain to a co-domain.  That is, for all values in the domain of a function there should be a value in the co-domain.  And, in the process, we should leave no trace on the world or have depended on any global state.
 
