@@ -1,3 +1,7 @@
+# [NEEDS REVIEW]
+
+## This article needs review because it was written before the big `v5` refactor.  The core concepts at the start are sound, although it's likely to be a little confusing as it talks about an `IO` monad (which didn't exist before, but does now); and later moving onto `Eff` and `Aff` will need reviewing (Aff is deprecated and the runtimes are built differently).
+
 * [Introduction](#introduction)
 * [Pure World](#pure-world)
 * [`IO<A>`](#ioa)
