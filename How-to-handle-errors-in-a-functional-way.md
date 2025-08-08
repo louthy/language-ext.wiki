@@ -791,7 +791,7 @@ Let's rewrite the examples above using `@catch` and the `|` operator:
 
 Catching all errors:
 ```c#
-var mr = Ex.ParseInt("fail")
+var mr = ParseInt("fail")
          | @catch(e => FinFail<int>(Error.New($"Field is invalid, because: {e}"))); 
 ```
 
@@ -804,12 +804,9 @@ var mr = ReadFromWeb(url)
 Provide a default-success value for certain failure conditions:
 ```c#
 var c = FindCustomer(id)
-            | @catch(AppErrors.CustomerNotFound, CreateNewCustomer(details));
+        | @catch(AppErrors.CustomerNotFound, CreateNewCustomer(details));
 ```
-
-
-[TODO: talk about the commonality of Option, Either, Fin, etc]
-
+All types that implement the `Fallible` trait also have support for `@catch` methods and all of the variants.  It's quite a deep set of capabilities for catching errors of different flavours, but the fundamentals are all here.  And of course, you can make your own types `Fallible` and all of these features will *just work*.
 
 # `Final` trait
 
