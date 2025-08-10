@@ -5,7 +5,7 @@
 * [Optional results](#optional-results)
 * [Alternative value types](#alternative-value-types)
   * [`Either<L, R>`](#eitherl-r)
-    * [`Generalising to other alternative-value types`](#generalising-to-other-alternative-value-types)
+    * [Generalising to other alternative-value types](#generalising-to-other-alternative-value-types)
     * [`null`](#null)
 * [Pattern matching](#pattern-matching)
 * [The `Error` type](#the-error-type)
