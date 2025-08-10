@@ -527,6 +527,8 @@ For errors that don't need arguments you can use `static readonly` fields, which
 
 What's nice about this approach, in general, is that you can build a centralised 'error module' which focuses all of the error definitions in one place.  It makes long-term maintenance of errors, codes, messages, much easier.  They're so easy to create and manage. Just add a new item to the `enum` and then add a new function or field to your app-error type.  And if you want to localise your error-messages, then you could easily see a solution that yielded `Error` values based on a country-code or whatever other approach you needed.  
 
+On another project, which has several subsystems: `API`, `CLI`, `DAT` (data access tier), and `Service`; I have `APIError`, `CLIError`, `DATError`, `ServiceError`. This allows for the these subsystems and their errors to be independent and standalone.  They all still derive from the base `Exceptional` or `Expected` error-types, but are completely disconnected from the other subsystems.  Where one subsystem uses another subsystem (say `Service` calling into `DAT` to use the database), then it is expected that database errors are converted to service errors (or handled in-place).  This is something you can unit-test for, to confirm correct escalation of errors.
+
 > You may think error-codes are a thing of the past.  This is really a Java/C# 'thing' where the language authors decided every single thing on earth must be represented by an object.  That's why we have exceptions as objects.  It's just overkill for the vast majority of cases.  When C# gets discriminated-unions then this might become a thing of the past, but for now all we need is a discriminator: the error code.
 
 # Traits for generalised error handling
