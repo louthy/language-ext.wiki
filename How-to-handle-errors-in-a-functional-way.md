@@ -257,10 +257,10 @@ This obviously isn't valid C#, but it hints at a general idea.  We can return _E
 
 This type will return _EITHER_ an `L` _OR_ an `R`.  `L` is for `Left` and `R` is for `Right`: named because of their order in the type, but also 'right' is a synonym of 'correct' and so the `R` value is the 'correct' value and the `L` value is the 'failure' value.
 
-There is no obligation to follow the `L` and `R` fail/correct convention.  There's no obligation for the types to represent anything other than *'there are two possible result values - and you only get one of them'*.  It is a general case sum-type with two generic cases.  In fact `Either<A, B>` can be thought of as just as fundamental as the tuple type: `(A, B)`.  In fact they are the dual of each other:
+There is no obligation to follow the `L` and `R` fail/correct convention.  There's no obligation for the types to represent anything other than *'there are two possible result values - and you only get one of them'*.  It is a general case sum-type with two generic cases.  In fact `Either<A, B>` can be thought of as just as fundamental as the tuple type: `(A, B)`.  They are the dual of each other:
 
-* The tuple type `(A, B)` can hold and `A` **and** `B`
-* The either type `Either<A, B>` can hold an `A` **or** `B`
+* The tuple type `(A, B)` can hold `A` **and** `B`
+* The either type `Either<A, B>` can hold `A` **or** `B`
 * So tuple represents AND and either represents OR.  
 
 The more you dig into functional programming the more type-theory, lambda calculus, logic, and category-theory starts raising its head above the parapet. You don't have to know any of those subjects to use pFP effectively, but what I like is that it hints at an underlying truth or correctness to what we're doing.  This quote from [Philip Wadler](https://en.wikipedia.org/wiki/Philip_Wadler) is particularly telling:
