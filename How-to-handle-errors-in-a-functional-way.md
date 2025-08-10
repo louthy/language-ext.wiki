@@ -303,11 +303,11 @@ So, is there really any place for `Option` any more? Yes, absolutely, `Option` i
 All of the 'alternative value' types that have been mentioned so far have a method called `Match` which allows for pattern-matching the success and failure values, so each case can be reduced into a single value.  For example:
 
 ```c#
-Option<int>             option = ...;
-Either<string, int>     either = ...;
-Fin<int>                fin = ...;
-Try<int>                mtry = ...;
-Validation<string, int> valid = ...;
+Option<int>              option = Pure(123);
+Either<string, int>      either = Pure(123);
+Fin<int>                 fin    = Pure(123);
+Try<int>                 mtry   = Pure(123);
+Validation<StringM, int> valid  = Pure(123);
 
 var v1 = option.Match(None: () => 0,
                       Some: x => x * 2);
