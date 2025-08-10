@@ -564,10 +564,10 @@ Unsealed types in C# can never be concrete, they can never be proved because you
 However, we should be pragmatic, we're not actually writing proofs, we're writing applications. And one place where inheritance works quite well is with an error-value.  Why?
 
 * All errors mean 'failure' - so it's not like any inherited type will change the semantics of that
-* Most code that 'catches' a discrete set of errors will not suddenly become worse because of the introduction of new error sub-type:
-  * That discrete set of errors, that has distinct code paths handling them, will continue to work
-  * Those code-paths are usually the only available options, because we're dealing with 'known' failure conditions
-  * There's often a catch-all case that newly introduced errors will fall in to
+* Most code that *catches* and *handles* a discrete set of *known errors* will not suddenly become worse because of the introduction of new error sub-type:
+  * That discrete set of *known errors*, that has *distinct code paths* handling them, will continue to work.
+  * Those code-paths are usually the only available options for handling those known errors; because we're dealing with 'known' failure conditions and providing bespoke responses.
+  * There's often a 'catch-all' case that any newly introduced errors will fall in to, so that failure propagates.
 
 On Haskell projects I've done the thing of creating an sum-type for all of the possible errors in an application (or subsystem) and the experience is pretty similar.  Catch and manage what you have bespoke failure code-paths for and then yield what you can't handle.  Over time the sum-type grows to capture lots of new failure conditions and the old code usually doesn't need updating.
 
