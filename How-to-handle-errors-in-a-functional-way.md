@@ -69,7 +69,22 @@ bool IsEven(uint value) =>
         ...
     }
 ```
-Of course, if we continued, that would be the world's biggest switch expression! But the point should be clear: every domain value must map to a co-domain value. 
+Of course, if we continued, that would be the world's biggest switch expression! But the point should be clear: every domain value must map to a co-domain value. If we can't do that:
+
+```c#
+bool IsEven(uint value) =>
+    value switch
+    {
+        0 => true,
+        1 => false,
+        2 => true,
+        3 => false,
+        4 => true,
+        5 => false,
+        _ => ...     // We have no valid value to return here, so classically we'd throw an exception
+    }
+```
+
 
 Often in functional languages, you'll see function types written like this: `Int -> Bool` (with an arrow between each argument type and the final type being the return type). That arrow is meant to mean: _"Int implies Bool"_.  It doesn't mean _"Int implies Bool, oh, and maybe an exception, and perhaps some global state changes, and ..."_
 
