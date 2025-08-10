@@ -353,8 +353,8 @@ var v2 = fin switch
 
 var v3 = valid switch
          {
-             Validation.Fail<int> (var e) => 0,
-             Validation.Success<int> (var x) => x * x,
+             Validation.Fail<StringM, int> (var e) => 0,
+             Validation.Success<StringM, int> (var x) => x * x,
          };
 ```
 These are a little more 'clunky', but they avoid the cost of allocating the lambdas when we use the `Match` method.  So, if memory allocation is a concern then this is a valid approach.  We can also use the `when` predicates, which has more flexibility.
