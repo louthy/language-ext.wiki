@@ -14,6 +14,7 @@
   * [Additional payload](#additional-payload)
   * [Managing errors for a service or application](#managing-errors-for-a-service-or-application)
   * [Discussion about `Error` using inheritance and bespoke `E` carrying types](#discussion-about-error-using-inheritance-and-bespoke-e-carrying-types)
+  * [Types that leverage `Error`](#types-that-leverage-error)
 * [Traits for generalised error handling](#traits-for-generalised-error-handling)
   * [`Choice` trait](#choice-trait)
   * [`Alternative` trait](#alternative-trait)
@@ -553,6 +554,26 @@ On Haskell projects I've done the thing of creating an sum-type for all of the p
 The one downside to both the `Error` standardisation and the Haskell approach, is sometimes a newly added error-type does matter. So, it's important to be cautious.  If you modify a function to yield a new error-type, it's worth checking the code that leverages that function to see if the error-handling needs updating.
 
 On the whole though I think this is a better approach for us in C# land. The poor generic type-inference story in C# means that any types that carry a bespoke error-type (like the `L` in `Either<L, R>` or `F` in `Validation<F, A>`) are going to be slightly more awkward to work with. That doesn't mean they're bad or wrong, but we have to consider what we gain from carrying a bespoke error type, rather than one derived from `Error`. In my mind, it's not much, but you may have a use-case where that differs.
+
+## Types that leverage `Error`
+
+The `Error` type is used throughout language-ext to standardise error-handling and make their consuming types easier to use.  
+
+The following all use `Error`:
+
+| Type | Comment |
+| ---- | ------- |
+| `Fin<A>` | isomorphic to `Either<Error, A>` |
+| `FinT<M, A>` | isomorphic to `K<M, Either<Error, A>>` |
+| `Try<A>` | yields a `Fin<A>` when `Run` |
+| `TryT<M, A>` | yields a `K<M, Fin<A>>` when `Run` |
+| `Eff<A>` and `Eff<RT, A>` | yields a `Fin<A>` |
+| `IO<A>` | doesn't use `Error` internally, but you can call `IO<A>.RunSafe()` or`IO<A>.RunSafeAsync()` to catch exceptions and turn the resulting `A` into a `Fin<A>` |
+| `Fallible<F>` trait  | Allows for generalised functions that work with `Error` (see next section) |
+| `Consumer` | from `LanguageExt.Streaming`, composes with `Pipe` and `Producer` |
+| `Pipe` | from `LanguageExt.Streaming`, composes with `Producer` and `Consumer` |
+| `Producer` | from `LanguageExt.Streaming`, composes with `Pipe` and `Consumer` |
+| `Effect` | from `LanguageExt.Streaming`: result of composition of `Producer`, `Pipe`, and `Consumer`; yields an `Eff`, which in turn yields a `Fin` |
 
 # Traits for generalised error handling
 
