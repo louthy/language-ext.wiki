@@ -565,7 +565,7 @@ However, we should be pragmatic, we're not actually writing proofs, we're writin
 
 * All errors mean 'failure' - so it's not like any inherited type will change the semantics of that
 * Most code that *catches* and *handles* a discrete set of *known errors* will not suddenly become worse because of the introduction of new error sub-type:
-  * That discrete set of *known errors*, that has *distinct code paths* handling them, will continue to work.
+  * The discrete set of *known errors*, that have *distinct code paths* handling them, will continue to work.
   * Those code-paths are usually the only available options for handling those known errors; because we're dealing with 'known' failure conditions and providing bespoke responses.
   * There's often a 'catch-all' case that any newly introduced errors will fall in to, so that failure propagates.
 
