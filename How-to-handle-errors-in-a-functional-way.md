@@ -22,7 +22,7 @@
 
 # Background
 
-In C# we have exactly one (official) way of handling errors: _exceptions_. Unfortunately exceptions are not declarative - that is, we can't tell from a function's type-signature whether it throws an exception. The exceptions are an unknowable side-effect that is not represented in the co-domain of the function.
+In C# we have exactly one (official) way of handling errors: _exceptions_. Unfortunately exceptions are not declarative - that is, we can't tell from a function's type-signature whether it throws an exception or not. The exceptions are an unknowable side-effect that is not represented in the co-domain of the function.
 
 A few definitions before we continue:
 
