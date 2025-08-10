@@ -13,6 +13,7 @@
   * [Methods and properties](#error-methods-and-properties)
   * [Additional payload](#additional-payload)
   * [Managing errors for a service or application](#managing-errors-for-a-service-or-application)
+  * [Discussion about `Error` using inheritance and bespoke `E` carrying types](#discussion-about-error-using-inheritance-and-bespoke-e-carrying-types)
 * [Traits for generalised error handling](#traits-for-generalised-error-handling)
   * [`Choice` trait](#choice-trait)
   * [`Alternative` trait](#alternative-trait)
