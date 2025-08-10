@@ -335,9 +335,9 @@ What we want to do is stay in the 'lifted state' state until we are in a positio
 One final thing to note.  From `v5` onwards, the various alternative-value types have been implemented like discriminated-unions that you can use the C# pattern-matching on:
 
 ```c#
-Either<string, int>     either = ...;
-Fin<int>                fin = ...;
-Validation<string, int> valid = ...;
+Either<string, int>      either = Fail("error message");
+Fin<int>                 fin    = Error.New("error message");
+Validation<StringM, int> valid  = Fail<StringM>("error message");
 
 var v1 = either switch
          {
