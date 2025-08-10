@@ -326,7 +326,7 @@ var v5 = valid.Match(Fail: e => 0,
 ```
 These `Match` methods allow us to get out of the 'dual state' that we're in and collapse into a single concrete value.  As you can see above, all failure values are just defaulting to `0`.  This may well be what you want, but a lot of the time it's much better to stay in the *'superposition'* of being either failed or succeeded. We haven't collapsed the superposition, so we don't need to find a concrete value, yet!
 
-> Yes, I'm going there, I'm comparing the 'either type' to the wave-function in Quantum field-theory! 
+> Yes, I'm going there, I'm comparing the 'either type' to the wave-function in Quantum Mechanics! 
 
 What we want to do is stay in the 'lifted state' state until we are in a position to collapse it.  So, if you're not able to collapse to a useful concrete value, use `Map`, `BiMap`, `MapLeft`, `MapFail`, `Bind`, etc. to work with the values before 'collapse'.  
 
