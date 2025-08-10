@@ -261,7 +261,8 @@ There is no obligation to follow the `L` and `R` fail/correct convention.  There
 
 * The tuple type `(A, B)` can hold `A` **and** `B`
 * The either type `Either<A, B>` can hold `A` **or** `B`
-* So tuple represents AND and either represents OR.  
+* So tuple represents AND and either represents OR.
+* In type-theory they are known as the product-type (tuple) and co-product type (either).
 
 The more you dig into functional programming the more type-theory, lambda calculus, logic, and category-theory starts raising its head above the parapet. You don't have to know any of those subjects to use pFP effectively, but what I like is that it hints at an underlying truth or correctness to what we're doing.  This quote from [Philip Wadler](https://en.wikipedia.org/wiki/Philip_Wadler) is particularly telling:
 
