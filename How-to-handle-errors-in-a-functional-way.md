@@ -30,7 +30,7 @@ A few definitions before we continue:
   * Both static methods and instance methods are functions if they have a return type.  
   * Instance methods are just functions with an additional `this` parameter!
 * **Domain**: The set of all input values to a function 
-  * That means all of the arguments and, for lambdas, any 'outer' variables that fall in-scope (known as 'free' variables).
+  * That means all of the arguments and, for lambdas, any 'outer' variables that fall in-scope (known as 'free variables').
 * **Co-domain**: The set of all return values from a function
   * This is simply captured by the return-type for any function.
 
