@@ -527,9 +527,31 @@ For errors that don't need arguments you can use `static readonly` fields, which
 
 What's nice about this approach, in general, is that you can build a centralised 'error module' which focuses all of the error definitions in one place.  It makes long-term maintenance of errors, codes, messages, much easier.  They're so easy to create and manage. Just add a new item to the `enum` and then add a new function or field to your app-error type.  And if you want to localise your error-messages, then you could easily see a solution that yielded `Error` values based on a country-code or whatever other approach you needed.  
 
-On another project, which has several subsystems: `API`, `CLI`, `DAT` (data access tier), and `Service`; I have `APIError`, `CLIError`, `DATError`, `ServiceError`. This allows for the these subsystems and their errors to be independent and standalone.  They all still derive from the base `Exceptional` or `Expected` error-types, but are completely disconnected from the other subsystems.  Where one subsystem uses another subsystem (say `Service` calling into `DAT` to use the database), then it is expected that database errors are converted to service errors (or handled in-place).  This is something you can unit-test for, to confirm correct escalation of errors.
+On another project, which has several subsystems: `API`, `CLI`, `DAT` (data access tier), and `Service`; I have `APIError`, `CLIError`, `DATError`, `ServiceError`. This allows for the these subsystems and their errors to be independent and standalone.  They all still derive from the base `Exceptional` or `Expected` error-types, but are completely disconnected from the other subsystems.  Where one subsystem uses another subsystem (say `Service` calling into `DAT` to use the database), then it is expected that database errors are converted to service errors (or handled in-place).  This is something you can unit-test for: to confirm correct escalation of errors.
 
 > You may think error-codes are a thing of the past.  This is really a Java/C# 'thing' where the language authors decided every single thing on earth must be represented by an object.  That's why we have exceptions as objects.  It's just overkill for the vast majority of cases.  When C# gets discriminated-unions then this might become a thing of the past, but for now all we need is a discriminator: the error code.
+
+## Discussion about `Error` using inheritance and bespoke `E` carrying types
+
+In many ways the `Error` type in language-ext is *old-skool object-orientation*. We're leveraging inheritance to allow for the potentially never-ending growth of error-types.  I think it's important to remember that object-orientation isn't always bad.  In fact it's a tool, like any other feature of a programming-language, it's just that object-oriented language makers decided that *every single thing* must be an object and then object-oriented design-patterns grew out of this myopic viewpoint.  C# has grown as a language to include many features from functional-programming languages, which gives us an opportunity to leverage new ways of writing code.  
+
+But sometimes the old tool is the right one for the job and it doesn't serve us best to be FP absolutists (just like OO absolutism isn't good either). Functional Programming is very much about working with functions and [Algebraic Data types](https://en.wikipedia.org/wiki/Algebraic_data_type) (ADTs). These ADTs are fixed upfront. The benefit from having a fixed set of terms, cases, etc. is that you can write total-functions.  Total functions are complete and concrete.  The types are complete and concrete.  Your program becomes a proof.  This obviously leads to more robust code.  
+
+Unsealed types in C# can never be concrete, they can never be proved because you can always create a new type that derives from a class or interface that breaks the proof.  That inherently makes OO harder to reason about and makes it harder to write error-free code. 
+
+However, we should be pragmatic, we're not actually writing proofs, we're writing applications. And one place where inheritance works quite well is with an error-value.  Why?
+
+* All errors mean 'failure' - so it's not like any inherited type will change the semantics of that
+* Most code that 'catches' a discrete set of errors will not suddenly become worse because of the introduction of new error sub-type:
+  * That discrete set of errors, that has distinct code paths handling them, will continue to work
+  * Those code-paths are usually the only available options, because we're dealing with 'known' failure conditions
+  * There's often a catch-all case that newly introduced errors will fall in to
+
+On Haskell projects I've done the thing of creating an sum-type for all of the possible errors in an application (or subsystem) and the experience is pretty similar.  Catch and manage what you have bespoke failure code-paths for and then yield what you can't handle.  Over time the sum-type grows to capture lots of new failure conditions and the old code usually doesn't need updating.
+
+The one downside to both the `Error` standardisation and the Haskell approach, is sometimes a newly added error-type does matter. So, it's important to be cautious.  If you modify a function to yield a new error-type, it's worth checking the code that leverages that function to see if the error-handling needs updating.
+
+On the whole though I think this is a better approach for us in C# land. The poor generic type-inference story in C# means that any types that carry a bespoke error-type (like the `L` in `Either<L, R>` or `F` in `Validation<F, A>`) are going to be slightly more awkward to work with. That doesn't mean they're bad or wrong, but we have to consider what we gain from carrying a bespoke error type, rather than one derived from `Error`. In my mind, it's not much, but you may have a use-case where that differs.
 
 # Traits for generalised error handling
 
