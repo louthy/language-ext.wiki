@@ -569,7 +569,7 @@ However, we should be pragmatic, we're not actually writing proofs, we're writin
   * Those code-paths are usually the only available options for handling those known errors; because we're dealing with 'known' failure conditions and providing bespoke responses.
   * There's often a 'catch-all' case that any newly introduced errors will fall in to, so that failure propagates.
 
-On Haskell projects I've done the thing of creating an sum-type for all of the possible errors in an application (or subsystem) and the experience is pretty similar.  Catch and manage what you have bespoke failure code-paths for and then yield what you can't handle.  Over time the sum-type grows to capture lots of new failure conditions and the old code usually doesn't need updating.
+On Haskell projects I've done the thing of creating a sum-type for all of the possible errors in an application (or subsystem) and the experience is pretty similar.  Catch and manage what you have bespoke failure code-paths for and then yield what you can't handle.  Over time the sum-type grows to capture lots of new failure conditions and the old code usually doesn't need updating.
 
 The one downside to both the `Error` standardisation and the Haskell approach, is sometimes a newly added error-type does matter. So, it's important to be cautious.  If you modify a function to yield a new error-type, it's worth checking the code that leverages that function to see if the error-handling needs updating.
 
