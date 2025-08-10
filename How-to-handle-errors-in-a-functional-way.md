@@ -36,11 +36,13 @@ A few definitions before we continue:
 
 In _pure Functional Programming_ (pFP) we expect functions to be _pure_.  Pure functions have no side-effects, or indeed any effects at all other than mapping the domain to a co-domain.  That is, for all values in the domain of a function there should be a value in the co-domain.  And, in the process, we should leave no trace on the world or have depended on any global state.
 
-If we have no value to map to in the co-domain then we can't return a value and therefore must throw an exception, or worse, return no value at all.  For pFP this is bad, we should always return a value as we work with expressions all the time and a function that doesn't return a value is a procedure: we're not here to write procedural code.  This is why exceptions exist in C# - there is no way to easily augment the co-domain with an error and have that propagate through the system.  
+If we have no value to map to in the co-domain then we can't return a value and therefore must throw an exception, or worse, return no value at all.  For pFP this is bad, we should always return a value as we work with expressions all the time and a function that doesn't return a value is a procedure: we're not here to write procedural code.  This is why exceptions exist in C#: there is no way to easily augment the co-domain with an error and have that propagate through the system.  
 
 > *In pFP we need some way of augmenting the co-domain with a failure-value to enable the authoring of _pure functions_.*
 
-What we gain from imposing these pFP constraints on ourselves is genuine, leak-free, composition. If we compose two pure functions into a new function; that resulting function will also be pure.  This is the pFP super power that leads to fewer bugs, easier refactoring, easier optimisation, faster feature addition, improved code clarity, parallelisation for free, and less cognitive load on ourselves.
+What we gain from imposing the pFP constraints on ourselves is genuine, leak-free, composition. If we compose two pure functions into a new function; that resulting function will also be pure.  This is the pFP super power that leads to fewer bugs, easier refactoring, easier optimisation, faster feature addition, improved code clarity, parallelisation for free, and less cognitive load on ourselves.
+
+_So it's worth doing!_
 
 ## Example
 
