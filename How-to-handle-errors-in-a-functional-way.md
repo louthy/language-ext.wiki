@@ -98,8 +98,7 @@ static int ParseInt(string text)
     if(text.Length == 0) throw new ArgumentException();
     
     // Prepare to parse
-    var len = text.Length;
-    var mul = raise(len);
+    var mul = raise(text.Length);
     var val = 0;
 
     // Parse each character. If it's a digit, then build up the number. 
