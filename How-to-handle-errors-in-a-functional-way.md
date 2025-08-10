@@ -69,7 +69,9 @@ bool IsEven(uint value) =>
         ...
     }
 ```
-Of course, if we continued, that would be the world's biggest switch expression! But the point should be clear: every domain value must map to a co-domain value. If we can't do that:
+Of course, if we continued, that would be the world's biggest switch expression! But the point should be clear: every domain value must map to a co-domain value. 
+
+If we can't do that, what do we do?
 
 ```c#
 bool IsEven(uint value) =>
