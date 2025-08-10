@@ -577,9 +577,9 @@ The following all use `Error`:
 
 # Traits for generalised error handling
 
-> If you don't know what 'Higher-Kinded Traits' are in language-ext, then Paul has [a primer series on his blog](https://paullouth.com/higher-kinds-in-c-with-language-ext/).  This will give you the background on what's coming next.
+So far we've discussed concrete types and concrete error-handling.  With the new trait-system introduced in language-ext `v5`, we now have access to generalised error handling...
 
-So far we've discussed concrete types and concrete error-handling.  With the new trait-system introduced in language-ext `v5`, we now have access to means with which we can generalise error handling...
+> If you don't know what 'Higher-Kinded Traits' are in language-ext, then Paul has [a primer series on his blog](https://paullouth.com/higher-kinds-in-c-with-language-ext/).  This will give you the background on what's coming next.
 
 ## `Choice` trait
 
