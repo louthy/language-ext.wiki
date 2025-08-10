@@ -563,19 +563,23 @@ The following all use `Error`:
 
 | Type | Comment |
 | ---- | ------- |
-| `Fin<A>` | isomorphic to `Either<Error, A>` |
-| `FinT<M, A>` | isomorphic to `K<M, Either<Error, A>>` |
-| `Try<A>` | yields a `Fin<A>` when `Run` |
-| `TryT<M, A>` | yields a `K<M, Fin<A>>` when `Run` |
-| `Eff<A>` and `Eff<RT, A>` | yields a `Fin<A>` |
-| `IO<A>` | doesn't use `Error` internally, but you can call `IO<A>.RunSafe()` or`IO<A>.RunSafeAsync()` to catch exceptions and turn the resulting `A` into a `Fin<A>` |
+| `Fin<A>` | Isomorphic to `Either<Error, A>` |
+| `FinT<M, A>` | Isomorphic to `K<M, Either<Error, A>>` |
+| `Try<A>` | Yields a `Fin<A>` when `Run` |
+| `TryT<M, A>` | Yields a `K<M, Fin<A>>` when `Run` |
+| `Eff<A>` and `Eff<RT, A>` | Yields a `Fin<A>` |
+| `IO<A>` | Doesn't use `Error` internally, but you can call `IO<A>.RunSafe()` or`IO<A>.RunSafeAsync()` to catch exceptions and turn the resulting `A` into a `Fin<A>` |
+| `Consumer` | From `LanguageExt.Streaming`, composes with `Pipe` and `Producer` |
+| `Pipe` | From `LanguageExt.Streaming`, composes with `Producer` and `Consumer` |
+| `Producer` | From `LanguageExt.Streaming`, composes with `Pipe` and `Consumer` |
+| `Effect` | From `LanguageExt.Streaming`: result of composition of `Producer`, `Pipe`, and `Consumer`; yields an `Eff`, which in turn yields a `Fin` |
 | `Fallible<F>` trait  | Allows for generalised functions that work with `Error` (see next section) |
-| `Consumer` | from `LanguageExt.Streaming`, composes with `Pipe` and `Producer` |
-| `Pipe` | from `LanguageExt.Streaming`, composes with `Producer` and `Consumer` |
-| `Producer` | from `LanguageExt.Streaming`, composes with `Pipe` and `Consumer` |
-| `Effect` | from `LanguageExt.Streaming`: result of composition of `Producer`, `Pipe`, and `Consumer`; yields an `Eff`, which in turn yields a `Fin` |
 
 # Traits for generalised error handling
+
+> If you don't know what 'Higher-Kinded Traits' are in language-ext, then Paul has [a primer series on his blog](https://paullouth.com/higher-kinds-in-c-with-language-ext/).  This will give you the background on what's coming next.
+
+So far we've discussed concrete types and concrete error-handling.  With the new trait-system introduced in language-ext `v5`, we now have access to means with which we can generalise error handling...
 
 ## `Choice` trait
 
@@ -608,8 +612,6 @@ public interface Choice<F> : Applicative<F>, SemigroupK<F>
     static abstract K<F, A> Choose<A>(K<F, A> fa, Func<K<F, A>> fb);    
 }
 ```
-
-> If you don't know what 'Higher-Kinded Traits' are in language-ext, then Paul has [a primer series on his blog](https://paullouth.com/higher-kinds-in-c-with-language-ext/).  This will give you the background on what's coming next.
 
 The `Choice` trait defines two `Choose` methods, which both do the same thing, except one has a lazy second parameter.  `Choice` enables 'failure propagation'.  So, if the first argument `K<F, A>` 'succeeds', then it will be returned, otherwise the second argument is returned.  With the lazy version of `Choose` the second argument is only invoked if the first one 'fails'.
 
@@ -736,8 +738,6 @@ public interface Alternative<F> : Choice<F>, MonoidK<F>
     where F : Alternative<F>;
 ```
 
-> If you don't know what 'Higher-Kinded Traits' are in language-ext, then Paul has [a primer series on his blog](https://paullouth.com/higher-kinds-in-c-with-language-ext/).  This will give you the background on what's coming next.
-
 The `Alternative` trait is simply a combination of `Choice` and `MonoidK`.  So, we are adding 'identity' to the choice type:
 
 ```c#
@@ -793,9 +793,9 @@ public interface Fallible<E, F>
         Func<E, K<F, A>> Fail);
 }
 ```
-> If you don't know what 'Higher-Kinded Traits' are in language-ext, then Paul has [a primer series on his blog](https://paullouth.com/higher-kinds-in-c-with-language-ext/).  This will give you the background on what's coming next.
 
 The `Fallible<E, F>` trait and its specialisation that bakes in `Error`:
+
 ```c#
 /// <summary>
 /// Trait for higher-kinded structures that have a failure state `Error`
