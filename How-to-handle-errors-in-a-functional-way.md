@@ -18,8 +18,7 @@
 * [Traits for generalised error handling](#traits-for-generalised-error-handling)
   * [`Choice` trait](#choice-trait)
   * [`Alternative` trait](#alternative-trait)
-  * [`Fallible<F>` trait](#fallible-f-trait)
-  * [`Fallible<E, F>` trait](#fallible-e-f-trait)
+  * [`Fallible` trait](#fallible-trait)
   * [`Final` trait](#final-trait)
 * [Adding error handling to higher-kinded types](#adding-error-handling-to-higher-kinded-types)
 
