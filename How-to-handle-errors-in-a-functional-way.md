@@ -205,7 +205,7 @@ Option<int> MakeNumberFromDigits(Seq<Digit> digits) =>
             (state, digit) => (Total: state.Total + digit * state.Scalar,
                                Scalar: state.Scalar * 10)).Total;
 ```
-Not only is the code smaller than before (barring the `Digit` definition), it's now much more declarative.  We've split the previous function into four new functions.  Each function stands alone and completely declares its input and output types (and is available for other adventures in composition).  They also don't have any undeclared side-effects (apart from potential arithmetic overflows, but I'll leave that out for now).  
+Not only is the code smaller than before (barring the `Digit` definition), it's now much more declarative.  We've split the previous function into four new functions.  Each function stands alone and completely declares their input and output types (and are available for other adventures in composition).  They also don't have any undeclared side-effects (apart from potential arithmetic overflows, but I'll leave that out for now).  
 
 The LINQ expression in `ParseInt` also highlights the 'short circuiting' behaviour of the `Option` type. *This is fundamental to how we manage errors in pFP.* If `ParseDigits` returns `None` then there's no value to assign to `digits` and so the `Option` type aborts the expression, returning `None` for the whole thing.  This is like `null` checking for free. 
 
