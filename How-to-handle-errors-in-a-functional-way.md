@@ -330,7 +330,7 @@ These `Match` methods allow us to get out of the 'dual state' that we're in and 
 
 What we want to do is stay in the 'lifted state' state until we are in a position to collapse it.  So, if you're not able to collapse to a useful concrete value, use `Map`, `BiMap`, `MapLeft`, `MapFail`, `Bind`, etc. to work with the values before 'collapse'.  
 
-> This is a vital piece of understanding when using these 'algebraic data-types'.  Use the algebra to your advantage, don't rush to leave that space and collapse the value.  I see this happening so much in questions asked in this repo.  A general rule of thumb is that if you're doing lots of `Match` operations, you're doing it wrong.  They should occur sparingly and at the time when value collapse is possible.
+> This is a vital piece of understanding when using these 'algebraic data-types'.  Use the algebra to your advantage, don't rush to leave that space and collapse the value.  I see this happening so much in questions asked in this repo.  A general rule of thumb is that if you're doing lots of `Match` operations, you're doing it wrong.  They should occur sparingly and at the time when value collapse is meaningful.
 
 One final thing to note.  From `v5` onwards, the various alternative-value types have been implemented like discriminated-unions that you can use the C# pattern-matching on:
 
