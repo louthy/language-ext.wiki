@@ -760,6 +760,12 @@ var r = Alternative.oneOf(
             ParseInt("bar"),
             ParseInt("123"));   // Succ(123)
 ```
+By the way, the function above is equivalent to:
+
+```c#
+var r = ParseInt("foo") | ParseInt("bar") | ParseInt("123");
+```
+The primary difference is that the function can handle a collection to test rather than a discrete set.
 
 ## `Fallible` trait
 
