@@ -940,10 +940,10 @@ Again, we've swapped out `Fin<A>` for `K<F, A>` and added constraints for `Falli
 
 With this, we can now use `ParseInt` with any type that's `Fallible`:
 ```c#
-Fin<int> mr1 = Ex.ParseInt<Fin>("123").As(); 
-IO<int>  mr2 = Ex.ParseInt<IO>("456").As(); 
-Eff<int> mr3 = Ex.ParseInt<Eff>("789").As();
-Try<int> mr4 = Ex.ParseInt<Try>("fail").As();
+Fin<int> mr1 = ParseInt<Fin>("123").As(); 
+IO<int>  mr2 = ParseInt<IO>("456").As(); 
+Eff<int> mr3 = ParseInt<Eff>("789").As();
+Try<int> mr4 = ParseInt<Try>("fail").As();
 ...
 ```
 
